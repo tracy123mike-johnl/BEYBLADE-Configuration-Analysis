@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beyblade X 飛龍凌空練習記錄與分析報告</title>
+  <title>index.html.html</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -46,11 +46,34 @@
     .finish-btn:active {
       transform: scale(0.96);
     }
+    @keyframes resultFlashPop {
+      0% { opacity: 0; transform: scale(0.68); }
+      14% { opacity: 1; transform: scale(1.04); }
+      24% { opacity: 1; transform: scale(1); }
+      82% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.94); }
+    }
+    @keyframes beySpinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .result-flash-animate {
+      animation: resultFlashPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .svg-spin-fast {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beySpinFast 0.45s linear infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-cyan-500/30">
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Center-Screen Result Flash Overlay (Pure SVG + CSS, zero-lag) -->
+  <div id="result-flash-overlay" class="fixed inset-0 z-[70] hidden items-center justify-center pointer-events-none px-4"></div>
 
   <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
@@ -63,76 +86,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Add / Manage Combo Modal -->
-  <div id="combo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto">
-    <div class="glass-card w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] flex flex-col">
-      <div class="flex items-center justify-between mb-3 shrink-0">
-        <h3 class="text-base sm:text-lg font-bold text-white">陀螺配置庫（組裝與管理）</h3>
-        <button id="close-combo-modal" type="button" class="text-slate-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Modal Tabs -->
-      <div class="grid grid-cols-2 gap-2 mb-4 shrink-0">
-        <button id="combo-tab-add" type="button" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition">新增配置（三段組裝）</button>
-        <button id="combo-tab-manage" type="button" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:text-white transition">變更 / 刪除配置</button>
-      </div>
-
-      <!-- Panel A: Add Combo via Blade + Ratchet + Bit Searchable Dropdowns -->
-      <div id="combo-panel-add" class="space-y-3.5 overflow-y-auto pr-1">
-        <!-- Blade -->
-        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="blade-search" class="text-xs font-semibold text-cyan-300">① 上蓋 / 戰刃（Blade）</label>
-            <span class="text-[11px] text-slate-400">可輸入關鍵字快篩或自訂</span>
-          </div>
-          <input id="blade-search" type="text" placeholder="輸入關鍵字（例：飛龍、鯊、神杖、銀狼、鳳凰...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-          <select id="blade-select" size="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"></select>
-        </div>
-
-        <!-- Ratchet & Bit -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
-            <label for="ratchet-search" class="block text-xs font-semibold text-sky-300">② 固鎖（Ratchet）</label>
-            <input id="ratchet-search" type="text" placeholder="搜尋如 1-60、7-60、4-55..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-            <select id="ratchet-select" size="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"></select>
-          </div>
-          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
-            <label for="bit-search" class="block text-xs font-semibold text-purple-300">③ 軸心（Bit）</label>
-            <input id="bit-search" type="text" placeholder="搜尋如 MT、LR、LO、球、平..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
-            <select id="bit-select" size="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-400"></select>
-          </div>
-        </div>
-
-        <!-- Final Preview Name (Always usable for both sides) -->
-        <div class="pt-1">
-          <label for="new-combo-name" class="block text-xs font-medium text-slate-300 mb-1">組裝結果（可手動微調・我方與對手皆可選用）</label>
-          <input id="new-combo-name" type="text" placeholder="例：飛龍凌空 1-60 J" class="w-full rounded-xl bg-slate-900/90 border border-cyan-500/40 px-3 py-2 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-        </div>
-
-        <div class="flex justify-end gap-3 pt-2">
-          <button id="cancel-combo-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">取消</button>
-          <button id="save-combo-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">加入配置</button>
-        </div>
-      </div>
-
-      <!-- Panel B: Manage / Edit / Delete Existing Combos -->
-      <div id="combo-panel-manage" class="hidden space-y-3 overflow-y-auto pr-1">
-        <input id="manage-combo-search" type="text" placeholder="搜尋已儲存的配置名稱..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-        <div class="flex items-center justify-between gap-2 px-1">
-          <button id="btn-combo-select-all" type="button" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition">全選目前顯示</button>
-          <button id="btn-combo-batch-delete" type="button" disabled class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/80 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">刪除已選 (0)</button>
-        </div>
-        <div id="manage-combo-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-        <div class="flex justify-end pt-2 border-t border-slate-800">
-          <button id="close-manage-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">完成</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
 
   <!-- Add / Rename Tester Modal -->
   <div id="tester-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
@@ -258,17 +211,6 @@
   </header>
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-    <!-- Data Sync Notice -->
-    <div class="rounded-2xl bg-slate-800/70 border border-cyan-500/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-        <i data-lucide="database" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-        <span>已匯入 <strong>2026-12-10</strong> 測試數據（盜版盤・斜射・對陣魔導神杖 4-55LO 共 17 組完整勝敗、分數與 Finish 明細）。</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-restore-1210" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">重置回 12/10 初始資料</button>
-      </div>
-    </div>
-
     <!-- VIEW 1: RECORD PRACTICE -->
     <section id="view-record" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -284,10 +226,7 @@
                 <label for="input-match-date" class="text-xs text-slate-400">日期</label>
                 <input id="input-match-date" type="date" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-400" />
               </div>
-              <button id="open-manage-combos" type="button" class="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1">
-                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-                <span>管理配置</span>
-              </button>
+
             </div>
           </div>
 
@@ -369,9 +308,9 @@
               <span class="text-[11px] text-slate-400">點選後會套用到接下來記錄的對局</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-launch="平射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">平射</button>
+              <button type="button" data-launch="平射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">平射</button>
               <button type="button" data-launch="斜射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">斜射</button>
-              <button type="button" data-launch="" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-white transition">不指定（留空）</button>
+              <button type="button" data-launch="" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">不指定</button>
             </div>
           </div>
 
@@ -382,9 +321,9 @@
               <span class="text-[11px] text-slate-400">不同盤面極限齒條與牆壁反彈差異大</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-stadium="正版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">正版盤</button>
+              <button type="button" data-stadium="正版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">正版盤</button>
               <button type="button" data-stadium="盜版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
-              <button type="button" data-stadium="" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-white transition">不指定（留空）</button>
+              <button type="button" data-stadium="" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">不指定</button>
             </div>
           </div>
 
@@ -520,6 +459,15 @@
             </div>
           </div>
 
+          <!-- Data Sync Notice (moved above 練習紀錄清單) -->
+          <div class="rounded-2xl bg-slate-800/70 border border-cyan-500/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-start gap-2 text-xs text-slate-200 leading-relaxed">
+              <i data-lucide="database" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+              <span>已匯入 <strong>2026-12-10</strong> 測試數據（盜版盤・斜射・對陣魔導神杖 4-55LO 共 17 組完整勝敗、分數與 Finish 明細）。</span>
+            </div>
+            <button id="btn-restore-1210" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition shrink-0">重置回 12/10 初始資料</button>
+          </div>
+
           <!-- Recent History List -->
           <div class="glass-card rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
@@ -558,7 +506,6 @@
           <button type="button" data-filter-stadium="ALL" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">全部盤面</button>
           <button type="button" data-filter-stadium="正版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">正版盤</button>
           <button type="button" data-filter-stadium="盜版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
-          <button type="button" data-filter-stadium="EMPTY" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-white transition">未指定（12/10）</button>
         </div>
       </div>
 
@@ -587,7 +534,7 @@
               <option value="ALL">全部手法</option>
               <option value="平射">僅看：平射</option>
               <option value="斜射">僅看：斜射</option>
-              <option value="EMPTY">未記錄（留空）</option>
+              <option value="EMPTY">未指定</option>
             </select>
           </div>
         </div>
@@ -1112,8 +1059,8 @@
         selectedTester: DEFAULT_TESTER,
         selectedMy: '飛龍凌空 1-60 J',
         selectedOpp: '魔導神杖 4-55 LO',
-        selectedLaunch: '平射',
-        selectedStadium: '正版盤',
+        selectedLaunch: '',
+        selectedStadium: '',
         setTarget: 0,
         currentSet: { myPts: 0, oppPts: 0 },
         filterTester: 'ALL',
@@ -2339,6 +2286,169 @@
         }
       }
 
+      let resultFlashTimer = null;
+      function getResultFinishSvg(side, finish) {
+        const isWin = side === 'win';
+        const isDraw = side === 'draw';
+        // 固定色系：我方永遠是翠綠/天藍，對方永遠是桃紅/赤紅，一眼分出敵我
+        const myColor = '#34d399';
+        const mySub = '#38bdf8';
+        const oppColor = '#fb7185';
+        const oppSub = '#f43f5e';
+        const atkColor = isWin ? myColor : oppColor;
+        const atkSub = isWin ? mySub : oppSub;
+        const defColor = isWin ? oppColor : myColor;
+        const atkLabel = isWin ? '我方' : '對方';
+        const defLabel = isWin ? '對方' : '我方';
+
+        if (isDraw) {
+          return `
+            <svg viewBox="0 0 240 120" class="w-48 h-24 mx-auto drop-shadow-[0_0_18px_rgba(245,158,11,0.45)]">
+              <circle cx="76" cy="58" r="26" fill="none" stroke="${myColor}" stroke-width="5" stroke-dasharray="14 6" class="svg-spin-fast"/>
+              <circle cx="76" cy="58" r="9" fill="${mySub}"/>
+              <text x="76" y="102" text-anchor="middle" font-size="11" fill="${myColor}" font-weight="bold">我方</text>
+              <circle cx="164" cy="58" r="26" fill="none" stroke="${oppColor}" stroke-width="5" stroke-dasharray="14 6" class="svg-spin-fast"/>
+              <circle cx="164" cy="58" r="9" fill="${oppSub}"/>
+              <text x="164" y="102" text-anchor="middle" font-size="11" fill="${oppColor}" font-weight="bold">對方</text>
+              <path d="M120 20 L114 50 L127 54 L116 94 L130 60 L117 56 Z" fill="#fde047"/>
+            </svg>`;
+        }
+
+        if (finish === 'Burst') {
+          return `
+            <svg viewBox="0 0 240 135" class="w-52 h-28 mx-auto drop-shadow-[0_0_20px_rgba(251,191,36,0.4)]">
+              <g>
+                <circle cx="60" cy="66" r="28" fill="none" stroke="${atkColor}" stroke-width="6" stroke-dasharray="16 6" class="svg-spin-fast"/>
+                <circle cx="60" cy="66" r="17" fill="none" stroke="${atkSub}" stroke-width="3"/>
+                <circle cx="60" cy="66" r="8" fill="${atkColor}"/>
+                <text x="60" y="114" text-anchor="middle" font-size="11" fill="${atkColor}" font-weight="bold">${atkLabel}完好</text>
+              </g>
+              <path d="M96 64 L120 48 L114 62 L136 52 L112 76 L118 64 Z" fill="#fde047"/>
+              <g transform="translate(170, 32) rotate(-20)">
+                <path d="M-22 6 Q0 -16 22 6 L14 14 Q0 2 -14 14 Z" fill="${defColor}" opacity="0.95"/>
+              </g>
+              <g transform="translate(190, 68) rotate(18)">
+                <rect x="-13" y="-6" width="26" height="12" rx="4" fill="#fb923c"/>
+              </g>
+              <g transform="translate(164, 96) rotate(32)">
+                <polygon points="-8,-7 8,-7 0,11" fill="#e2e8f0"/>
+              </g>
+              <text x="176" y="122" text-anchor="middle" font-size="11" fill="${defColor}" font-weight="bold">${defLabel}爆裂</text>
+              <line x1="142" y1="36" x2="154" y2="24" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+              <line x1="205" y1="45" x2="220" y2="38" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+              <line x1="198" y1="95" x2="214" y2="106" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        if (finish === 'Xtreme') {
+          return `
+            <svg viewBox="0 0 240 135" class="w-52 h-28 mx-auto drop-shadow-[0_0_20px_rgba(56,189,248,0.45)]">
+              <path d="M18 104 Q115 110 204 52" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="7 5" opacity="0.85"/>
+              <line x1="24" y1="78" x2="78" y2="78" stroke="${atkColor}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+              <line x1="34" y1="88" x2="88" y2="88" stroke="${atkSub}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+              <g>
+                <circle cx="112" cy="76" r="24" fill="none" stroke="${atkColor}" stroke-width="6" stroke-dasharray="14 5" class="svg-spin-fast"/>
+                <circle cx="112" cy="76" r="8" fill="${atkColor}"/>
+                <text x="112" y="120" text-anchor="middle" font-size="11" fill="${atkColor}" font-weight="bold">${atkLabel}極限衝刺</text>
+              </g>
+              <path d="M138 64 Q168 36 196 22" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="5 4"/>
+              <g transform="translate(194, 28) rotate(28)">
+                <ellipse cx="0" cy="0" rx="18" ry="8" fill="none" stroke="${defColor}" stroke-width="4"/>
+                <circle cx="0" cy="0" r="5" fill="${defColor}"/>
+              </g>
+              <text x="198" y="54" text-anchor="middle" font-size="10" fill="${defColor}" font-weight="bold">${defLabel}飛出</text>
+              <polygon points="145,54 153,46 150,57 161,56 151,63" fill="#fde047"/>
+            </svg>`;
+        }
+
+        if (finish === 'Over') {
+          return `
+            <svg viewBox="0 0 240 135" class="w-52 h-28 mx-auto drop-shadow-[0_0_20px_rgba(52,211,153,0.4)]">
+              <path d="M20 94 Q90 106 148 90" fill="none" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+              <line x1="148" y1="90" x2="148" y2="68" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+              <g>
+                <circle cx="84" cy="72" r="24" fill="none" stroke="${atkColor}" stroke-width="6" stroke-dasharray="14 5" class="svg-spin-fast"/>
+                <circle cx="84" cy="72" r="8" fill="${atkColor}"/>
+                <text x="84" y="118" text-anchor="middle" font-size="11" fill="${atkColor}" font-weight="bold">${atkLabel}</text>
+              </g>
+              <path d="M112 62 Q158 16 202 56" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6 4"/>
+              <g transform="translate(202, 60) rotate(35)">
+                <ellipse cx="0" cy="0" rx="18" ry="8" fill="none" stroke="${defColor}" stroke-width="4"/>
+                <circle cx="0" cy="0" r="5" fill="${defColor}"/>
+              </g>
+              <text x="198" y="30" text-anchor="middle" font-size="11" fill="#fde047" font-weight="bold">${defLabel} OUT!</text>
+            </svg>`;
+        }
+
+        return `
+          <svg viewBox="0 0 240 135" class="w-52 h-28 mx-auto drop-shadow-[0_0_20px_rgba(52,211,153,0.4)]">
+            <circle cx="76" cy="62" r="34" fill="none" stroke="${atkColor}" stroke-width="2" opacity="0.3"/>
+            <circle cx="76" cy="62" r="25" fill="none" stroke="${atkColor}" stroke-width="6" stroke-dasharray="15 5" class="svg-spin-fast"/>
+            <circle cx="76" cy="62" r="8" fill="${atkColor}"/>
+            <text x="76" y="116" text-anchor="middle" font-size="11" fill="${atkColor}" font-weight="bold">${atkLabel}續轉</text>
+            <g transform="translate(174, 78) rotate(26)">
+              <ellipse cx="0" cy="0" rx="22" ry="9" fill="none" stroke="${defColor}" stroke-width="4" opacity="0.85"/>
+              <line x1="0" y1="0" x2="0" y2="14" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <path d="M156 50 Q174 40 192 50" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/>
+            <text x="174" y="116" text-anchor="middle" font-size="11" fill="${defColor}" font-weight="bold">${defLabel}停轉</text>
+          </svg>`;
+      }
+
+      function showResultFlash(side, finish, pts, setResult, setScore, setTarget) {
+        const overlay = document.getElementById('result-flash-overlay');
+        if (!overlay) return;
+        if (resultFlashTimer) clearTimeout(resultFlashTimer);
+
+        const isWin = side === 'win';
+        const isDraw = side === 'draw';
+        const winTitles = {
+          Spin: '我方持久勝利！',
+          Over: '我方擊飛勝利！',
+          Burst: '我方爆裂勝利！',
+          Xtreme: '我方極限勝利！'
+        };
+        const lossTitles = {
+          Spin: '對方持久勝利',
+          Over: '對方擊飛勝利',
+          Burst: '對方爆裂勝利',
+          Xtreme: '對方極限勝利'
+        };
+        const headline = isDraw ? '雙方平手' : (isWin ? (winTitles[finish] || '我方勝利！') : (lossTitles[finish] || '對方勝利'));
+        const badgeText = isDraw ? 'DRAW · 0 分' : (isWin ? `我方獲勝 ＋${pts} 分` : `對方獲勝 ＋${pts} 分`);
+        const badgeCls = isDraw
+          ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+          : (isWin
+              ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
+              : 'bg-rose-500/25 text-rose-200 border-rose-400/60');
+        const borderCls = isDraw
+          ? 'border-amber-400/70 bg-slate-950/94 shadow-[0_0_50px_rgba(245,158,11,0.45)]'
+          : (isWin
+              ? 'border-emerald-400/85 bg-slate-950/94 shadow-[0_0_60px_rgba(16,185,129,0.55)]'
+              : 'border-rose-500/85 bg-slate-950/94 shadow-[0_0_60px_rgba(244,63,94,0.55)]');
+        const titleCls = isDraw ? 'text-amber-300' : (isWin ? 'text-emerald-300' : 'text-rose-400');
+        const setBanner = setResult
+          ? `<div class="mt-2 px-3 py-1 rounded-full text-xs font-extrabold ${setResult === 'win' ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50' : 'bg-rose-500/25 text-rose-200 border border-rose-400/50'}">${setResult === 'win' ? '🏆' : '💥'} 搶${setTarget}分${setResult === 'win' ? '我方獲勝' : '對方獲勝'} (${setScore})</div>`
+          : '';
+
+        overlay.innerHTML = `
+          <div class="result-flash-animate w-full max-w-sm rounded-3xl border-2 ${borderCls} px-6 py-5 text-center backdrop-blur-md">
+            <div class="inline-block px-3 py-0.5 rounded-full border text-xs font-extrabold tracking-wide ${badgeCls} mb-2">${badgeText}</div>
+            <div class="text-3xl sm:text-4xl font-black tracking-tight ${titleCls} leading-tight my-1 drop-shadow">${headline}</div>
+            <div class="my-1.5">${getResultFinishSvg(side, finish)}</div>
+            ${setBanner}
+          </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+
+        resultFlashTimer = setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          overlay.innerHTML = '';
+        }, 1150);
+      }
+
       function addSingleRound(side, finish, pts) {
         ensureComboRegistered(state.selectedMy);
         ensureComboRegistered(state.selectedOpp);
@@ -2388,6 +2498,7 @@
         noteInput.value = '';
         saveState();
         renderAll();
+        showResultFlash(side, finish, pts, setResult, setScore, state.setTarget);
         if (setToast) {
           showToast(setToast, setResult);
         } else {
@@ -2546,178 +2657,6 @@
         closeConfirmModal();
       });
 
-      // Add / Manage Combo Modal & 3-part Searchable Builder
-      function renderPartOptions(selectId, items, query, getVal, getLabel, getKeys) {
-        const sel = document.getElementById(selectId);
-        const q = (query || '').trim().toLowerCase();
-        const prevVal = sel.value;
-        const matched = q ? items.filter(it => getKeys(it).toLowerCase().includes(q)) : items;
-        if (matched.length === 0) {
-          sel.innerHTML = `<option value="">（無相符零件，可直接手動輸入）</option>`;
-          return;
-        }
-        sel.innerHTML = matched.map(it => `<option value="${escapeHtml(getVal(it))}">${escapeHtml(getLabel(it))}</option>`).join('');
-        if (matched.some(it => getVal(it) === prevVal)) sel.value = prevVal;
-        else sel.selectedIndex = 0;
-      }
-
-      function updateAssembledComboName() {
-        const bSel = document.getElementById('blade-select').value;
-        const bSearch = document.getElementById('blade-search').value.trim();
-        const blade = bSel || bSearch;
-
-        const rSel = document.getElementById('ratchet-select').value;
-        const rSearch = document.getElementById('ratchet-search').value.trim();
-        const ratchet = rSel || rSearch;
-
-        const bitSel = document.getElementById('bit-select').value;
-        const bitSearch = document.getElementById('bit-search').value.trim();
-        const bit = bitSel || bitSearch;
-
-        const parts = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean);
-        document.getElementById('new-combo-name').value = parts.join(' ').trim();
-      }
-
-      function refreshPartPickers() {
-        renderPartOptions(
-          'blade-select',
-          PARTS_BLADES,
-          document.getElementById('blade-search').value,
-          it => it.name,
-          it => `${it.name}（${it.keys.split(' ').slice(1, 3).join(' ')}）`,
-          it => it.keys
-        );
-        renderPartOptions(
-          'ratchet-select',
-          PARTS_RATCHETS,
-          document.getElementById('ratchet-search').value,
-          it => it.code,
-          it => `${it.code} · ${it.desc}`,
-          it => `${it.code} ${it.desc}`
-        );
-        renderPartOptions(
-          'bit-select',
-          PARTS_BITS,
-          document.getElementById('bit-search').value,
-          it => it.code,
-          it => `${it.code} · ${it.desc}`,
-          it => `${it.code} ${it.desc}`
-        );
-      }
-
-      function switchComboModalTab(tab) {
-        const addBtn = document.getElementById('combo-tab-add');
-        const mgrBtn = document.getElementById('combo-tab-manage');
-        const addPanel = document.getElementById('combo-panel-add');
-        const mgrPanel = document.getElementById('combo-panel-manage');
-        if (tab === 'add') {
-          addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition';
-          mgrBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
-          addPanel.classList.remove('hidden');
-          mgrPanel.classList.add('hidden');
-        } else {
-          mgrBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition';
-          addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
-          mgrPanel.classList.remove('hidden');
-          addPanel.classList.add('hidden');
-          renderManageComboList();
-        }
-      }
-
-      let editingComboIdx = -1;
-      const selectedComboIdxs = new Set();
-      function updateComboBatchUI() {
-        Array.from(selectedComboIdxs).forEach(i => { if (i < 0 || i >= state.combos.length) selectedComboIdxs.delete(i); });
-        const btn = document.getElementById('btn-combo-batch-delete');
-        const allBtn = document.getElementById('btn-combo-select-all');
-        if (btn) {
-          btn.textContent = `刪除已選 (${selectedComboIdxs.size})`;
-          btn.disabled = selectedComboIdxs.size === 0;
-        }
-        const boxes = document.querySelectorAll('[data-combo-check]');
-        if (allBtn) {
-          const allChecked = boxes.length > 0 && Array.from(boxes).every(cb => cb.checked);
-          allBtn.textContent = allChecked ? '取消全選' : '全選目前顯示';
-        }
-      }
-
-      function renderManageComboList() {
-        const q = (document.getElementById('manage-combo-search').value || '').trim().toLowerCase();
-        const container = document.getElementById('manage-combo-list');
-        const typeLabel = { mine: '我方', opp: '對手', both: '通用' };
-        const typeCls = {
-          mine: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-          opp: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-          both: 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-        };
-
-        const items = state.combos
-          .map((c, idx) => ({ c, idx }))
-          .filter(({ c }) => !q || c.name.toLowerCase().includes(q));
-
-        if (items.length === 0) {
-          container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">找不到符合的配置</div>`;
-          updateComboBatchUI();
-          return;
-        }
-
-        container.innerHTML = items.map(({ c, idx }) => {
-          if (editingComboIdx === idx) {
-            return `
-              <div class="rounded-xl bg-slate-900/95 border border-cyan-500/50 p-3 space-y-2.5">
-                <div class="text-[11px] font-bold text-cyan-300">變更零件（輸入關鍵字可快篩上蓋／固鎖／軸心）</div>
-                <div class="space-y-1.5">
-                  <label class="block text-[11px] text-cyan-300 font-semibold">① 上蓋 / 戰刃（Blade）</label>
-                  <input id="edit-blade-search-${idx}" type="text" placeholder="關鍵字篩選上蓋..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-                  <select id="edit-blade-select-${idx}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="space-y-1">
-                    <label class="block text-[11px] text-sky-300 font-semibold">② 固鎖（Ratchet）</label>
-                    <input id="edit-ratchet-search-${idx}" type="text" placeholder="如 1-60..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-                    <select id="edit-ratchet-select-${idx}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
-                  </div>
-                  <div class="space-y-1">
-                    <label class="block text-[11px] text-purple-300 font-semibold">③ 軸心（Bit）</label>
-                    <input id="edit-bit-search-${idx}" type="text" placeholder="如 MT、LR..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
-                    <select id="edit-bit-select-${idx}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
-                  </div>
-                </div>
-                <div class="pt-1">
-                  <input id="edit-combo-name-${idx}" type="text" value="${escapeHtml(c.name)}" class="w-full rounded-lg bg-slate-950 border border-cyan-500/40 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-400" />
-                </div>
-                <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                  <input id="edit-combo-sync-${idx}" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500" />
-                  <span>同步更新歷史對戰紀錄中的名稱</span>
-                </label>
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-combo-action="cancel-edit" class="px-3 py-1 rounded-lg text-xs bg-slate-700 hover:bg-slate-600 text-slate-200">取消</button>
-                  <button type="button" data-combo-action="save-edit" data-idx="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950">儲存變更</button>
-                </div>
-              </div>
-            `;
-          }
-          const isChecked = selectedComboIdxs.has(idx) ? 'checked' : '';
-          return `
-            <div class="rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
-              <div class="min-w-0 flex items-center gap-2">
-                <input type="checkbox" data-combo-check="${idx}" ${isChecked} class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-rose-500 cursor-pointer shrink-0" />
-                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${typeCls[c.type] || typeCls.both}">${typeLabel[c.type] || '通用'}</span>
-                <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(c.name)}</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-combo-action="edit" data-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">變更</button>
-                <button type="button" data-combo-action="delete" data-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition">刪除</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-        if (editingComboIdx >= 0 && state.combos[editingComboIdx]) {
-          initEditPartPickers(editingComboIdx, state.combos[editingComboIdx].name);
-        }
-        updateComboBatchUI();
-      }
-
       function splitComboToThreeParts(name) {
         const str = String(name || '').trim();
         const m = str.match(/^(.*?)\s*(\d{1,2}-\d{2}|M-\d{2})\s*([A-Za-z]+)$/);
@@ -2725,80 +2664,6 @@
         const mr = str.match(/^(.*?)\s*(\d{1,2}-\d{2}|M-\d{2})(.*)$/);
         if (mr) return { blade: mr[1].trim(), ratchet: mr[2].trim(), bit: mr[3].trim() };
         return { blade: str, ratchet: '', bit: '' };
-      }
-
-      function initEditPartPickers(idx, currentName) {
-        const bSel = document.getElementById(`edit-blade-select-${idx}`);
-        const rSel = document.getElementById(`edit-ratchet-select-${idx}`);
-        const biSel = document.getElementById(`edit-bit-select-${idx}`);
-        const bInp = document.getElementById(`edit-blade-search-${idx}`);
-        const rInp = document.getElementById(`edit-ratchet-search-${idx}`);
-        const biInp = document.getElementById(`edit-bit-search-${idx}`);
-        const nameInp = document.getElementById(`edit-combo-name-${idx}`);
-        if (!bSel || !rSel || !biSel || !nameInp) return;
-
-        const parsed = splitComboToThreeParts(currentName);
-
-        function fillSelect(sel, items, query, getVal, getLabel, getKeys, fallbackVal) {
-          const q = (query || '').trim().toLowerCase();
-          const prev = sel.value || fallbackVal || '';
-          const matched = q ? items.filter(it => getKeys(it).toLowerCase().includes(q)) : items;
-          let opts = matched.map(it => `<option value="${escapeHtml(getVal(it))}">${escapeHtml(getLabel(it))}</option>`).join('');
-          if (!q && fallbackVal && !items.some(it => getVal(it) === fallbackVal)) {
-            opts = `<option value="${escapeHtml(fallbackVal)}">${escapeHtml(fallbackVal)}（目前）</option>` + opts;
-          }
-          if (!opts) {
-            sel.innerHTML = `<option value="">（無相符零件，將使用輸入文字）</option>`;
-            return;
-          }
-          sel.innerHTML = opts;
-          if (matched.some(it => getVal(it) === prev) || (!q && prev === fallbackVal)) sel.value = prev;
-          else sel.selectedIndex = 0;
-        }
-
-        function refreshAll(updateName) {
-          fillSelect(bSel, PARTS_BLADES, bInp.value, it => it.name, it => `${it.name}（${it.keys.split(' ').slice(1, 3).join(' ')}）`, it => it.keys, parsed.blade);
-          fillSelect(rSel, PARTS_RATCHETS, rInp.value, it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, parsed.ratchet);
-          fillSelect(biSel, PARTS_BITS, biInp.value, it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, parsed.bit);
-          if (updateName) {
-            const blade = bSel.value || bInp.value.trim();
-            const ratchet = rSel.value || rInp.value.trim();
-            const bit = biSel.value || biInp.value.trim();
-            nameInp.value = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean).join(' ').trim();
-          }
-        }
-
-        refreshAll(false);
-        [bInp, rInp, biInp].forEach(inp => inp.addEventListener('input', () => refreshAll(true)));
-        [bSel, rSel, biSel].forEach(sel => sel.addEventListener('change', () => {
-          const blade = bSel.value || bInp.value.trim();
-          const ratchet = rSel.value || rInp.value.trim();
-          const bit = biSel.value || biInp.value.trim();
-          nameInp.value = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean).join(' ').trim();
-        }));
-      }
-
-      let comboModalTarget = 'mine';
-      function openComboModal(defaultType, initialTab = 'add') {
-        const m = document.getElementById('combo-modal');
-        comboModalTarget = defaultType || 'mine';
-        document.getElementById('blade-search').value = '';
-        document.getElementById('ratchet-search').value = '';
-        document.getElementById('bit-search').value = '';
-        refreshPartPickers();
-        updateAssembledComboName();
-        editingComboIdx = -1;
-        selectedComboIdxs.clear();
-        switchComboModalTab(initialTab);
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-        if (initialTab === 'add') document.getElementById('blade-search').focus();
-        else document.getElementById('manage-combo-search').focus();
-      }
-      function closeComboModal() {
-        const m = document.getElementById('combo-modal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
       }
 
       function fillSideSelect(sel, items, query, getVal, getLabel, getKeys, fallbackVal) {
@@ -2879,132 +2744,6 @@
 
       setupSidePartPickerEvents('my');
       setupSidePartPickerEvents('opp');
-      document.getElementById('open-manage-combos').addEventListener('click', () => openComboModal('mine', 'manage'));
-      document.getElementById('combo-tab-add').addEventListener('click', () => switchComboModalTab('add'));
-      document.getElementById('combo-tab-manage').addEventListener('click', () => switchComboModalTab('manage'));
-      document.getElementById('close-combo-modal').addEventListener('click', closeComboModal);
-      document.getElementById('cancel-combo-btn').addEventListener('click', closeComboModal);
-      document.getElementById('close-manage-btn').addEventListener('click', closeComboModal);
-
-      ['blade-search', 'ratchet-search', 'bit-search'].forEach(id => {
-        document.getElementById(id).addEventListener('input', () => {
-          refreshPartPickers();
-          updateAssembledComboName();
-        });
-      });
-      ['blade-select', 'ratchet-select', 'bit-select'].forEach(id => {
-        document.getElementById(id).addEventListener('change', updateAssembledComboName);
-      });
-
-      document.getElementById('save-combo-btn').addEventListener('click', () => {
-        const nameInput = document.getElementById('new-combo-name');
-        const name = nameInput.value.trim();
-        if (!name) { showToast('請先選擇零件或輸入配置名稱'); return; }
-        if (state.combos.some(c => c.name === name)) { showToast('此配置名稱已存在'); return; }
-        state.combos.push({ name, type: 'both' });
-        if (comboModalTarget === 'opp') state.selectedOpp = name;
-        else state.selectedMy = name;
-        saveState();
-        renderAll();
-        closeComboModal();
-        showToast(`已新增配置：${name}`);
-      });
-
-      document.getElementById('manage-combo-search').addEventListener('input', renderManageComboList);
-      document.getElementById('manage-combo-list').addEventListener('change', (e) => {
-        const cb = e.target.closest('[data-combo-check]');
-        if (!cb) return;
-        const idx = Number(cb.dataset.comboCheck);
-        if (cb.checked) selectedComboIdxs.add(idx);
-        else selectedComboIdxs.delete(idx);
-        updateComboBatchUI();
-      });
-      document.getElementById('btn-combo-select-all').addEventListener('click', () => {
-        const boxes = Array.from(document.querySelectorAll('[data-combo-check]'));
-        if (boxes.length === 0) return;
-        const allChecked = boxes.every(cb => cb.checked);
-        boxes.forEach(cb => {
-          cb.checked = !allChecked;
-          const idx = Number(cb.dataset.comboCheck);
-          if (!allChecked) selectedComboIdxs.add(idx);
-          else selectedComboIdxs.delete(idx);
-        });
-        updateComboBatchUI();
-      });
-      document.getElementById('btn-combo-batch-delete').addEventListener('click', () => {
-        const count = selectedComboIdxs.size;
-        if (count === 0) return;
-        openConfirmModal(
-          `批次刪除 ${count} 個配置？`,
-          `確定要一次刪除勾選的 ${count} 個配置嗎？（過去已記錄的對戰歷史數據仍會保留）`,
-          () => {
-            state.combos = state.combos.filter((_, i) => !selectedComboIdxs.has(i));
-            selectedComboIdxs.clear();
-            editingComboIdx = -1;
-            saveState();
-            renderAll();
-            renderManageComboList();
-            showToast(`已一次刪除 ${count} 個配置`);
-          }
-        );
-      });
-      document.getElementById('manage-combo-list').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-combo-action]');
-        if (!btn) return;
-        const action = btn.dataset.comboAction;
-        const idx = Number(btn.dataset.idx);
-        if (action === 'edit') {
-          editingComboIdx = idx;
-          renderManageComboList();
-          const inp = document.getElementById(`edit-combo-name-${idx}`);
-          if (inp) inp.focus();
-        } else if (action === 'cancel-edit') {
-          editingComboIdx = -1;
-          renderManageComboList();
-        } else if (action === 'save-edit') {
-          const oldCombo = state.combos[idx];
-          if (!oldCombo) return;
-          const newName = document.getElementById(`edit-combo-name-${idx}`).value.trim();
-          const syncRec = document.getElementById(`edit-combo-sync-${idx}`).checked;
-          if (!newName) { showToast('配置名稱不可空白'); return; }
-          if (newName !== oldCombo.name && state.combos.some((c, i) => i !== idx && c.name === newName)) {
-            showToast('已有相同的配置名稱');
-            return;
-          }
-          const oldName = oldCombo.name;
-          state.combos[idx] = { name: newName, type: 'both' };
-          if (syncRec && oldName !== newName) {
-            state.records.forEach(r => {
-              if (r.myBey === oldName) r.myBey = newName;
-              if (r.oppBey === oldName) r.oppBey = newName;
-            });
-          }
-          if (state.selectedMy === oldName) state.selectedMy = newName;
-          if (state.selectedOpp === oldName) state.selectedOpp = newName;
-          if (state.filterMy === oldName) state.filterMy = newName;
-          if (state.filterOpp === oldName) state.filterOpp = newName;
-          editingComboIdx = -1;
-          saveState();
-          renderAll();
-          renderManageComboList();
-          showToast(`已更新配置：${newName}`);
-        } else if (action === 'delete') {
-          const target = state.combos[idx];
-          if (!target) return;
-          openConfirmModal(
-            `刪除配置「${target.name}」？`,
-            '這會從下拉選單中移除此配置（過去已記錄的對戰歷史數據仍會保留）。',
-            () => {
-              state.combos.splice(idx, 1);
-              if (editingComboIdx === idx) editingComboIdx = -1;
-              saveState();
-              renderAll();
-              renderManageComboList();
-              showToast(`已刪除配置：${target.name}`);
-            }
-          );
-        }
-      });
 
       // Tester Modal (新增 / 改名測試者)
       function openTesterModal() {
