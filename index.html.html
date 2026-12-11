@@ -88,6 +88,79 @@
   </div>
 
   <!-- Add / Rename Tester Modal -->
+  <!-- Batch Edit Modal -->
+  <div id="batch-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5 shadow-2xl border border-sky-500/30 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span>批次變更已選紀錄 (<span id="batch-edit-count">0</span> 筆)</span>
+        </h3>
+        <button id="batch-edit-close" type="button" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">僅會修改有指定新值的欄位，維持「— 維持原狀 —」的項目不會被更動。</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">練習日期</label>
+          <div class="flex gap-2">
+            <select id="batch-edit-date-mode" class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 flex-1 focus:outline-none focus:border-sky-400">
+              <option value="__keep__">— 維持原狀 —</option>
+              <option value="set">統一改為指定日期</option>
+            </select>
+            <input id="batch-edit-date" type="date" class="hidden bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">測試者（使用者）</label>
+          <select id="batch-edit-tester" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></select>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">我方陀螺配置</label>
+          <select id="batch-edit-my" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></select>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">對手陀螺配置</label>
+          <select id="batch-edit-opp" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">發射手法</label>
+            <select id="batch-edit-launch" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400">
+              <option value="__keep__">— 維持原狀 —</option>
+              <option value="平射">平射</option>
+              <option value="斜射">斜射</option>
+              <option value="">不指定（清空）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">戰鬥盤類型</label>
+            <select id="batch-edit-stadium" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400">
+              <option value="__keep__">— 維持原狀 —</option>
+              <option value="正版盤">正版盤</option>
+              <option value="盜版盤">盜版盤</option>
+              <option value="">不指定（清空）</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">備註</label>
+          <div class="space-y-2">
+            <select id="batch-edit-note-mode" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400">
+              <option value="__keep__">— 維持原狀 —</option>
+              <option value="set">統一改為指定文字</option>
+              <option value="clear">清空備註</option>
+            </select>
+            <input id="batch-edit-note" type="text" placeholder="輸入統一備註內容..." class="hidden w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 mt-5 pt-3 border-t border-slate-800">
+        <button id="batch-edit-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">取消</button>
+        <button id="batch-edit-apply" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">套用變更</button>
+      </div>
+    </div>
+  </div>
+
   <div id="tester-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
     <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -486,7 +559,10 @@
             </div>
             <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
               <button id="btn-logs-select-all" type="button" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition">全選紀錄</button>
-              <button id="btn-logs-batch-delete" type="button" disabled class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600/85 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">刪除已選 (0)</button>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-logs-batch-edit" type="button" disabled class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600/85 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">變更已選 (0)</button>
+                <button id="btn-logs-batch-delete" type="button" disabled class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600/85 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">刪除已選 (0)</button>
+              </div>
             </div>
             <div id="recent-logs" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
           </div>
@@ -1349,10 +1425,15 @@
         const existingIds = new Set(state.records.map(r => r.id));
         Array.from(selectedLogIds).forEach(id => { if (!existingIds.has(id)) selectedLogIds.delete(id); });
         const btn = document.getElementById('btn-logs-batch-delete');
+        const editBtn = document.getElementById('btn-logs-batch-edit');
         const allBtn = document.getElementById('btn-logs-select-all');
         if (btn) {
           btn.textContent = `刪除已選 (${selectedLogIds.size})`;
           btn.disabled = selectedLogIds.size === 0;
+        }
+        if (editBtn) {
+          editBtn.textContent = `變更已選 (${selectedLogIds.size})`;
+          editBtn.disabled = selectedLogIds.size === 0;
         }
         const visibleBoxes = document.querySelectorAll('[data-log-check]');
         if (allBtn) {
@@ -2546,6 +2627,108 @@
           else selectedLogIds.delete(id);
         });
         updateLogsBatchUI();
+      });
+
+      const batchEditModal = document.getElementById('batch-edit-modal');
+      const batchDateMode = document.getElementById('batch-edit-date-mode');
+      const batchDateInput = document.getElementById('batch-edit-date');
+      const batchNoteMode = document.getElementById('batch-edit-note-mode');
+      const batchNoteInput = document.getElementById('batch-edit-note');
+
+      batchDateMode.addEventListener('change', () => {
+        batchDateInput.classList.toggle('hidden', batchDateMode.value !== 'set');
+      });
+      batchNoteMode.addEventListener('change', () => {
+        batchNoteInput.classList.toggle('hidden', batchNoteMode.value !== 'set');
+      });
+
+      function closeBatchEditModal() {
+        batchEditModal.classList.add('hidden');
+        batchEditModal.classList.remove('flex');
+      }
+      document.getElementById('batch-edit-close').addEventListener('click', closeBatchEditModal);
+      document.getElementById('batch-edit-cancel').addEventListener('click', closeBatchEditModal);
+      batchEditModal.addEventListener('click', (e) => {
+        if (e.target === batchEditModal) closeBatchEditModal();
+      });
+
+      document.getElementById('btn-logs-batch-edit').addEventListener('click', () => {
+        if (selectedLogIds.size === 0) return;
+        document.getElementById('batch-edit-count').textContent = selectedLogIds.size;
+
+        batchDateMode.value = '__keep__';
+        batchDateInput.value = state.selectedDate || TODAY_STR;
+        batchDateInput.classList.add('hidden');
+
+        const testerSel = document.getElementById('batch-edit-tester');
+        const testers = Array.from(new Set([...(state.testers || [DEFAULT_TESTER]), state.selectedTester].filter(Boolean)));
+        testerSel.innerHTML = '<option value="__keep__">— 維持原狀 —</option>' +
+          testers.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+        const comboNames = Array.from(new Set([
+          ...(state.combos || []).map(c => c.name),
+          state.selectedMy,
+          state.selectedOpp
+        ].filter(Boolean)));
+        const comboOpts = '<option value="__keep__">— 維持原狀 —</option>' +
+          comboNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        document.getElementById('batch-edit-my').innerHTML = comboOpts;
+        document.getElementById('batch-edit-opp').innerHTML = comboOpts;
+
+        document.getElementById('batch-edit-launch').value = '__keep__';
+        document.getElementById('batch-edit-stadium').value = '__keep__';
+        batchNoteMode.value = '__keep__';
+        batchNoteInput.value = '';
+        batchNoteInput.classList.add('hidden');
+
+        batchEditModal.classList.remove('hidden');
+        batchEditModal.classList.add('flex');
+      });
+
+      document.getElementById('batch-edit-apply').addEventListener('click', () => {
+        const count = selectedLogIds.size;
+        if (count === 0) return;
+
+        const newDate = batchDateMode.value === 'set' ? batchDateInput.value : null;
+        const newTester = document.getElementById('batch-edit-tester').value;
+        const newMy = document.getElementById('batch-edit-my').value;
+        const newOpp = document.getElementById('batch-edit-opp').value;
+        const newLaunch = document.getElementById('batch-edit-launch').value;
+        const newStadium = document.getElementById('batch-edit-stadium').value;
+        const noteMode = batchNoteMode.value;
+        const newNote = batchNoteInput.value.trim();
+
+        const hasChange = Boolean(
+          (newDate && newDate.trim()) ||
+          newTester !== '__keep__' ||
+          newMy !== '__keep__' ||
+          newOpp !== '__keep__' ||
+          newLaunch !== '__keep__' ||
+          newStadium !== '__keep__' ||
+          noteMode !== '__keep__'
+        );
+        if (!hasChange) {
+          showToast('請至少選擇一項要變更的內容', 'info');
+          return;
+        }
+
+        state.records.forEach(r => {
+          if (!selectedLogIds.has(r.id)) return;
+          if (newDate && newDate.trim()) r.date = newDate.trim();
+          if (newTester !== '__keep__') r.tester = newTester;
+          if (newMy !== '__keep__') r.myBey = newMy;
+          if (newOpp !== '__keep__') r.oppBey = newOpp;
+          if (newLaunch !== '__keep__') r.launchStyle = newLaunch;
+          if (newStadium !== '__keep__') r.stadium = newStadium;
+          if (noteMode === 'set') r.note = newNote;
+          else if (noteMode === 'clear') r.note = '';
+        });
+
+        selectedLogIds.clear();
+        saveState();
+        renderAll();
+        closeBatchEditModal();
+        showToast(`已統一變更 ${count} 筆對戰紀錄`);
       });
 
       document.getElementById('btn-logs-batch-delete').addEventListener('click', () => {
