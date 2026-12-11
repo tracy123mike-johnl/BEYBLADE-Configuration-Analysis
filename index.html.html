@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyblade X 飛龍凌空練習記錄與分析報告</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="陀螺練習分析" />
+  <link id="pwa-icon-link" rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230ea5e9'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='9' fill='white'/%3E%3C/svg%3E" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+    }
+    .launch-pill-active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+    }
+    .finish-btn {
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .finish-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl">
+      <h3 id="modal-title" class="text-lg font-bold text-white mb-2">確認操作</h3>
+      <p id="modal-desc" class="text-sm text-slate-300 mb-5"></p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">取消</button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Combo Modal -->
+  <div id="combo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">新增陀螺配置</h3>
+        <button id="close-combo-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label for="new-combo-name" class="block text-xs font-medium text-slate-300 mb-1.5">配置名稱（例：飛龍凌空 1-60 K）</label>
+          <input id="new-combo-name" type="text" placeholder="輸入戰刃與零件配置..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label for="new-combo-type" class="block text-xs font-medium text-slate-300 mb-1.5">歸屬分類</label>
+          <select id="new-combo-type" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="mine">我方練習配置</option>
+            <option value="opp">對手假想敵配置</option>
+            <option value="both">雙方皆可選用（通用庫）</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button id="cancel-combo-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">取消</button>
+          <button id="save-combo-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">加入配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PWA Install Guide Modal -->
+  <div id="pwa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-5 h-5 text-cyan-400"></i>
+          <span>按到桌面（加入手機主畫面）</span>
+        </h3>
+        <button id="close-pwa-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <p class="text-slate-300">此網頁已內建 <strong>PWA 全螢幕設定與專屬 App 圖示</strong>，將檔案託管到靜態網頁（如 GitHub Pages / Netlify）或用手機瀏覽器開啟後，照以下步驟即可像原生 App 一樣使用：</p>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-1">
+          <div class="font-bold text-cyan-300">iPhone（Safari）</div>
+          <div>1. 點擊底部工具列的「<strong>分享</strong>」圖示（方框向上箭頭）</div>
+          <div>2. 往下滑選擇「<strong>加入主畫面</strong>」→ 點「新增」</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-1">
+          <div class="font-bold text-emerald-300">Android（Chrome）</div>
+          <div>1. 點擊右上角「<strong>⋮</strong>」選單</div>
+          <div>2. 選擇「<strong>加到主畫面</strong>」或「<strong>安裝應用程式</strong>」</div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-native-install" type="button" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">立即安裝到桌面</button>
+        <button id="ok-pwa-modal" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/90 bg-slate-900/80">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i data-lucide="disc-3" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Beyblade X 練習分析站</h1>
+          <p class="text-xs text-slate-400">飛龍凌空・鮫鯊狂鱗・平射/斜射・正版/盜版盤・By日期與Total分析</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-pwa-guide" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-cyan-200 hover:text-white bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 transition flex items-center gap-1.5" title="按到桌面">
+          <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
+          <span>按到桌面</span>
+        </button>
+        <button id="tab-record" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 tab-active">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>記錄對戰</span>
+        </button>
+        <button id="tab-report" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-slate-800/80 transition flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>圖表分析報告</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Data Sync Notice -->
+    <div class="rounded-2xl bg-slate-800/70 border border-cyan-500/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
+        <i data-lucide="database" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+        <span>已匯入 <strong>2026-12-10</strong> 測試數據（盜版盤・斜射・對陣魔導神杖 4-55LO 共 17 組完整勝敗、分數與 Finish 明細）。</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-restore-1210" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">重置回 12/10 初始資料</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: RECORD PRACTICE -->
+    <section id="view-record" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Quick Logger -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="swords" class="w-5 h-5 text-cyan-400"></i>
+              <span>快速記錄單局結果</span>
+            </h2>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <label for="input-match-date" class="text-xs text-slate-400">日期</label>
+                <input id="input-match-date" type="date" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+              <button id="open-combo-modal" type="button" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>新增配置</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bey Selectors -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-900/70 rounded-xl p-3.5 border border-cyan-500/25">
+              <label for="select-my-bey" class="block text-xs font-semibold text-cyan-400 mb-1.5">我方陀螺（練習主體）</label>
+              <select id="select-my-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+            </div>
+            <div class="bg-slate-900/70 rounded-xl p-3.5 border border-rose-500/25">
+              <label for="select-opp-bey" class="block text-xs font-semibold text-rose-400 mb-1.5">對手陀螺（假想敵）</label>
+              <select id="select-opp-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400"></select>
+            </div>
+          </div>
+
+          <!-- Launch Style Toggle (平射 vs 斜射) -->
+          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">發射手法（區分平射／斜射）</span>
+              <span class="text-[11px] text-slate-400">點選後會套用到接下來記錄的對局</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-launch="平射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">平射</button>
+              <button type="button" data-launch="斜射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">斜射</button>
+              <button type="button" data-launch="" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-white transition">不指定（留空）</button>
+            </div>
+          </div>
+
+          <!-- Stadium Toggle (正版盤 vs 盜版盤) -->
+          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">戰鬥盤類型（區分正版盤／盜版盤）</span>
+              <span class="text-[11px] text-slate-400">不同盤面極限齒條與牆壁反彈差異大</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-stadium="正版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">正版盤</button>
+              <button type="button" data-stadium="盜版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
+              <button type="button" data-stadium="" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-white transition">不指定（留空）</button>
+            </div>
+          </div>
+
+          <!-- Optional Note -->
+          <div>
+            <label for="input-note" class="block text-xs font-medium text-slate-400 mb-1">單局備註（選填）</label>
+            <input id="input-note" type="text" placeholder="例如：高轉速場外刮回、X軌道加速進洞..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <!-- Finish Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <!-- Win Panel -->
+            <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">我方獲勝 (+分)</span>
+                <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-side="win" data-finish="Spin" data-pts="1" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-left">
+                  <div class="text-sm font-bold text-white">Spin +1</div>
+                  <div class="text-[11px] text-emerald-200/80">持久勝</div>
+                </button>
+                <button type="button" data-side="win" data-finish="Over" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-left">
+                  <div class="text-sm font-bold text-white">Over +2</div>
+                  <div class="text-[11px] text-emerald-200/80">擊飛出場</div>
+                </button>
+                <button type="button" data-side="win" data-finish="Burst" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-left">
+                  <div class="text-sm font-bold text-white">Burst +2</div>
+                  <div class="text-[11px] text-emerald-200/80">爆裂擊破</div>
+                </button>
+                <button type="button" data-side="win" data-finish="Xtreme" data-pts="3" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-500/35 hover:bg-emerald-500/50 border border-emerald-400/50 text-left">
+                  <div class="text-sm font-bold text-white">Xtreme +3</div>
+                  <div class="text-[11px] text-emerald-100">極限擊飛</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Loss Panel -->
+            <div class="rounded-xl bg-rose-950/35 border border-rose-500/30 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-400">對手獲勝 (-分)</span>
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-side="loss" data-finish="Spin" data-pts="1" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-left">
+                  <div class="text-sm font-bold text-white">Spin -1</div>
+                  <div class="text-[11px] text-rose-200/80">持久落敗</div>
+                </button>
+                <button type="button" data-side="loss" data-finish="Over" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-left">
+                  <div class="text-sm font-bold text-white">Over -2</div>
+                  <div class="text-[11px] text-rose-200/80">被擊飛</div>
+                </button>
+                <button type="button" data-side="loss" data-finish="Burst" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-left">
+                  <div class="text-sm font-bold text-white">Burst -2</div>
+                  <div class="text-[11px] text-rose-200/80">被爆裂</div>
+                </button>
+                <button type="button" data-side="loss" data-finish="Xtreme" data-pts="3" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-500/35 hover:bg-rose-500/50 border border-rose-400/50 text-left">
+                  <div class="text-sm font-bold text-white">Xtreme -3</div>
+                  <div class="text-[11px] text-rose-100">被極限擊飛</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Draw + Undo + Goto Report -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60">
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-record-draw" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition">
+                平手 (0分)
+              </button>
+              <button id="btn-undo" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                <span>復原</span>
+              </button>
+            </div>
+            <button id="btn-goto-report" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-md transition flex items-center gap-1.5">
+              <span>查看此對位分析報告</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Live Current Matchup Snapshot + Recent Logs -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Current Matchup Live Stats -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-200">目前選中對位（Total 累計）</h3>
+              <span id="live-pair-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 truncate max-w-[180px]"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+                <div class="text-[11px] text-slate-400">輸贏局數</div>
+                <div id="live-wl" class="text-base font-extrabold text-white mt-0.5">0勝 0敗</div>
+                <div id="live-wr" class="text-[11px] text-cyan-400 font-semibold">勝率 0%</div>
+              </div>
+              <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+                <div class="text-[11px] text-slate-400">輸贏分數</div>
+                <div id="live-pts" class="text-base font-extrabold text-white mt-0.5">0 : 0</div>
+                <div id="live-net" class="text-[11px] text-slate-400 font-semibold">淨分 0</div>
+              </div>
+              <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+                <div class="text-[11px] text-slate-400">輸贏分數比</div>
+                <div id="live-ratio" class="text-base font-extrabold text-amber-400 mt-0.5">0.00</div>
+                <div class="text-[11px] text-slate-400">得分 ÷ 失分</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent History List -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-200">練習紀錄清單（依日期最新）</h3>
+              <div class="flex items-center gap-2">
+                <button id="btn-export-json" type="button" class="text-xs text-slate-400 hover:text-cyan-300 transition flex items-center gap-1">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>匯出</span>
+                </button>
+                <label class="text-xs text-slate-400 hover:text-cyan-300 transition flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>匯入</span>
+                  <input id="input-import-json" type="file" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div id="recent-logs" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ANALYSIS REPORT & CHARTS -->
+    <section id="view-report" class="hidden space-y-6">
+      <!-- Top-level Stadium Switcher (正版盤 vs 盜版盤) -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-violet-500/30">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-violet-400"></i>
+          <span class="text-xs sm:text-sm font-bold text-white">戰鬥盤切換（最上層區分）</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-filter-stadium="ALL" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">全部盤面</button>
+          <button type="button" data-filter-stadium="正版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">正版盤</button>
+          <button type="button" data-filter-stadium="盜版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
+          <button type="button" data-filter-stadium="EMPTY" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-white transition">未指定（12/10）</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar: Date + My Bey + Opp Bey + Launch Style -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="filter-date" class="block text-xs font-semibold text-amber-400 mb-1">統計範圍（By 日期 / Total）</label>
+            <select id="filter-date" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+          </div>
+          <div>
+            <label for="filter-my-bey" class="block text-xs font-semibold text-cyan-400 mb-1">我方陀螺（系列或單一配置）</label>
+            <select id="filter-my-bey" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+          </div>
+          <div>
+            <label for="filter-opp-bey" class="block text-xs font-semibold text-rose-400 mb-1">對手陀螺</label>
+            <select id="filter-opp-bey" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400"></select>
+          </div>
+          <div>
+            <label for="filter-launch" class="block text-xs font-semibold text-sky-400 mb-1">發射手法（平射 / 斜射）</label>
+            <select id="filter-launch" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
+              <option value="ALL">全部手法</option>
+              <option value="平射">僅看：平射</option>
+              <option value="斜射">僅看：斜射</option>
+              <option value="EMPTY">未記錄（留空）</option>
+            </select>
+          </div>
+
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
+          <div class="text-xs text-slate-400">
+            目前顯示：<span id="scope-summary-pill" class="font-bold text-cyan-300">Total 全部日期</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-reset-filter" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">重設為 Total 全部</button>
+            <button id="btn-copy-report" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>複製分析報告</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400 flex items-center justify-between">
+            <span>輸贏局數 & 勝率</span>
+            <i data-lucide="hash" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <div id="kpi-rounds" class="text-xl sm:text-2xl font-extrabold text-white mt-2">0勝 0敗</div>
+          <div id="kpi-winrate" class="text-xs font-semibold text-cyan-400 mt-1">勝率 0.0%（共 0 局）</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400 flex items-center justify-between">
+            <span>輸贏分數（得 / 失）</span>
+            <i data-lucide="flame" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="kpi-points" class="text-xl sm:text-2xl font-extrabold text-white mt-2">0 : 0</div>
+          <div id="kpi-netpts" class="text-xs font-semibold text-slate-300 mt-1">淨勝分 0</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400 flex items-center justify-between">
+            <span>輸贏分數比（得÷失）</span>
+            <i data-lucide="scale" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="kpi-ratio" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-2">0.00</div>
+          <div id="kpi-ratio-desc" class="text-xs text-slate-400 mt-1">每失 1 分可拿回 0.00 分</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-slate-400 flex items-center justify-between">
+            <span>勝負方式 / 最佳配置</span>
+            <i data-lucide="crosshair" class="w-4 h-4 text-rose-400"></i>
+          </div>
+          <div id="kpi-top-win" class="text-sm font-bold text-emerald-400 mt-2 truncate">--</div>
+          <div id="kpi-top-loss" class="text-xs font-semibold text-rose-400 mt-1 truncate">--</div>
+        </div>
+      </div>
+
+      <!-- Charts Row 1: By-Combo Performance + By-Date Trend -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 1：各配置勝率 (%) 與分數比表現</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同零件搭配在目前篩選條件下的勝率與輸贏分數比</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-combo-rank"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 2：By 日期 每日勝率與輸贏分數比走勢</h3>
+            <p class="text-xs text-slate-400 mt-0.5">追蹤不同日期練習的勝率（%）與得失分比變化</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-by-date"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Launch Style (平射 vs 斜射) + Finish Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 3：發射手法對比（平射 vs 斜射）</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較平射與斜射的勝率（%）及輸贏分數比</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-launch-style"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">圖 4：怎麼贏、怎麼輸（勝利方式機率 vs 落敗方式機率）</h3>
+              <p id="finish-chart-subtitle" class="text-xs text-slate-400 mt-0.5">顯示各 Finish 在勝場與敗場中的佔比機率（%）與實際局數</p>
+            </div>
+          </div>
+          <div id="finish-chart-wrap" class="relative h-64 sm:h-72">
+            <canvas id="chart-finish-rounds"></canvas>
+          </div>
+          <div id="finish-prob-summary" class="space-y-1.5 pt-2 border-t border-slate-800 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Charts Row 3: Ratchet (固鎖) & Bit (軸心) Win Rate & Score Ratio -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 5：固鎖輪盤（Ratchet）勝率與分數比</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同高度與配重固鎖（如 7-60、1-60、1-50、9-60）的實戰表現</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-ratchet"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 6：軸心（Bit）勝率與分數比</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與輸贏分數比</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-bit"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ratchet & Bit Detailed Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">固鎖輪盤（Ratchet）詳細數據</h3>
+            <p class="text-xs text-slate-400 mt-0.5">依勝率排序，含得失分、分數比與主力贏法</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-2 px-2.5 font-semibold">固鎖</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                  <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                </tr>
+              </thead>
+              <tbody id="ratchet-table-body" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">軸心（Bit）詳細數據</h3>
+            <p class="text-xs text-slate-400 mt-0.5">依勝率排序，含得失分、分數比與主力贏法</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-2 px-2.5 font-semibold">軸心</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                  <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                  <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                </tr>
+              </thead>
+              <tbody id="bit-table-body" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Written Analytical Report -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-text" class="w-5 h-5 text-cyan-400"></i>
+            <h3 class="text-base font-bold text-white">自動戰術分析報告（圖＋說明）</h3>
+          </div>
+          <span id="report-scope-tag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700"></span>
+        </div>
+        <div id="analysis-report-body" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm leading-relaxed text-slate-200"></div>
+      </div>
+
+      <!-- By-Date Summary Table + Total Row -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white">By 日期 每日計算分析與 Total 總計（點擊日期列可切換單日報告）</h3>
+          <p class="text-xs text-slate-400 mt-0.5">包含每個練習日的局數、勝率、得分、失分與輸贏分數比</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-2.5 px-3 font-semibold">日期</th>
+                <th class="py-2.5 px-3 font-semibold text-center">總局數</th>
+                <th class="py-2.5 px-3 font-semibold text-center">勝 - 敗 - 平</th>
+                <th class="py-2.5 px-3 font-semibold text-center">勝率</th>
+                <th class="py-2.5 px-3 font-semibold text-center">得分 : 失分</th>
+                <th class="py-2.5 px-3 font-semibold text-center">淨勝分</th>
+                <th class="py-2.5 px-3 font-semibold text-center">輸贏分數比</th>
+              </tr>
+            </thead>
+            <tbody id="by-date-table-body" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Matchup Matrix Summary Table -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white">各配置詳細戰績總覽（點擊任一列可鎖定該配置）</h3>
+          <p class="text-xs text-slate-400 mt-0.5">依目前所選日期範圍（單日或 Total）與發射手法統計</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-2.5 px-3 font-semibold">我方配置</th>
+                <th class="py-2.5 px-3 font-semibold">對手配置</th>
+                <th class="py-2.5 px-3 font-semibold text-center">勝 - 敗 - 平</th>
+                <th class="py-2.5 px-3 font-semibold text-center">勝率</th>
+                <th class="py-2.5 px-3 font-semibold text-center">得分 : 失分</th>
+                <th class="py-2.5 px-3 font-semibold text-center">輸贏分數比</th>
+                <th class="py-2.5 px-3 font-semibold">備註</th>
+              </tr>
+            </thead>
+            <tbody id="matchup-table-body" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'beyblade_x_practice_v4';
+      const TODAY_STR = '2026-12-11';
+      const FINISH_TYPES = ['Spin', 'Over', 'Burst', 'Xtreme'];
+      const FINISH_PTS = { Spin: 1, Over: 2, Burst: 2, Xtreme: 3 };
+      const FINISH_ZH = {
+        Spin: 'Spin（持久）',
+        Over: 'Over（擊飛）',
+        Burst: 'Burst（爆裂）',
+        Xtreme: 'Xtreme（極限）'
+      };
+
+      const DEFAULT_COMBOS = [
+        { name: '飛龍凌空 1-60 J', type: 'mine' },
+        { name: '飛龍凌空 1-60 MT', type: 'mine' },
+        { name: '飛龍凌空 1-50 LR', type: 'mine' },
+        { name: '飛龍凌空 1-60 LR', type: 'mine' },
+        { name: '飛龍凌空 1-60 K', type: 'mine' },
+        { name: '飛龍凌空 1-50 MT', type: 'mine' },
+        { name: '飛龍凌空 9-60 K', type: 'mine' },
+        { name: '飛龍凌空 1-50 K', type: 'mine' },
+        { name: '飛龍凌空 9-60 LR', type: 'mine' },
+        { name: '鮫鯊狂鱗 7-60 MT', type: 'mine' },
+        { name: '鮫鯊狂鱗 7-60 J', type: 'mine' },
+        { name: '鮫鯊狂鱗 7-60 LR', type: 'mine' },
+        { name: '鮫鯊狂鱗 5-50 J', type: 'mine' },
+        { name: '鮫鯊狂鱗 1-70 LR', type: 'mine' },
+        { name: '鮫鯊狂鱗 7-60 K', type: 'mine' },
+        { name: '鮫鯊狂鱗 7-60 R', type: 'mine' },
+        { name: '鮫鯊狂鱗 5-50 LR', type: 'mine' },
+        { name: '魔導神杖 4-55 LO', type: 'opp' },
+        { name: '魔導神杖 9-60 B', type: 'opp' },
+        { name: '銀狼 9-60 FB', type: 'opp' }
+      ];
+
+      // Exact 17 records from 2026-12-10 (盜版盤, 斜射, vs 魔導神杖 4-55 LO)
+      function createDec10Records() {
+        const opp = '魔導神杖 4-55 LO';
+        const d = '2026-12-10';
+        const baseTs = new Date('2026-12-10T20:00:00+08:00').getTime();
+        const rows = [
+          // 鮫鯊狂鱗全系列 (8組)
+          { my: '鮫鯊狂鱗 7-60 MT', w: 8, l: 2, dr: 0, pf: 10, pa: 2, wf: { Spin: 6, Over: 2, Burst: 0, Xtreme: 0 }, lf: { Spin: 2, Over: 0, Burst: 0, Xtreme: 0 }, note: '贏：轉停×6、擊飛×2／輸：轉停×2' },
+          { my: '鮫鯊狂鱗 7-60 J', w: 6, l: 4, dr: 0, pf: 8, pa: 7, wf: { Spin: 5, Over: 1, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：轉停×5、擊飛×1' },
+          { my: '鮫鯊狂鱗 7-60 LR', w: 4, l: 6, dr: 0, pf: 8, pa: 6, wf: { Spin: 0, Over: 3, Burst: 1, Xtreme: 0 }, lf: null, note: '贏：擊飛×3、爆裂×1' },
+          { my: '鮫鯊狂鱗 5-50 J', w: 4, l: 6, dr: 0, pf: 7, pa: 7, wf: { Spin: 1, Over: 2, Burst: 1, Xtreme: 0 }, lf: null, note: '贏：爆裂×1、擊飛×2、轉停×1' },
+          { my: '鮫鯊狂鱗 1-70 LR', w: 3, l: 7, dr: 0, pf: 7, pa: 8, wf: { Spin: 0, Over: 0, Burst: 2, Xtreme: 1 }, lf: null, note: '贏：爆裂×2、極限×1' },
+          { my: '鮫鯊狂鱗 7-60 K', w: 3, l: 7, dr: 0, pf: 4, pa: 7, wf: { Spin: 2, Over: 1, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：轉停×2、擊飛×1' },
+          { my: '鮫鯊狂鱗 7-60 R', w: 2, l: 8, dr: 0, pf: 5, pa: 8, wf: { Spin: 0, Over: 1, Burst: 0, Xtreme: 1 }, lf: null, note: '贏：極限×1、擊飛×1' },
+          { my: '鮫鯊狂鱗 5-50 LR', w: 1, l: 9, dr: 0, pf: 2, pa: 9, wf: { Spin: 0, Over: 1, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：擊飛×1' },
+          // 飛龍凌空全系列 (9組)
+          { my: '飛龍凌空 1-60 J', w: 6, l: 4, dr: 0, pf: 12, pa: 7, wf: { Spin: 2, Over: 2, Burst: 1, Xtreme: 1 }, lf: { Spin: 2, Over: 1, Burst: 0, Xtreme: 1 }, note: '贏：擊飛×2、極限×1、爆裂×1、轉停×2／輸：極限×1、擊飛×1、轉停×2' },
+          { my: '飛龍凌空 1-60 MT', w: 4, l: 6, dr: 1, pf: 4, pa: 6, wf: { Spin: 4, Over: 0, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：轉停×4（含1平）' },
+          { my: '飛龍凌空 1-50 LR', w: 4, l: 10, dr: 0, pf: 8, pa: 10, wf: { Spin: 0, Over: 3, Burst: 1, Xtreme: 0 }, lf: null, note: '贏：擊飛×3、爆裂×1' },
+          { my: '飛龍凌空 1-60 LR', w: 4, l: 10, dr: 0, pf: 8, pa: 13, wf: { Spin: 0, Over: 3, Burst: 1, Xtreme: 0 }, lf: null, note: '贏：擊飛×3、爆裂×1' },
+          { my: '飛龍凌空 1-60 K', w: 3, l: 11, dr: 0, pf: 6, pa: 13, wf: { Spin: 0, Over: 3, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：擊飛×3' },
+          { my: '飛龍凌空 1-50 MT', w: 2, l: 11, dr: 0, pf: 3, pa: 12, wf: { Spin: 1, Over: 1, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：擊飛×1、轉停×1' },
+          { my: '飛龍凌空 9-60 K', w: 2, l: 12, dr: 0, pf: 4, pa: 16, wf: { Spin: 0, Over: 2, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：擊飛×2' },
+          { my: '飛龍凌空 1-50 K', w: 1, l: 13, dr: 0, pf: 1, pa: 15, wf: { Spin: 1, Over: 0, Burst: 0, Xtreme: 0 }, lf: null, note: '贏：轉停×1' },
+          { my: '飛龍凌空 9-60 LR', w: 0, l: 5, dr: 0, pf: 0, pa: 5, wf: { Spin: 0, Over: 0, Burst: 0, Xtreme: 0 }, lf: null, note: '無勝場' }
+        ];
+
+        return rows.map((r, i) => ({
+          id: `dec10_${i + 1}`,
+          date: d,
+          myBey: r.my,
+          oppBey: opp,
+          isSummary: true,
+          wins: r.w,
+          losses: r.l,
+          draws: r.dr,
+          ptsFor: r.pf,
+          ptsAgainst: r.pa,
+          finish: '',
+          winByFinish: r.wf,
+          lossByFinish: r.lf,
+          launchStyle: '斜射',
+          stadium: '盜版盤',
+          note: r.note,
+          ts: baseTs + i * 60000
+        }));
+      }
+
+      let state = {
+        combos: [...DEFAULT_COMBOS],
+        records: [],
+        selectedDate: TODAY_STR,
+        selectedMy: '飛龍凌空 1-60 J',
+        selectedOpp: '魔導神杖 4-55 LO',
+        selectedLaunch: '平射',
+        selectedStadium: '正版盤',
+        filterDate: 'ALL',
+        filterMy: 'ALL',
+        filterOpp: 'ALL',
+        filterLaunch: 'ALL',
+        filterStadium: 'ALL',
+        activeTab: 'record'
+      };
+
+      let charts = {
+        comboRank: null,
+        byDate: null,
+        launchStyle: null,
+        finishRounds: null,
+        ratchet: null,
+        bit: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.combos) && parsed.combos.length > 0) state.combos = parsed.combos;
+            if (Array.isArray(parsed.records)) {
+              state.records = parsed.records;
+              return;
+            }
+          }
+        } catch (e) {}
+        state.records = createDec10Records();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            combos: state.combos,
+            records: state.records
+          }));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'win'
+          ? 'bg-emerald-600/95 border-emerald-400 text-white'
+          : type === 'loss'
+          ? 'bg-rose-600/95 border-rose-400 text-white'
+          : 'bg-slate-800/95 border-cyan-500/50 text-slate-100';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 ${colors}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => el.remove(), 300);
+        }, 2200);
+      }
+
+      let modalCallback = null;
+      function openConfirmModal(title, desc, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        modalCallback = onConfirm;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      function closeConfirmModal() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalCallback = null;
+      }
+
+      function computeStats(records) {
+        let wins = 0, losses = 0, draws = 0;
+        let ptsFor = 0, ptsAgainst = 0;
+        let finishRoundsCount = 0;
+        const winByFinish = { Spin: 0, Over: 0, Burst: 0, Xtreme: 0 };
+        const lossByFinish = { Spin: 0, Over: 0, Burst: 0, Xtreme: 0 };
+
+        records.forEach(r => {
+          const w = Number(r.wins) || 0;
+          const l = Number(r.losses) || 0;
+          const dr = Number(r.draws) || 0;
+          const pf = Number(r.ptsFor) || 0;
+          const pa = Number(r.ptsAgainst) || 0;
+          wins += w;
+          losses += l;
+          draws += dr;
+          ptsFor += pf;
+          ptsAgainst += pa;
+
+          if (!r.isSummary && r.finish && FINISH_TYPES.includes(r.finish)) {
+            finishRoundsCount++;
+            if (w > 0) winByFinish[r.finish] += w;
+            if (l > 0) lossByFinish[r.finish] += l;
+          } else if (r.isSummary) {
+            let hasDetail = false;
+            if (r.winByFinish) {
+              FINISH_TYPES.forEach(t => {
+                const cnt = Number(r.winByFinish[t]) || 0;
+                if (cnt > 0) { winByFinish[t] += cnt; finishRoundsCount += cnt; hasDetail = true; }
+              });
+            }
+            if (r.lossByFinish) {
+              FINISH_TYPES.forEach(t => {
+                const cnt = Number(r.lossByFinish[t]) || 0;
+                if (cnt > 0) { lossByFinish[t] += cnt; finishRoundsCount += cnt; hasDetail = true; }
+              });
+            }
+          }
+        });
+
+        const decided = wins + losses;
+        const totalRounds = decided + draws;
+        const winRate = decided > 0 ? (wins / decided) * 100 : 0;
+        const netPts = ptsFor - ptsAgainst;
+        const ratio = ptsAgainst > 0 ? (ptsFor / ptsAgainst) : (ptsFor > 0 ? Infinity : 0);
+
+        return {
+          wins, losses, draws, decided, totalRounds, winRate,
+          ptsFor, ptsAgainst, netPts, ratio,
+          finishRoundsCount, winByFinish, lossByFinish
+        };
+      }
+
+      function formatRatio(ratio) {
+        if (ratio === Infinity) return '∞';
+        return ratio.toFixed(2);
+      }
+
+      function getFilteredRecords() {
+        return state.records.filter(r => {
+          if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
+          if (state.filterMy === 'SERIES_DRAGON') {
+            if (!r.myBey.includes('飛龍凌空')) return false;
+          } else if (state.filterMy === 'SERIES_SHARK') {
+            if (!r.myBey.includes('鮫鯊狂鱗')) return false;
+          } else if (state.filterMy !== 'ALL' && r.myBey !== state.filterMy) {
+            return false;
+          }
+          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (state.filterLaunch === 'EMPTY') {
+            if (r.launchStyle) return false;
+          } else if (state.filterLaunch !== 'ALL' && r.launchStyle !== state.filterLaunch) {
+            return false;
+          }
+          if (state.filterStadium === 'EMPTY') {
+            if (r.stadium) return false;
+          } else if (state.filterStadium !== 'ALL' && r.stadium !== state.filterStadium) {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function populateSelects() {
+        const mySel = document.getElementById('select-my-bey');
+        const oppSel = document.getElementById('select-opp-bey');
+        const fDateSel = document.getElementById('filter-date');
+        const fMySel = document.getElementById('filter-my-bey');
+        const fOppSel = document.getElementById('filter-opp-bey');
+
+        const myCombos = state.combos.filter(c => c.type === 'mine' || c.type === 'both');
+        const oppCombos = state.combos.filter(c => c.type === 'opp' || c.type === 'both');
+
+        mySel.innerHTML = myCombos.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        oppSel.innerHTML = oppCombos.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+
+        if (myCombos.some(c => c.name === state.selectedMy)) mySel.value = state.selectedMy;
+        else if (myCombos[0]) state.selectedMy = myCombos[0].name;
+
+        if (oppCombos.some(c => c.name === state.selectedOpp)) oppSel.value = state.selectedOpp;
+        else if (oppCombos[0]) state.selectedOpp = oppCombos[0].name;
+
+        const dates = Array.from(new Set(state.records.map(r => r.date))).sort((a, b) => b.localeCompare(a));
+        fDateSel.innerHTML = `<option value="ALL">Total（全部日期合計）</option>` +
+          dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}（單日）</option>`).join('');
+        fDateSel.value = (state.filterDate === 'ALL' || dates.includes(state.filterDate)) ? state.filterDate : 'ALL';
+
+        const allMyNames = Array.from(new Set([...myCombos.map(c => c.name), ...state.records.map(r => r.myBey)]));
+        const allOppNames = Array.from(new Set([...oppCombos.map(c => c.name), ...state.records.map(r => r.oppBey)]));
+
+        fMySel.innerHTML = `
+          <option value="ALL">全部我方配置</option>
+          <option value="SERIES_DRAGON">飛龍凌空（全系列）</option>
+          <option value="SERIES_SHARK">鮫鯊狂鱗（全系列）</option>
+        ` + allMyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        fOppSel.innerHTML = `<option value="ALL">全部對手陀螺</option>` +
+          allOppNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+        fMySel.value = state.filterMy;
+        fOppSel.value = allOppNames.includes(state.filterOpp) ? state.filterOpp : 'ALL';
+        document.getElementById('filter-launch').value = state.filterLaunch;
+        document.querySelectorAll('.stadium-filter-btn').forEach(b => {
+          b.classList.toggle('launch-pill-active', b.dataset.filterStadium === state.filterStadium);
+        });
+      }
+
+      function renderLiveSnapshot() {
+        const my = state.selectedMy;
+        const opp = state.selectedOpp;
+        document.getElementById('live-pair-badge').textContent = `${my} vs ${opp}`;
+        const subset = state.records.filter(r => r.myBey === my && r.oppBey === opp);
+        const s = computeStats(subset);
+
+        document.getElementById('live-wl').textContent = s.draws > 0 ? `${s.wins}勝 ${s.losses}敗 ${s.draws}平` : `${s.wins}勝 ${s.losses}敗`;
+        document.getElementById('live-wr').textContent = `勝率 ${s.winRate.toFixed(1)}%`;
+        document.getElementById('live-pts').textContent = `${s.ptsFor} : ${s.ptsAgainst}`;
+        document.getElementById('live-net').textContent = `淨分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}`;
+        document.getElementById('live-ratio').textContent = formatRatio(s.ratio);
+      }
+
+      function renderRecentLogs() {
+        const container = document.getElementById('recent-logs');
+        if (state.records.length === 0) {
+          container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">尚無對戰紀錄，點擊左側按鈕開始記錄！</div>`;
+          return;
+        }
+        const sorted = [...state.records].sort((a, b) => (b.date.localeCompare(a.date)) || (b.ts - a.ts)).slice(0, 30);
+        container.innerHTML = sorted.map(r => {
+          const launchBadge = r.launchStyle
+            ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">${escapeHtml(r.launchStyle)}</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 text-[10px]">手法未記</span>`;
+          const stadiumBadge = r.stadium
+            ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px] font-semibold">${escapeHtml(r.stadium)}</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 text-[10px]">盤面未記</span>`;
+
+          let resultBadge = '';
+          if (r.isSummary) {
+            resultBadge = `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 text-[11px] font-bold">${r.wins}勝${r.losses}敗${r.draws > 0 ? r.draws + '平' : ''} (${r.ptsFor}:${r.ptsAgainst})</span>`;
+          } else if (r.draws > 0) {
+            resultBadge = `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold">平手 0</span>`;
+          } else if (r.wins > 0) {
+            resultBadge = `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">${escapeHtml(r.finish)} +${r.ptsFor}</span>`;
+          } else {
+            resultBadge = `<span class="px-2 py-0.5 rounded-lg bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold">${escapeHtml(r.finish)} -${r.ptsAgainst}</span>`;
+          }
+
+          const noteHtml = r.note ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(r.note)}</div>` : '';
+          return `
+            <div class="rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-mono text-slate-400">${escapeHtml(r.date)}</span>
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(r.myBey)}</span>
+                  <span class="text-[10px] text-slate-500">vs</span>
+                  <span class="text-xs text-slate-300 truncate">${escapeHtml(r.oppBey)}</span>
+                  ${launchBadge}
+                  ${stadiumBadge}
+                </div>
+                ${noteHtml}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${resultBadge}
+                <button type="button" data-delete-id="${escapeHtml(r.id)}" class="p-1 text-slate-500 hover:text-rose-400 transition" title="刪除此筆">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      function parseComboParts(name) {
+        const str = String(name || '').trim();
+        const m = str.match(/(\d{1,2}-\d{2}|M-85)\s*([A-Za-z]+)$/);
+        if (m) {
+          return { ratchet: m[1], bit: m[2].toUpperCase() };
+        }
+        const mRatchet = str.match(/(\d{1,2}-\d{2}|M-85)/);
+        return { ratchet: mRatchet ? mRatchet[1] : '未標註', bit: '未標註' };
+      }
+
+      function groupPartStats(filtered, partKey) {
+        const map = {};
+        filtered.forEach(r => {
+          const parts = parseComboParts(r.myBey);
+          const key = parts[partKey] || '未標註';
+          if (!map[key]) map[key] = [];
+          map[key].push(r);
+        });
+        return Object.entries(map)
+          .map(([part, list]) => {
+            const st = computeStats(list);
+            const totalW = FINISH_TYPES.reduce((a, t) => a + st.winByFinish[t], 0);
+            const topW = totalW > 0
+              ? FINISH_TYPES.slice().sort((a, b) => st.winByFinish[b] - st.winByFinish[a])[0]
+              : '';
+            const topWLabel = topW ? `${topW} (${st.winByFinish[topW]})` : '--';
+            return { part, st, topWLabel };
+          })
+          .sort((a, b) => b.st.winRate - a.st.winRate || b.st.ratio - a.st.ratio);
+      }
+
+      function renderPartChartAndTable(filtered, partKey, canvasId, chartProp, tbodyId, barColor) {
+        const list = groupPartStats(filtered, partKey);
+        if (charts[chartProp]) charts[chartProp].destroy();
+        charts[chartProp] = new Chart(document.getElementById(canvasId), {
+          type: 'bar',
+          data: {
+            labels: list.map(x => `${x.part} (${x.st.totalRounds}局)`),
+            datasets: [
+              {
+                label: '勝率 (%)',
+                data: list.map(x => Number(x.st.winRate.toFixed(1))),
+                backgroundColor: barColor,
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: '輸贏分數比',
+                data: list.map(x => x.st.ratio === Infinity ? 5 : Number(x.st.ratio.toFixed(2))),
+                type: 'line',
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2,
+                pointRadius: 4,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const item = list[ctx.dataIndex];
+                    if (ctx.datasetIndex === 0) return `勝率: ${item.st.winRate.toFixed(1)}%`;
+                    return `輸贏分數比: ${formatRatio(item.st.ratio)}`;
+                  },
+                  afterBody: (items) => {
+                    if (!items.length) return '';
+                    const s = list[items[0].dataIndex].st;
+                    const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, max: 100, ticks: { color: '#38bdf8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y1: { position: 'right', beginAtZero: true, ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+
+        const tbody = document.getElementById(tbodyId);
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-slate-500">尚無資料</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map(x => {
+          const s = x.st;
+          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <tr class="hover:bg-slate-800/60 transition">
+              <td class="py-2 px-2.5 font-bold text-white">${escapeHtml(x.part)}</td>
+              <td class="py-2 px-2.5 text-center text-slate-200 whitespace-nowrap">${s.wins}-${s.losses}${s.draws > 0 ? '-' + s.draws : ''}</td>
+              <td class="py-2 px-2.5 text-center font-semibold text-cyan-300">${s.winRate.toFixed(1)}%</td>
+              <td class="py-2 px-2.5 text-center text-slate-200 whitespace-nowrap">${s.ptsFor}:${s.ptsAgainst}</td>
+              <td class="py-2 px-2.5 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+              <td class="py-2 px-2.5 text-slate-300 whitespace-nowrap">${escapeHtml(x.topWLabel)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderCharts(filtered) {
+        // Chart 1: Combo Rank (within filtered scope)
+        const comboMap = {};
+        filtered.forEach(r => {
+          if (!comboMap[r.myBey]) comboMap[r.myBey] = [];
+          comboMap[r.myBey].push(r);
+        });
+        const comboList = Object.entries(comboMap)
+          .map(([name, list]) => ({ name, stats: computeStats(list) }))
+          .sort((a, b) => b.stats.winRate - a.stats.winRate || b.stats.ratio - a.stats.ratio)
+          .slice(0, 12);
+
+        if (charts.comboRank) charts.comboRank.destroy();
+        charts.comboRank = new Chart(document.getElementById('chart-combo-rank'), {
+          type: 'bar',
+          data: {
+            labels: comboList.map(c => c.name),
+            datasets: [
+              {
+                label: '勝率 (%)',
+                data: comboList.map(c => Number(c.stats.winRate.toFixed(1))),
+                backgroundColor: comboList.map(c => c.name.includes('飛龍凌空') ? 'rgba(6, 182, 212, 0.8)' : 'rgba(139, 92, 246, 0.78)'),
+                borderRadius: 5,
+                yAxisID: 'y'
+              },
+              {
+                label: '輸贏分數比',
+                data: comboList.map(c => c.stats.ratio === Infinity ? 5 : Number(c.stats.ratio.toFixed(2))),
+                type: 'line',
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2,
+                pointRadius: 4,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const item = comboList[ctx.dataIndex];
+                    if (ctx.datasetIndex === 0) return `勝率: ${item.stats.winRate.toFixed(1)}%`;
+                    return `輸贏分數比: ${formatRatio(item.stats.ratio)}`;
+                  },
+                  afterBody: (items) => {
+                    if (!items.length) return '';
+                    const s = comboList[items[0].dataIndex].stats;
+                    const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 35 }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, max: 100, ticks: { color: '#38bdf8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y1: { position: 'right', beginAtZero: true, ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+
+        // Chart 2: By-Date Comparison (respects My/Opp/Launch filters, across all dates!)
+        const dateScopeRecords = state.records.filter(r => {
+          if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
+          if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
+          if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
+          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
+          if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterStadium === 'EMPTY' && r.stadium) return false;
+          if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
+          return true;
+        });
+
+        const dateMap = {};
+        dateScopeRecords.forEach(r => {
+          if (!dateMap[r.date]) dateMap[r.date] = [];
+          dateMap[r.date].push(r);
+        });
+        const dateEntries = Object.keys(dateMap).sort().map(d => ({ date: d, stats: computeStats(dateMap[d]) }));
+
+        if (charts.byDate) charts.byDate.destroy();
+        charts.byDate = new Chart(document.getElementById('chart-by-date'), {
+          type: 'bar',
+          data: {
+            labels: dateEntries.map(e => e.date),
+            datasets: [
+              {
+                label: '單日勝率 (%)',
+                data: dateEntries.map(e => Number(e.stats.winRate.toFixed(1))),
+                backgroundColor: 'rgba(16, 185, 129, 0.78)',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: '單日分數比',
+                data: dateEntries.map(e => e.stats.ratio === Infinity ? 5 : Number(e.stats.ratio.toFixed(2))),
+                backgroundColor: 'rgba(245, 158, 11, 0.82)',
+                borderRadius: 6,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, max: 100, ticks: { color: '#34d399' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y1: { position: 'right', beginAtZero: true, ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+
+        // Chart 3: Launch Style Comparison ONLY (平射 vs 斜射)
+        const launchGroups = [
+          { label: '平射', list: filtered.filter(r => r.launchStyle === '平射') },
+          { label: '斜射', list: filtered.filter(r => r.launchStyle === '斜射') }
+        ].map(g => ({ label: g.label, stats: computeStats(g.list) }));
+
+        if (charts.launchStyle) charts.launchStyle.destroy();
+        charts.launchStyle = new Chart(document.getElementById('chart-launch-style'), {
+          type: 'bar',
+          data: {
+            labels: launchGroups.map(g => `${g.label} (${g.stats.totalRounds}局)`),
+            datasets: [
+              {
+                label: '勝率 (%)',
+                data: launchGroups.map(g => Number(g.stats.winRate.toFixed(1))),
+                backgroundColor: ['rgba(14, 165, 233, 0.8)', 'rgba(244, 63, 94, 0.8)'],
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: '輸贏分數比',
+                data: launchGroups.map(g => g.stats.ratio === Infinity ? 5 : Number(g.stats.ratio.toFixed(2))),
+                backgroundColor: 'rgba(251, 191, 36, 0.82)',
+                borderRadius: 6,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, max: 100, ticks: { color: '#38bdf8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y1: { position: 'right', beginAtZero: true, ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+
+        // Chart 4: Finish Breakdown (only for records with Finish details)
+        const stats = computeStats(filtered);
+        const sub = document.getElementById('finish-chart-subtitle');
+        if (stats.finishRoundsCount === 0) {
+          sub.textContent = '目前篩選範圍僅含匯總紀錄（12/10 未細分 Finish）；新增今日單局紀錄後將自動顯示';
+        } else {
+          sub.textContent = `已統計 ${stats.finishRoundsCount} 局 Finish 明細（含 12/10 各組贏法與已記錄之敗因）`;
+        }
+
+        const totalWinFinishes = FINISH_TYPES.reduce((a, t) => a + stats.winByFinish[t], 0);
+        const totalLossFinishes = FINISH_TYPES.reduce((a, t) => a + stats.lossByFinish[t], 0);
+        const winPctArr = FINISH_TYPES.map(t => totalWinFinishes > 0 ? Number(((stats.winByFinish[t] / totalWinFinishes) * 100).toFixed(1)) : 0);
+        const lossPctArr = FINISH_TYPES.map(t => totalLossFinishes > 0 ? Number(((stats.lossByFinish[t] / totalLossFinishes) * 100).toFixed(1)) : 0);
+        const winCntArr = FINISH_TYPES.map(t => stats.winByFinish[t]);
+        const lossCntArr = FINISH_TYPES.map(t => stats.lossByFinish[t]);
+
+        if (charts.finishRounds) charts.finishRounds.destroy();
+        charts.finishRounds = new Chart(document.getElementById('chart-finish-rounds'), {
+          type: 'bar',
+          data: {
+            labels: ['旋轉 Spin (1分)', '擊飛 Over (2分)', '爆裂 Burst (2分)', '極限 Xtreme (3分)'],
+            datasets: [
+              {
+                label: '勝利方式機率 (%)',
+                data: winPctArr,
+                backgroundColor: 'rgba(16, 185, 129, 0.82)',
+                borderRadius: 6
+              },
+              {
+                label: '落敗方式機率 (%)',
+                data: lossPctArr,
+                backgroundColor: 'rgba(244, 63, 94, 0.82)',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const idx = ctx.dataIndex;
+                    const cnt = ctx.datasetIndex === 0 ? winCntArr[idx] : lossCntArr[idx];
+                    return `${ctx.dataset.label}: ${ctx.parsed.y}% (${cnt}局)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, max: 100, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        });
+
+        const probEl = document.getElementById('finish-prob-summary');
+        const winStr = totalWinFinishes > 0
+          ? FINISH_TYPES.map((t, i) => `${t} ${winPctArr[i]}% (${winCntArr[i]}局)`).join(' · ')
+          : '尚無勝場明細';
+        const lossStr = totalLossFinishes > 0
+          ? FINISH_TYPES.map((t, i) => `${t} ${lossPctArr[i]}% (${lossCntArr[i]}局)`).join(' · ')
+          : '尚無敗場明細';
+        probEl.innerHTML = `
+          <div class="text-emerald-300 leading-relaxed"><span class="font-bold">勝利方式機率</span>（共 ${totalWinFinishes} 局）：${winStr}</div>
+          <div class="text-rose-300 leading-relaxed"><span class="font-bold">落敗方式機率</span>（共 ${totalLossFinishes} 局）：${lossStr}</div>
+        `;
+      }
+
+      function generateReportHTML(filtered, stats) {
+        if (filtered.length === 0) {
+          return `<div class="col-span-2 p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-slate-400">目前篩選條件下尚無對戰紀錄，請切換篩選條件或先新增對局。</div>`;
+        }
+
+        const dateScopeLabel = state.filterDate === 'ALL' ? 'Total 跨日總計' : `${state.filterDate} 單日報告`;
+
+        // Combo ranking
+        const byCombo = {};
+        filtered.forEach(r => {
+          if (!byCombo[r.myBey]) byCombo[r.myBey] = [];
+          byCombo[r.myBey].push(r);
+        });
+        const rankedCombos = Object.entries(byCombo)
+          .map(([name, list]) => ({ name, s: computeStats(list) }))
+          .sort((a, b) => b.s.winRate - a.s.winRate || b.s.ratio - a.s.ratio);
+        const bestCombo = rankedCombos[0];
+        const worstCombo = rankedCombos[rankedCombos.length - 1];
+
+        // 1. 斜射怎麼贏 / 平射怎麼贏
+        const tiltRecs = filtered.filter(r => r.launchStyle === '斜射');
+        const flatRecs = filtered.filter(r => r.launchStyle === '平射');
+        const tiltStats = computeStats(tiltRecs);
+        const flatStats = computeStats(flatRecs);
+
+        function summarizeWinsList(st) {
+          const totalW = FINISH_TYPES.reduce((acc, t) => acc + st.winByFinish[t], 0);
+          if (totalW === 0) return '<div class="text-xs text-slate-400 mt-1">尚無勝場 Finish 明細</div>';
+          const items = FINISH_TYPES
+            .filter(t => st.winByFinish[t] > 0)
+            .sort((a, b) => st.winByFinish[b] - st.winByFinish[a])
+            .map(t => `<div class="flex items-center justify-between text-xs py-0.5"><span class="text-slate-300">• ${FINISH_ZH[t]}</span><span class="font-bold text-white">${st.winByFinish[t]} 局 (${((st.winByFinish[t] / totalW) * 100).toFixed(0)}%)</span></div>`);
+          return `<div class="mt-2 space-y-1 pl-1 border-l-2 border-slate-700">${items.join('')}</div>`;
+        }
+
+        let launchWinHTML = '<div class="space-y-4">';
+        if (tiltStats.totalRounds > 0) {
+          launchWinHTML += `
+            <div class="rounded-lg bg-slate-950/50 p-3 border border-rose-500/20">
+              <div class="font-bold text-rose-300 mb-1">【斜射怎麼贏】</div>
+              <div class="text-xs text-slate-300 leading-relaxed">戰績：${tiltStats.wins} 勝 ${tiltStats.losses} 敗｜勝率 ${tiltStats.winRate.toFixed(1)}%｜分數比 ${formatRatio(tiltStats.ratio)}</div>
+              ${summarizeWinsList(tiltStats)}
+            </div>`;
+        } else {
+          launchWinHTML += `<div class="text-xs text-slate-400">【斜射怎麼贏】目前篩選範圍無斜射紀錄。</div>`;
+        }
+        if (flatStats.totalRounds > 0) {
+          launchWinHTML += `
+            <div class="rounded-lg bg-slate-950/50 p-3 border border-sky-500/20">
+              <div class="font-bold text-sky-300 mb-1">【平射怎麼贏】</div>
+              <div class="text-xs text-slate-300 leading-relaxed">戰績：${flatStats.wins} 勝 ${flatStats.losses} 敗｜勝率 ${flatStats.winRate.toFixed(1)}%｜分數比 ${formatRatio(flatStats.ratio)}</div>
+              ${summarizeWinsList(flatStats)}
+            </div>`;
+        } else {
+          launchWinHTML += `
+            <div class="rounded-lg bg-slate-950/40 p-3 border border-slate-800">
+              <div class="font-bold text-sky-300 mb-1">【平射怎麼贏】</div>
+              <div class="text-xs text-slate-400 leading-relaxed">目前尚未記錄平射對局，今天補打平射後將自動對比。</div>
+            </div>`;
+        }
+        launchWinHTML += '</div>';
+
+        // 2. 綜合結論 (隔行條列更清楚)
+        let conclusionHTML = '<div class="space-y-2.5 leading-relaxed">';
+        if (rankedCombos.length > 1) {
+          conclusionHTML += `<div>• <strong>總計戰績</strong>：${stats.totalRounds} 局（${stats.wins}勝 ${stats.losses}敗${stats.draws > 0 ? ' ' + stats.draws + '平' : ''}）<br><span class="text-xs text-slate-300 pl-3">勝率 ${stats.winRate.toFixed(1)}%｜得失分 ${stats.ptsFor}:${stats.ptsAgainst}｜分數比 <strong>${formatRatio(stats.ratio)}</strong></span></div>`;
+          conclusionHTML += `<div>• <span class="text-emerald-400 font-bold">表現最佳</span>：<strong>${escapeHtml(bestCombo.name)}</strong><br><span class="text-xs text-slate-300 pl-3">勝率 ${bestCombo.s.winRate.toFixed(1)}%｜分數比 ${formatRatio(bestCombo.s.ratio)}</span></div>`;
+          conclusionHTML += `<div>• <span class="text-rose-400 font-bold">相對弱勢</span>：<strong>${escapeHtml(worstCombo.name)}</strong><br><span class="text-xs text-slate-300 pl-3">勝率 ${worstCombo.s.winRate.toFixed(1)}%｜分數比 ${formatRatio(worstCombo.s.ratio)}</span></div>`;
+        } else if (bestCombo) {
+          conclusionHTML += `<div>• <strong>${escapeHtml(bestCombo.name)}</strong>：${bestCombo.s.wins}勝 ${bestCombo.s.losses}敗（勝率 ${bestCombo.s.winRate.toFixed(1)}%）</div>`;
+          conclusionHTML += `<div>• <strong>得失分效率</strong>：${bestCombo.s.ptsFor} : ${bestCombo.s.ptsAgainst}（分數比 <strong>${formatRatio(bestCombo.s.ratio)}</strong>）</div>`;
+        }
+        const ratchetRank = groupPartStats(filtered, 'ratchet').filter(x => x.part !== '未標註');
+        const bitRank = groupPartStats(filtered, 'bit').filter(x => x.part !== '未標註');
+        if (ratchetRank.length > 0 && bitRank.length > 0) {
+          const br = ratchetRank[0];
+          const bb = bitRank[0];
+          conclusionHTML += `<div>• <span class="text-amber-300 font-bold">零件最佳</span>：固鎖 <strong>${escapeHtml(br.part)}</strong> (${br.st.winRate.toFixed(1)}%)｜軸心 <strong>${escapeHtml(bb.part)}</strong> (${bb.st.winRate.toFixed(1)}%)</div>`;
+        }
+        conclusionHTML += '</div>';
+
+        // 3. AI 推測原因（依據真實數據特徵動態生成物理與盤面假說）
+        const reasons = [];
+        const hasKo = filtered.some(r => r.stadium === '盜版盤');
+        const hasMt = filtered.some(r => r.myBey.includes('MT'));
+        const hasJ = filtered.some(r => r.myBey.includes(' J'));
+        const hasLow50 = filtered.some(r => r.myBey.includes('50'));
+        const hasKR = filtered.some(r => r.myBey.includes(' K') || r.myBey.includes(' R'));
+
+        if (hasKo) {
+          reasons.push('<strong>盤面特性影響（盜版盤）</strong>：盜版盤內壁弧度與極限齒條咬合度通常與正版盤有落差，容易讓高攻擊軸在斜射時提早減速或軌道跑偏，因此反而突顯出能「穩住中心跟神杖拼尾速」配置的價值。');
+        }
+        if (hasMt && stats.winByFinish.Spin > 0) {
+          reasons.push('<strong>MT 軸與斜射的相性</strong>：MT 軸寬圓平滑的接觸面搭配 7-60 / 1-60 質量，斜射切入後即便首波沒撞飛神杖，中後段仍能維持極高尾速與正傾角，把對局拖入對我方有利的轉停（Spin）勝。');
+        }
+        if (hasJ) {
+          reasons.push('<strong>J 軸的高得分效率</strong>：J 軸搭配 1-60 或 7-60 在斜射時能兼顧爆發切入與後段支撐，特別是飛龍凌空 1-60 J 打出擊飛＋爆裂＋極限的多元得分（分數比 1.71），但同時也伴隨高風險（被極限／擊飛反殺）。');
+        }
+        if (hasLow50) {
+          reasons.push('<strong>50 高度反而不利的推測</strong>：飛龍 1-50 與鮫鯊 5-50 壓低重心後，雖想從下方上挑神杖 4-55 LO，但實戰反而削弱了「偏心下壓」與撞擊動量，導致沒打飛就會在尾盤被神杖反壓耗乾。');
+        }
+        if (hasKR) {
+          reasons.push('<strong>K / R 軸在對抗 LO 的瓶頸</strong>：K 軸與 R 軸抓地摩擦過強，斜射前 5 秒若沒一擊送神杖出場，轉速會在高速磨擦中快速崩盤，造成輸多贏少（分數比普遍低於 0.65）。');
+        }
+        if (reasons.length === 0) {
+          reasons.push('目前篩選樣本較聚焦，建議累積更多「平射 vs 斜射」與「正版盤 vs 盜版盤」對照局數後，系統將自動比對不同軸心與盤面的物理差異。');
+        }
+
+        const aiReasonsHTML = `<div class="space-y-3 text-slate-200 leading-relaxed">${reasons.map(x => `<div class="rounded-lg bg-slate-950/45 p-3 border border-indigo-500/20">${x.replace('：', '：<br><span class="text-xs sm:text-sm text-slate-300">') + '</span>'}</div>`).join('')}</div>`;
+
+        // 4. 勝負方式總結 & 下一步測試建議
+        const totalWinF = FINISH_TYPES.reduce((a, t) => a + stats.winByFinish[t], 0);
+        const topW = FINISH_TYPES.slice().sort((a, b) => stats.winByFinish[b] - stats.winByFinish[a])[0];
+        const finishSummary = totalWinF > 0
+          ? `已記錄的 ${totalWinF} 次勝場中，主要靠 <strong>${FINISH_ZH[topW]}</strong> 拿分（${stats.winByFinish[topW]} 次，佔 ${((stats.winByFinish[topW] / totalWinF) * 100).toFixed(0)}%）；其餘贏法為擊飛 ${stats.winByFinish.Over}、爆裂 ${stats.winByFinish.Burst}、極限 ${stats.winByFinish.Xtreme}、轉停 ${stats.winByFinish.Spin}。`
+          : `尚無勝場 Finish 明細。`;
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-xs font-bold text-sky-400 mb-1.5">1. 斜射怎麼贏・平射怎麼贏</div>
+            <div class="text-slate-200">${launchWinHTML}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-xs font-bold text-cyan-400 mb-1.5">2. 綜合結論（${escapeHtml(dateScopeLabel)}）</div>
+            <div class="text-slate-200">${conclusionHTML}</div>
+            <div class="text-xs text-slate-300 mt-3 pt-2.5 border-t border-slate-800 leading-relaxed">${finishSummary}</div>
+          </div>
+          <div class="md:col-span-2 p-4 rounded-xl bg-gradient-to-br from-slate-900/90 to-indigo-950/40 border border-indigo-500/30">
+            <div class="text-xs font-bold text-indigo-300 mb-2 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+              <span>3. AI 推測原因與物理機制解析</span>
+            </div>
+            ${aiReasonsHTML}
+          </div>
+        `;
+      }
+
+      function renderByDateTable() {
+        const scopeRecords = state.records.filter(r => {
+          if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
+          if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
+          if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
+          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
+          if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterStadium === 'EMPTY' && r.stadium) return false;
+          if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
+          return true;
+        });
+
+        const dateMap = {};
+        scopeRecords.forEach(r => {
+          if (!dateMap[r.date]) dateMap[r.date] = [];
+          dateMap[r.date].push(r);
+        });
+
+        const dates = Object.keys(dateMap).sort((a, b) => b.localeCompare(a));
+        const tbody = document.getElementById('by-date-table-body');
+        if (dates.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">尚無符合條件的日期資料</td></tr>`;
+          return;
+        }
+
+        const rowsHtml = dates.map(d => {
+          const s = computeStats(dateMap[d]);
+          const isSel = state.filterDate === d;
+          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <tr data-pick-date="${escapeHtml(d)}" class="${isSel ? 'bg-amber-500/15' : 'hover:bg-slate-800/60'} cursor-pointer transition">
+              <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(d)}</td>
+              <td class="py-2.5 px-3 text-center text-slate-300">${s.totalRounds}</td>
+              <td class="py-2.5 px-3 text-center text-slate-200">${s.wins} - ${s.losses} - ${s.draws}</td>
+              <td class="py-2.5 px-3 text-center font-semibold text-cyan-300">${s.winRate.toFixed(1)}%</td>
+              <td class="py-2.5 px-3 text-center text-slate-200">${s.ptsFor} : ${s.ptsAgainst}</td>
+              <td class="py-2.5 px-3 text-center ${s.netPts >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${s.netPts >= 0 ? '+' + s.netPts : s.netPts}</td>
+              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const tot = computeStats(scopeRecords);
+        const totRatioCls = tot.ratio >= 1 ? 'text-emerald-300' : 'text-rose-300';
+        const totalRow = `
+          <tr data-pick-date="ALL" class="bg-slate-800/90 border-t-2 border-cyan-500/40 font-bold cursor-pointer hover:bg-slate-800">
+            <td class="py-3 px-3 text-cyan-300">Total（全部日期合計）</td>
+            <td class="py-3 px-3 text-center text-white">${tot.totalRounds}</td>
+            <td class="py-3 px-3 text-center text-white">${tot.wins} - ${tot.losses} - ${tot.draws}</td>
+            <td class="py-3 px-3 text-center text-cyan-300">${tot.winRate.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-center text-white">${tot.ptsFor} : ${tot.ptsAgainst}</td>
+            <td class="py-3 px-3 text-center ${tot.netPts >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${tot.netPts >= 0 ? '+' + tot.netPts : tot.netPts}</td>
+            <td class="py-3 px-3 text-center ${totRatioCls}">${formatRatio(tot.ratio)}</td>
+          </tr>
+        `;
+
+        tbody.innerHTML = rowsHtml + totalRow;
+      }
+
+      function renderMatchupTable(filtered) {
+        const groups = {};
+        filtered.forEach(r => {
+          const key = r.myBey + '|||' + r.oppBey;
+          if (!groups[key]) groups[key] = { my: r.myBey, opp: r.oppBey, list: [], notes: [] };
+          groups[key].list.push(r);
+          if (r.note && !groups[key].notes.includes(r.note)) groups[key].notes.push(r.note);
+        });
+
+        const tbody = document.getElementById('matchup-table-body');
+        const entries = Object.values(groups).map(g => ({ ...g, s: computeStats(g.list) }))
+          .sort((a, b) => b.s.winRate - a.s.winRate || b.s.ratio - a.s.ratio);
+
+        if (entries.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">尚無對戰組合資料</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = entries.map(g => {
+          const s = g.s;
+          const isSel = state.filterMy === g.my && state.filterOpp === g.opp;
+          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <tr data-pair-my="${escapeHtml(g.my)}" data-pair-opp="${escapeHtml(g.opp)}" class="${isSel ? 'bg-cyan-500/15' : 'hover:bg-slate-800/60'} cursor-pointer transition">
+              <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(g.my)}</td>
+              <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${escapeHtml(g.opp)}</td>
+              <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.wins}-${s.losses}${s.draws > 0 ? '-' + s.draws : ''}</td>
+              <td class="py-2.5 px-3 text-center font-semibold text-cyan-300">${s.winRate.toFixed(1)}%</td>
+              <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.ptsFor} : ${s.ptsAgainst}</td>
+              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-400 max-w-xs truncate">${escapeHtml(g.notes[0] || '')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderReportView() {
+        const filtered = getFilteredRecords();
+        const stats = computeStats(filtered);
+
+        document.getElementById('kpi-rounds').textContent = stats.draws > 0
+          ? `${stats.wins}勝 ${stats.losses}敗 ${stats.draws}平`
+          : `${stats.wins}勝 ${stats.losses}敗`;
+        document.getElementById('kpi-winrate').textContent = `勝率 ${stats.winRate.toFixed(1)}%（共 ${stats.totalRounds} 局）`;
+        document.getElementById('kpi-points').textContent = `${stats.ptsFor} : ${stats.ptsAgainst}`;
+        document.getElementById('kpi-netpts').textContent = `淨勝分 ${stats.netPts >= 0 ? '+' + stats.netPts : stats.netPts}`;
+        document.getElementById('kpi-ratio').textContent = formatRatio(stats.ratio);
+        document.getElementById('kpi-ratio-desc').textContent = stats.ptsAgainst > 0
+          ? `每失 1 分可拿回 ${formatRatio(stats.ratio)} 分`
+          : (stats.ptsFor > 0 ? '目前對手尚未得分' : '尚無得分紀錄');
+
+        if (stats.finishRoundsCount > 0) {
+          const topW = FINISH_TYPES.slice().sort((a, b) => stats.winByFinish[b] - stats.winByFinish[a])[0];
+          const topL = FINISH_TYPES.slice().sort((a, b) => stats.lossByFinish[b] - stats.lossByFinish[a])[0];
+          document.getElementById('kpi-top-win').textContent = `贏：${topW} (${stats.winByFinish[topW]}局)`;
+          document.getElementById('kpi-top-loss').textContent = `輸：${topL} (${stats.lossByFinish[topL]}局)`;
+        } else {
+          const byCombo = {};
+          filtered.forEach(r => { if (!byCombo[r.myBey]) byCombo[r.myBey] = []; byCombo[r.myBey].push(r); });
+          const ranked = Object.entries(byCombo).map(([n, l]) => ({ n, s: computeStats(l) })).sort((a, b) => b.s.winRate - a.s.winRate);
+          document.getElementById('kpi-top-win').textContent = ranked[0] ? `最佳：${ranked[0].n} (${ranked[0].s.winRate.toFixed(0)}%)` : '--';
+          document.getElementById('kpi-top-loss').textContent = 'Finish 明細：12/10 未細分';
+        }
+
+        const dateText = state.filterDate === 'ALL' ? 'Total 全部日期' : state.filterDate;
+        const myText = state.filterMy === 'ALL' ? '全部配置'
+          : state.filterMy === 'SERIES_DRAGON' ? '飛龍凌空全系列'
+          : state.filterMy === 'SERIES_SHARK' ? '鮫鯊狂鱗全系列'
+          : state.filterMy;
+        const launchText = state.filterLaunch === 'ALL' ? '全部手法' : (state.filterLaunch === 'EMPTY' ? '未記錄手法' : state.filterLaunch);
+        const stadiumText = state.filterStadium === 'ALL' ? '全部盤面' : (state.filterStadium === 'EMPTY' ? '未記錄盤面' : state.filterStadium);
+        const scopeStr = `${dateText} · ${myText} · ${launchText} · ${stadiumText}`;
+        document.getElementById('scope-summary-pill').textContent = scopeStr;
+        document.getElementById('report-scope-tag').textContent = scopeStr;
+
+        document.getElementById('analysis-report-body').innerHTML = generateReportHTML(filtered, stats);
+        lucide.createIcons();
+        renderCharts(filtered);
+        renderPartChartAndTable(filtered, 'ratchet', 'chart-ratchet', 'ratchet', 'ratchet-table-body', 'rgba(56, 189, 248, 0.8)');
+        renderPartChartAndTable(filtered, 'bit', 'chart-bit', 'bit', 'bit-table-body', 'rgba(168, 85, 247, 0.8)');
+        renderByDateTable();
+        renderMatchupTable(filtered);
+      }
+
+      function renderAll() {
+        document.getElementById('input-match-date').value = state.selectedDate;
+        populateSelects();
+        renderLiveSnapshot();
+        renderRecentLogs();
+        if (state.activeTab === 'report') renderReportView();
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const recBtn = document.getElementById('tab-record');
+        const repBtn = document.getElementById('tab-report');
+        const recView = document.getElementById('view-record');
+        const repView = document.getElementById('view-report');
+
+        if (tab === 'record') {
+          recBtn.classList.add('tab-active');
+          recBtn.classList.remove('bg-slate-800/80', 'text-slate-300');
+          repBtn.classList.remove('tab-active');
+          repBtn.classList.add('bg-slate-800/80', 'text-slate-300');
+          recView.classList.remove('hidden');
+          repView.classList.add('hidden');
+          renderLiveSnapshot();
+        } else {
+          repBtn.classList.add('tab-active');
+          repBtn.classList.remove('bg-slate-800/80', 'text-slate-300');
+          recBtn.classList.remove('tab-active');
+          recBtn.classList.add('bg-slate-800/80', 'text-slate-300');
+          repView.classList.remove('hidden');
+          recView.classList.add('hidden');
+          renderReportView();
+        }
+      }
+
+      // Event Listeners
+      document.getElementById('tab-record').addEventListener('click', () => switchTab('record'));
+      document.getElementById('tab-report').addEventListener('click', () => switchTab('report'));
+
+      document.getElementById('input-match-date').addEventListener('change', (e) => {
+        state.selectedDate = e.target.value || TODAY_STR;
+      });
+      document.getElementById('select-my-bey').addEventListener('change', (e) => {
+        state.selectedMy = e.target.value;
+        renderLiveSnapshot();
+      });
+      document.getElementById('select-opp-bey').addEventListener('change', (e) => {
+        state.selectedOpp = e.target.value;
+        renderLiveSnapshot();
+      });
+
+      document.querySelectorAll('.launch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLaunch = btn.dataset.launch;
+          document.querySelectorAll('.launch-btn').forEach(b => b.classList.remove('launch-pill-active'));
+          btn.classList.add('launch-pill-active');
+        });
+      });
+
+      document.querySelectorAll('.stadium-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedStadium = btn.dataset.stadium;
+          document.querySelectorAll('.stadium-btn').forEach(b => b.classList.remove('launch-pill-active'));
+          btn.classList.add('launch-pill-active');
+        });
+      });
+
+      function addSingleRound(side, finish, pts) {
+        const noteInput = document.getElementById('input-note');
+        const note = noteInput.value.trim();
+        state.records.push({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: state.selectedDate || TODAY_STR,
+          myBey: state.selectedMy,
+          oppBey: state.selectedOpp,
+          isSummary: false,
+          wins: side === 'win' ? 1 : 0,
+          losses: side === 'loss' ? 1 : 0,
+          draws: side === 'draw' ? 1 : 0,
+          ptsFor: side === 'win' ? pts : 0,
+          ptsAgainst: side === 'loss' ? pts : 0,
+          finish: finish || '',
+          launchStyle: state.selectedLaunch,
+          stadium: state.selectedStadium,
+          note,
+          ts: Date.now()
+        });
+        noteInput.value = '';
+        saveState();
+        renderAll();
+        const lTag = state.selectedLaunch ? `[${state.selectedLaunch}] ` : '';
+        if (side === 'draw') showToast(`${lTag}已記錄平手 (0分)`);
+        else showToast(side === 'win' ? `${lTag}我方勝：${finish} +${pts}分` : `${lTag}對手勝：${finish} -${pts}分`, side);
+      }
+
+      document.querySelectorAll('.finish-btn').forEach(btn => {
+        btn.addEventListener('click', () => addSingleRound(btn.dataset.side, btn.dataset.finish, Number(btn.dataset.pts)));
+      });
+      document.getElementById('btn-record-draw').addEventListener('click', () => addSingleRound('draw', '', 0));
+
+      document.getElementById('btn-undo').addEventListener('click', () => {
+        const singleRounds = state.records.filter(r => !r.isSummary).sort((a, b) => a.ts - b.ts);
+        if (singleRounds.length === 0) {
+          showToast('目前沒有可復原的單局紀錄');
+          return;
+        }
+        const last = singleRounds[singleRounds.length - 1];
+        state.records = state.records.filter(r => r.id !== last.id);
+        saveState();
+        renderAll();
+        showToast(`已復原最後一局：${last.myBey}`);
+      });
+
+      document.getElementById('recent-logs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const id = btn.dataset.deleteId;
+        state.records = state.records.filter(r => r.id !== id);
+        saveState();
+        renderAll();
+        showToast('已刪除該筆紀錄');
+      });
+
+      document.getElementById('btn-goto-report').addEventListener('click', () => {
+        state.filterDate = 'ALL';
+        state.filterMy = state.selectedMy;
+        state.filterOpp = state.selectedOpp;
+        populateSelects();
+        switchTab('report');
+      });
+
+      document.getElementById('filter-date').addEventListener('change', (e) => { state.filterDate = e.target.value; renderReportView(); });
+      document.getElementById('filter-my-bey').addEventListener('change', (e) => { state.filterMy = e.target.value; renderReportView(); });
+      document.getElementById('filter-opp-bey').addEventListener('change', (e) => { state.filterOpp = e.target.value; renderReportView(); });
+      document.getElementById('filter-launch').addEventListener('change', (e) => { state.filterLaunch = e.target.value; renderReportView(); });
+      document.querySelectorAll('.stadium-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStadium = btn.dataset.filterStadium;
+          populateSelects();
+          renderReportView();
+        });
+      });
+
+      document.getElementById('btn-reset-filter').addEventListener('click', () => {
+        state.filterDate = 'ALL';
+        state.filterMy = 'ALL';
+        state.filterOpp = 'ALL';
+        state.filterLaunch = 'ALL';
+        state.filterStadium = 'ALL';
+        populateSelects();
+        renderReportView();
+      });
+
+      document.getElementById('by-date-table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-pick-date]');
+        if (!row) return;
+        state.filterDate = row.dataset.pickDate;
+        populateSelects();
+        renderReportView();
+        showToast(state.filterDate === 'ALL' ? '已切換為 Total 總計分析' : `已切換為 ${state.filterDate} 單日分析`);
+      });
+
+      document.getElementById('matchup-table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-pair-my]');
+        if (!row) return;
+        state.filterMy = row.dataset.pairMy;
+        state.filterOpp = row.dataset.pairOpp;
+        populateSelects();
+        renderReportView();
+      });
+
+      document.getElementById('btn-restore-1210').addEventListener('click', () => {
+        openConfirmModal(
+          '重置回 12/10 初始資料？',
+          '這會清除今日新增的紀錄，並還原 2026-12-10 的 17 組對戰測試數據。',
+          () => {
+            state.combos = [...DEFAULT_COMBOS];
+            state.records = createDec10Records();
+            saveState();
+            renderAll();
+            showToast('已還原 12/10 初始測試數據');
+          }
+        );
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        if (modalCallback) modalCallback();
+        closeConfirmModal();
+      });
+
+      // Add Combo Modal
+      document.getElementById('open-combo-modal').addEventListener('click', () => {
+        const m = document.getElementById('combo-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        document.getElementById('new-combo-name').focus();
+      });
+      function closeComboModal() {
+        const m = document.getElementById('combo-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.getElementById('close-combo-modal').addEventListener('click', closeComboModal);
+      document.getElementById('cancel-combo-btn').addEventListener('click', closeComboModal);
+      document.getElementById('save-combo-btn').addEventListener('click', () => {
+        const nameInput = document.getElementById('new-combo-name');
+        const name = nameInput.value.trim();
+        const type = document.getElementById('new-combo-type').value;
+        if (!name) { showToast('請輸入陀螺配置名稱'); return; }
+        if (state.combos.some(c => c.name === name)) { showToast('此配置名稱已存在'); return; }
+        state.combos.push({ name, type });
+        if (type === 'mine' || type === 'both') state.selectedMy = name;
+        if (type === 'opp') state.selectedOpp = name;
+        nameInput.value = '';
+        saveState();
+        renderAll();
+        closeComboModal();
+        showToast(`已新增配置：${name}`);
+      });
+
+      // Export & Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ combos: state.combos, records: state.records }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `beyblade_practice_${TODAY_STR}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出 JSON 備份檔');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.records)) {
+              if (Array.isArray(data.combos)) state.combos = data.combos;
+              state.records = data.records;
+              saveState();
+              renderAll();
+              showToast(`成功匯入 ${data.records.length} 筆紀錄`);
+            } else {
+              showToast('檔案格式不正確');
+            }
+          } catch (err) {
+            showToast('無法解析 JSON 檔案');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Copy Report Text
+      document.getElementById('btn-copy-report').addEventListener('click', () => {
+        const filtered = getFilteredRecords();
+        const s = computeStats(filtered);
+        const scope = document.getElementById('report-scope-tag').textContent;
+        const bodyText = document.getElementById('analysis-report-body').innerText.replace(/\n{2,}/g, '\n');
+        const text = [
+          `【Beyblade X 練習分析報告】${scope}`,
+          `輸贏局數：${s.wins}勝 ${s.losses}敗 ${s.draws}平（勝率 ${s.winRate.toFixed(1)}%）`,
+          `輸贏分數：${s.ptsFor} : ${s.ptsAgainst}（淨勝分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}）`,
+          `輸贏分數比：${formatRatio(s.ratio)}`,
+          '',
+          bodyText
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('已複製分析報告到剪貼簿')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製分析報告到剪貼簿');
+        } catch (e) {
+          showToast('複製失敗，請手動選取報告文字');
+        }
+        ta.remove();
+      }
+
+      function initPWA() {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 192;
+          c.height = 192;
+          const ctx = c.getContext('2d');
+          if (ctx) {
+            const grad = ctx.createLinearGradient(0, 0, 192, 192);
+            grad.addColorStop(0, '#06b6d4');
+            grad.addColorStop(1, '#2563eb');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 192, 192);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.arc(96, 96, 54, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(96, 96, 16, 0, Math.PI * 2);
+            ctx.fill();
+            const pngUrl = c.toDataURL('image/png');
+            document.getElementById('pwa-icon-link').href = pngUrl;
+            document.getElementById('pwa-apple-icon').href = pngUrl;
+
+            const manifest = {
+              name: 'Beyblade X 陀螺練習分析站',
+              short_name: '陀螺練習分析',
+              description: '飛龍凌空・鮫鯊狂鱗對戰計分與圖表分析報告',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#0f172a',
+              theme_color: '#0f172a',
+              icons: [
+                { src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }
+              ]
+            };
+            const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(mBlob);
+          }
+        } catch (e) {}
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const nb = document.getElementById('btn-native-install');
+        if (nb) nb.classList.remove('hidden');
+      });
+      document.getElementById('btn-native-install').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('btn-native-install').classList.add('hidden');
+        closePwaModal();
+      });
+
+      document.getElementById('btn-pwa-guide').addEventListener('click', () => {
+        const m = document.getElementById('pwa-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      function closePwaModal() {
+        const m = document.getElementById('pwa-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.getElementById('close-pwa-modal').addEventListener('click', closePwaModal);
+      document.getElementById('ok-pwa-modal').addEventListener('click', closePwaModal);
+
+      initPWA();
+      loadState();
+      renderAll();
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
