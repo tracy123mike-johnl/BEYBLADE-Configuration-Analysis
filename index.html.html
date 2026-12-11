@@ -207,7 +207,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Beyblade X 練習分析站</h1>
-          <p class="text-xs text-slate-400">飛龍凌空・鮫鯊狂鱗・平射/斜射・正版/盜版盤・By日期與Total分析</p>
+          <p class="text-xs text-slate-400">配置・平射/斜射・正版/盜版盤・By日期與Total分析</p>
         </div>
       </div>
 
@@ -255,13 +255,9 @@
                 <label for="input-match-date" class="text-xs text-slate-400">日期</label>
                 <input id="input-match-date" type="date" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-400" />
               </div>
-              <button id="open-combo-modal" type="button" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>新增配置</span>
-              </button>
               <button id="open-manage-combos" type="button" class="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1">
                 <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-                <span>管理</span>
+                <span>管理配置</span>
               </button>
             </div>
           </div>
@@ -278,21 +274,62 @@
             </button>
           </div>
 
-          <!-- Bey Selectors -->
+          <!-- Direct Bey Selectors (常用快選 + 直接選上蓋/固鎖/軸心) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-slate-900/70 rounded-xl p-3.5 border border-cyan-500/25">
-              <label for="select-my-bey" class="block text-xs font-semibold text-cyan-400 mb-1.5">我方陀螺（練習主體）</label>
-              <select id="select-my-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
-            </div>
-            <div class="bg-slate-900/70 rounded-xl p-3.5 border border-rose-500/25">
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="select-opp-bey" class="block text-xs font-semibold text-rose-400">對手陀螺（對打陀螺）</label>
-                <button id="open-opp-modal" type="button" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200 flex items-center gap-0.5">
-                  <i data-lucide="plus" class="w-3 h-3"></i>
-                  <span>新增對手</span>
-                </button>
+            <!-- 我方練習配置 -->
+            <div class="bg-slate-900/75 rounded-xl p-3.5 border border-cyan-500/30 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-cyan-400">我方陀螺（練習配置）</span>
+                <span id="my-assembled-badge" class="text-[11px] font-bold text-cyan-200 bg-cyan-500/15 px-2 py-0.5 rounded-md truncate max-w-[160px]"></span>
               </div>
-              <select id="select-opp-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400"></select>
+              <div>
+                <label for="select-my-bey" class="block text-[11px] text-slate-400 mb-1">常用配置快選（或直接下方選零件）</label>
+                <select id="select-my-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+              </div>
+              <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+                <div class="space-y-1">
+                  <input id="my-blade-search" type="text" placeholder="關鍵字搜上蓋（如 飛龍、鯊...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                  <select id="my-blade-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="space-y-1">
+                    <input id="my-ratchet-search" type="text" placeholder="搜固鎖 1-60..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <select id="my-ratchet-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+                  </div>
+                  <div class="space-y-1">
+                    <input id="my-bit-search" type="text" placeholder="搜軸心 MT/J..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+                    <select id="my-bit-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 對手對打陀螺 -->
+            <div class="bg-slate-900/75 rounded-xl p-3.5 border border-rose-500/30 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-rose-400">對手陀螺（對打配置）</span>
+                <span id="opp-assembled-badge" class="text-[11px] font-bold text-rose-200 bg-rose-500/15 px-2 py-0.5 rounded-md truncate max-w-[160px]"></span>
+              </div>
+              <div>
+                <label for="select-opp-bey" class="block text-[11px] text-slate-400 mb-1">常用對手快選（或直接下方選零件）</label>
+                <select id="select-opp-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-rose-400"></select>
+              </div>
+              <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+                <div class="space-y-1">
+                  <input id="opp-blade-search" type="text" placeholder="關鍵字搜上蓋（如 神杖、銀狼...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                  <select id="opp-blade-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-rose-400"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="space-y-1">
+                    <input id="opp-ratchet-search" type="text" placeholder="搜固鎖 4-55..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <select id="opp-ratchet-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+                  </div>
+                  <div class="space-y-1">
+                    <input id="opp-bit-search" type="text" placeholder="搜軸心 LO/B..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+                    <select id="opp-bit-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1225,14 +1262,19 @@
         const myCombos = state.combos.filter(c => c.type === 'mine' || c.type === 'both');
         const oppCombos = state.combos.filter(c => c.type === 'opp' || c.type === 'both');
 
-        mySel.innerHTML = myCombos.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-        oppSel.innerHTML = oppCombos.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        const myList = Array.from(new Set([...myCombos.map(c => c.name), state.selectedMy].filter(Boolean)));
+        const oppList = Array.from(new Set([...oppCombos.map(c => c.name), state.selectedOpp].filter(Boolean)));
+        mySel.innerHTML = myList.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        oppSel.innerHTML = oppList.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
 
-        if (myCombos.some(c => c.name === state.selectedMy)) mySel.value = state.selectedMy;
-        else if (myCombos[0]) state.selectedMy = myCombos[0].name;
+        if (myList.includes(state.selectedMy)) mySel.value = state.selectedMy;
+        else if (myList[0]) state.selectedMy = myList[0];
 
-        if (oppCombos.some(c => c.name === state.selectedOpp)) oppSel.value = state.selectedOpp;
-        else if (oppCombos[0]) state.selectedOpp = oppCombos[0].name;
+        if (oppList.includes(state.selectedOpp)) oppSel.value = state.selectedOpp;
+        else if (oppList[0]) state.selectedOpp = oppList[0];
+
+        syncSidePartPickers('my', state.selectedMy);
+        syncSidePartPickers('opp', state.selectedOpp);
 
         const dates = Array.from(new Set(state.records.map(r => r.date))).sort((a, b) => b.localeCompare(a));
         fDateSel.innerHTML = `<option value="ALL">Total（全部日期合計）</option>` +
@@ -1267,6 +1309,8 @@
         const my = state.selectedMy;
         const opp = state.selectedOpp;
         const tName = state.selectedTester || DEFAULT_TESTER;
+        document.getElementById('my-assembled-badge').textContent = my;
+        document.getElementById('opp-assembled-badge').textContent = opp;
         document.getElementById('live-pair-badge').textContent = `${tName} · ${my} vs ${opp}`;
         const subset = state.records.filter(r => r.myBey === my && r.oppBey === opp && (r.tester || DEFAULT_TESTER) === tName);
         const s = computeStats(subset);
@@ -2166,10 +2210,12 @@
       });
       document.getElementById('select-my-bey').addEventListener('change', (e) => {
         state.selectedMy = e.target.value;
+        syncSidePartPickers('my', state.selectedMy);
         renderLiveSnapshot();
       });
       document.getElementById('select-opp-bey').addEventListener('change', (e) => {
         state.selectedOpp = e.target.value;
+        syncSidePartPickers('opp', state.selectedOpp);
         renderLiveSnapshot();
       });
 
@@ -2189,7 +2235,15 @@
         });
       });
 
+      function ensureComboRegistered(name) {
+        if (name && !state.combos.some(c => c.name === name)) {
+          state.combos.push({ name, type: 'both' });
+        }
+      }
+
       function addSingleRound(side, finish, pts) {
+        ensureComboRegistered(state.selectedMy);
+        ensureComboRegistered(state.selectedOpp);
         const noteInput = document.getElementById('input-note');
         const note = noteInput.value.trim();
         state.records.push({
@@ -2622,8 +2676,84 @@
         m.classList.remove('flex');
       }
 
-      document.getElementById('open-combo-modal').addEventListener('click', () => openComboModal('mine', 'add'));
-      document.getElementById('open-opp-modal').addEventListener('click', () => openComboModal('opp', 'add'));
+      function fillSideSelect(sel, items, query, getVal, getLabel, getKeys, fallbackVal) {
+        const q = (query || '').trim().toLowerCase();
+        const prev = fallbackVal !== undefined ? fallbackVal : sel.value;
+        const matched = q ? items.filter(it => getKeys(it).toLowerCase().includes(q)) : items;
+        let opts = matched.map(it => `<option value="${escapeHtml(getVal(it))}">${escapeHtml(getLabel(it))}</option>`).join('');
+        if (!q && fallbackVal && !items.some(it => getVal(it) === fallbackVal)) {
+          opts = `<option value="${escapeHtml(fallbackVal)}">${escapeHtml(fallbackVal)}</option>` + opts;
+        }
+        if (!opts) {
+          sel.innerHTML = `<option value="">（無相符，將用輸入字）</option>`;
+          return;
+        }
+        sel.innerHTML = opts;
+        if (matched.some(it => getVal(it) === prev) || (!q && prev === fallbackVal)) sel.value = prev;
+        else sel.selectedIndex = 0;
+      }
+
+      function syncSidePartPickers(side, comboName) {
+        const bSel = document.getElementById(`${side}-blade-select`);
+        const rSel = document.getElementById(`${side}-ratchet-select`);
+        const biSel = document.getElementById(`${side}-bit-select`);
+        const bInp = document.getElementById(`${side}-blade-search`);
+        const rInp = document.getElementById(`${side}-ratchet-search`);
+        const biInp = document.getElementById(`${side}-bit-search`);
+        if (!bSel || !rSel || !biSel) return;
+        bInp.value = '';
+        rInp.value = '';
+        biInp.value = '';
+        const parsed = splitComboToThreeParts(comboName);
+        fillSideSelect(bSel, PARTS_BLADES, '', it => it.name, it => it.name, it => it.keys, parsed.blade);
+        fillSideSelect(rSel, PARTS_RATCHETS, '', it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, parsed.ratchet);
+        fillSideSelect(biSel, PARTS_BITS, '', it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, parsed.bit);
+      }
+
+      function setupSidePartPickerEvents(side) {
+        const bSel = document.getElementById(`${side}-blade-select`);
+        const rSel = document.getElementById(`${side}-ratchet-select`);
+        const biSel = document.getElementById(`${side}-bit-select`);
+        const bInp = document.getElementById(`${side}-blade-search`);
+        const rInp = document.getElementById(`${side}-ratchet-search`);
+        const biInp = document.getElementById(`${side}-bit-search`);
+
+        function applyFromSide() {
+          const blade = bSel.value || bInp.value.trim();
+          const ratchet = rSel.value || rInp.value.trim();
+          const bit = biSel.value || biInp.value.trim();
+          const assembled = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean).join(' ').trim();
+          if (!assembled) return;
+          if (side === 'my') state.selectedMy = assembled;
+          else state.selectedOpp = assembled;
+          const presetSel = document.getElementById(side === 'my' ? 'select-my-bey' : 'select-opp-bey');
+          if (!Array.from(presetSel.options).some(o => o.value === assembled)) {
+            const opt = document.createElement('option');
+            opt.value = assembled;
+            opt.textContent = assembled;
+            presetSel.appendChild(opt);
+          }
+          presetSel.value = assembled;
+          renderLiveSnapshot();
+        }
+
+        bInp.addEventListener('input', () => {
+          fillSideSelect(bSel, PARTS_BLADES, bInp.value, it => it.name, it => it.name, it => it.keys, bSel.value);
+          applyFromSide();
+        });
+        rInp.addEventListener('input', () => {
+          fillSideSelect(rSel, PARTS_RATCHETS, rInp.value, it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, rSel.value);
+          applyFromSide();
+        });
+        biInp.addEventListener('input', () => {
+          fillSideSelect(biSel, PARTS_BITS, biInp.value, it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, biSel.value);
+          applyFromSide();
+        });
+        [bSel, rSel, biSel].forEach(sel => sel.addEventListener('change', applyFromSide));
+      }
+
+      setupSidePartPickerEvents('my');
+      setupSidePartPickerEvents('opp');
       document.getElementById('open-manage-combos').addEventListener('click', () => openComboModal('mine', 'manage'));
       document.getElementById('combo-tab-add').addEventListener('click', () => switchComboModalTab('add'));
       document.getElementById('combo-tab-manage').addEventListener('click', () => switchComboModalTab('manage'));
