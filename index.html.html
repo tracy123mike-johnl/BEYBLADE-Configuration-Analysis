@@ -166,6 +166,35 @@
     </div>
   </div>
 
+  <!-- Share Card Modal (戰績圖片卡 PNG) -->
+  <div id="share-card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5 shadow-2xl my-auto space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="image" class="w-4 h-4 text-cyan-400"></i>
+          <span>戰績圖片卡（可長按存圖或分享）</span>
+        </h3>
+        <button id="close-share-card-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-700 bg-slate-950 flex justify-center">
+        <img id="share-card-img" alt="Beyblade X 戰績卡" class="w-full h-auto max-h-[65vh] object-contain" />
+      </div>
+      <p class="text-[11px] text-slate-400 text-center">iPhone 可直接長按上方圖片「儲存到照片」或直接傳給 LINE／社群朋友</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-share-card-native" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white transition flex items-center gap-1.5">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>系統分享</span>
+        </button>
+        <button id="btn-download-card" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>下載 PNG 圖片</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- PWA Install Guide Modal -->
   <div id="pwa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
     <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
@@ -359,6 +388,32 @@
             </div>
           </div>
 
+          <!-- Set Match Mode (自由練習 / 搶4分 / 搶7分) -->
+          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-amber-500/25 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                <span>賽制模擬（搶分自動結算 Set）</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-set-target="0" class="set-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300 transition launch-pill-active">自由累計</button>
+                <button type="button" data-set-target="4" class="set-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">搶 4 分</button>
+                <button type="button" data-set-target="7" class="set-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">搶 7 分</button>
+              </div>
+            </div>
+            <div id="set-scoreboard" class="hidden rounded-xl bg-slate-950/75 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] text-slate-400">目前本場進度（目標 <span id="set-target-label" class="text-amber-300 font-bold">4</span> 分）</div>
+                <div class="text-lg sm:text-xl font-extrabold text-white tracking-wide mt-0.5">
+                  <span class="text-cyan-300">我方 <span id="set-my-pts">0</span></span>
+                  <span class="text-slate-500 mx-1.5">:</span>
+                  <span class="text-rose-300"><span id="set-opp-pts">0</span> 對手</span>
+                </div>
+              </div>
+              <button id="btn-reset-current-set" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">歸零重計</button>
+            </div>
+          </div>
+
           <!-- Optional Note -->
           <div>
             <label for="input-note" class="block text-xs font-medium text-slate-400 mb-1">單局備註（選填）</label>
@@ -546,6 +601,10 @@
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>複製分析報告</span>
             </button>
+            <button id="btn-generate-card" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span>產出戰績圖卡</span>
+            </button>
           </div>
         </div>
       </div>
@@ -559,6 +618,7 @@
           </div>
           <div id="kpi-rounds" class="text-xl sm:text-2xl font-extrabold text-white mt-2">0勝 0敗</div>
           <div id="kpi-winrate" class="text-xs font-semibold text-cyan-400 mt-1">勝率 0.0%（共 0 局）</div>
+          <div id="kpi-set-wr" class="text-[11px] font-semibold text-amber-300 mt-0.5"></div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -1054,6 +1114,8 @@
         selectedOpp: '魔導神杖 4-55 LO',
         selectedLaunch: '平射',
         selectedStadium: '正版盤',
+        setTarget: 0,
+        currentSet: { myPts: 0, oppPts: 0 },
         filterTester: 'ALL',
         filterDate: 'ALL',
         filterMy: 'ALL',
@@ -1093,6 +1155,8 @@
             if (Array.isArray(parsed.combos) && parsed.combos.length > 0) state.combos = parsed.combos;
             if (Array.isArray(parsed.testers) && parsed.testers.length > 0) state.testers = parsed.testers;
             if (parsed.selectedTester) state.selectedTester = parsed.selectedTester;
+            if (typeof parsed.setTarget === 'number') state.setTarget = parsed.setTarget;
+            if (parsed.currentSet && typeof parsed.currentSet.myPts === 'number') state.currentSet = parsed.currentSet;
             if (Array.isArray(parsed.records)) {
               state.records = parsed.records;
               syncTestersFromRecords();
@@ -1110,6 +1174,8 @@
             combos: state.combos,
             testers: state.testers,
             selectedTester: state.selectedTester,
+            setTarget: state.setTarget,
+            currentSet: state.currentSet,
             records: state.records
           }));
         } catch (e) {}
@@ -1203,10 +1269,19 @@
         const netPts = ptsFor - ptsAgainst;
         const ratio = ptsAgainst > 0 ? (ptsFor / ptsAgainst) : (ptsFor > 0 ? Infinity : 0);
 
+        let setWins = 0, setLosses = 0;
+        records.forEach(r => {
+          if (r.setResult === 'win') setWins += 1;
+          else if (r.setResult === 'loss') setLosses += 1;
+        });
+        const totalSets = setWins + setLosses;
+        const setWinRate = totalSets > 0 ? (setWins / totalSets) * 100 : 0;
+
         return {
           wins, losses, draws, decided, totalRounds, winRate,
           ptsFor, ptsAgainst, netPts, ratio,
-          finishRoundsCount, winByFinish, lossByFinish
+          finishRoundsCount, winByFinish, lossByFinish,
+          setWins, setLosses, totalSets, setWinRate
         };
       }
 
@@ -1356,6 +1431,9 @@
             ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px] font-semibold">${escapeHtml(r.stadium)}</span>`
             : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 text-[10px]">盤面未記</span>`;
           const testerBadge = `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 text-[10px] font-semibold">${escapeHtml(r.tester || DEFAULT_TESTER)}</span>`;
+          const setBadge = r.setResult
+            ? `<span class="px-1.5 py-0.5 rounded ${r.setResult === 'win' ? 'bg-amber-500/25 text-amber-200 border-amber-400/40' : 'bg-rose-500/20 text-rose-200 border-rose-400/30'} border text-[10px] font-bold">搶${r.setTarget || 4}${r.setResult === 'win' ? '勝' : '敗'}${r.setScore ? ' ' + escapeHtml(r.setScore) : ''}</span>`
+            : '';
 
           let resultBadge = '';
           if (r.isSummary) {
@@ -1382,6 +1460,7 @@
                   ${testerBadge}
                   ${launchBadge}
                   ${stadiumBadge}
+                  ${setBadge}
                 </div>
                 ${noteHtml}
               </div>
@@ -1997,6 +2076,9 @@
           ? `${stats.wins}勝 ${stats.losses}敗 ${stats.draws}平`
           : `${stats.wins}勝 ${stats.losses}敗`;
         document.getElementById('kpi-winrate').textContent = `勝率 ${stats.winRate.toFixed(1)}%（共 ${stats.totalRounds} 局）`;
+        document.getElementById('kpi-set-wr').textContent = stats.totalSets > 0
+          ? `搶分賽制：${stats.setWins}勝 ${stats.setLosses}敗（${stats.setWinRate.toFixed(1)}%）`
+          : '';
         document.getElementById('kpi-points').textContent = `${stats.ptsFor} : ${stats.ptsAgainst}`;
         document.getElementById('kpi-netpts').textContent = `淨勝分 ${stats.netPts >= 0 ? '+' + stats.netPts : stats.netPts}`;
         document.getElementById('kpi-ratio').textContent = formatRatio(stats.ratio);
@@ -2162,9 +2244,25 @@
         tbody.innerHTML = rowsHtml + totalRow;
       }
 
+      function renderSetScoreboard() {
+        document.querySelectorAll('.set-mode-btn').forEach(b => {
+          b.classList.toggle('launch-pill-active', Number(b.dataset.setTarget) === state.setTarget);
+        });
+        const board = document.getElementById('set-scoreboard');
+        if (state.setTarget > 0) {
+          board.classList.remove('hidden');
+          document.getElementById('set-target-label').textContent = state.setTarget;
+          document.getElementById('set-my-pts').textContent = state.currentSet.myPts;
+          document.getElementById('set-opp-pts').textContent = state.currentSet.oppPts;
+        } else {
+          board.classList.add('hidden');
+        }
+      }
+
       function renderAll() {
         document.getElementById('input-match-date').value = state.selectedDate;
         populateSelects();
+        renderSetScoreboard();
         renderLiveSnapshot();
         renderRecentLogs();
         if (state.activeTab === 'report') renderReportView();
@@ -2246,6 +2344,26 @@
         ensureComboRegistered(state.selectedOpp);
         const noteInput = document.getElementById('input-note');
         const note = noteInput.value.trim();
+
+        let setResult = '';
+        let setScore = '';
+        let setToast = '';
+        if (state.setTarget > 0) {
+          if (side === 'win') state.currentSet.myPts += pts;
+          else if (side === 'loss') state.currentSet.oppPts += pts;
+          if (state.currentSet.myPts >= state.setTarget) {
+            setResult = 'win';
+            setScore = `${state.currentSet.myPts}:${state.currentSet.oppPts}`;
+            setToast = `🏆 搶${state.setTarget}獲勝 (${setScore})！已開下一場`;
+            state.currentSet = { myPts: 0, oppPts: 0 };
+          } else if (state.currentSet.oppPts >= state.setTarget) {
+            setResult = 'loss';
+            setScore = `${state.currentSet.myPts}:${state.currentSet.oppPts}`;
+            setToast = `💥 搶${state.setTarget}落敗 (${setScore})！已開下一場`;
+            state.currentSet = { myPts: 0, oppPts: 0 };
+          }
+        }
+
         state.records.push({
           id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           date: state.selectedDate || TODAY_STR,
@@ -2261,15 +2379,22 @@
           finish: finish || '',
           launchStyle: state.selectedLaunch,
           stadium: state.selectedStadium,
+          setTarget: state.setTarget || 0,
+          setResult,
+          setScore,
           note,
           ts: Date.now()
         });
         noteInput.value = '';
         saveState();
         renderAll();
-        const lTag = state.selectedLaunch ? `[${state.selectedLaunch}] ` : '';
-        if (side === 'draw') showToast(`${lTag}已記錄平手 (0分)`);
-        else showToast(side === 'win' ? `${lTag}我方勝：${finish} +${pts}分` : `${lTag}對手勝：${finish} -${pts}分`, side);
+        if (setToast) {
+          showToast(setToast, setResult);
+        } else {
+          const lTag = state.selectedLaunch ? `[${state.selectedLaunch}] ` : '';
+          if (side === 'draw') showToast(`${lTag}已記錄平手 (0分)`);
+          else showToast(side === 'win' ? `${lTag}我方勝：${finish} +${pts}分` : `${lTag}對手勝：${finish} -${pts}分`, side);
+        }
       }
 
       document.querySelectorAll('.finish-btn').forEach(btn => {
@@ -3001,6 +3126,228 @@
         }
         ta.remove();
       }
+
+      document.querySelectorAll('.set-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.setTarget = Number(btn.dataset.setTarget) || 0;
+          state.currentSet = { myPts: 0, oppPts: 0 };
+          saveState();
+          renderSetScoreboard();
+          showToast(state.setTarget > 0 ? `已切換為「搶 ${state.setTarget} 分」賽制` : '已切換為自由累計模式');
+        });
+      });
+
+      document.getElementById('btn-reset-current-set').addEventListener('click', () => {
+        state.currentSet = { myPts: 0, oppPts: 0 };
+        saveState();
+        renderSetScoreboard();
+        showToast('已歸零目前本場比分');
+      });
+
+      // PNG Battle Card Generator
+      let latestCardBlob = null;
+      let latestCardUrl = '';
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function generateBattleCardPNG() {
+        const filtered = getFilteredRecords();
+        const s = computeStats(filtered);
+        const scope = document.getElementById('report-scope-tag').textContent || 'Total 全部';
+
+        const W = 900, H = 1120;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Background gradient
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(0.55, '#0f172a');
+        bg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top accent bar
+        const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+        barGrad.addColorStop(0, '#06b6d4');
+        barGrad.addColorStop(0.5, '#3b82f6');
+        barGrad.addColorStop(1, '#8b5cf6');
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(0, 0, W, 10);
+
+        // Title
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 42px sans-serif';
+        ctx.fillText('BEYBLADE X 實戰戰績卡', 48, 82);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 21px sans-serif';
+        const scopeLine = scope.length > 52 ? scope.slice(0, 52) + '...' : scope;
+        ctx.fillText(scopeLine, 48, 122);
+
+        // 4 KPI boxes
+        const kpis = [
+          { label: '輸贏局數 & 勝率', val: `${s.wins}勝 ${s.losses}敗`, sub: `勝率 ${s.winRate.toFixed(1)}%（共 ${s.totalRounds} 局）`, color: '#22d3ee' },
+          { label: '輸贏分數（得 / 失）', val: `${s.ptsFor} : ${s.ptsAgainst}`, sub: `淨勝分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}`, color: '#34d399' },
+          { label: '輸贏分數比', val: formatRatio(s.ratio), sub: s.ptsAgainst > 0 ? `每失1分拿回 ${formatRatio(s.ratio)} 分` : '對手尚未得分', color: '#fbbf24' },
+          { label: s.totalSets > 0 ? '搶分賽制 Set 戰績' : '主力勝利方式', val: s.totalSets > 0 ? `${s.setWins}勝 ${s.setLosses}敗` : (FINISH_TYPES.slice().sort((a,b)=>s.winByFinish[b]-s.winByFinish[a])[0]), sub: s.totalSets > 0 ? `Set 勝率 ${s.setWinRate.toFixed(1)}%` : `共 ${s.finishRoundsCount} 局明細`, color: '#f472b6' }
+        ];
+        kpis.forEach((k, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const bx = 48 + col * 414;
+          const by = 156 + row * 158;
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+          drawRoundedRect(ctx, bx, by, 390, 140, 18);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.fillText(k.label, bx + 22, by + 38);
+
+          ctx.fillStyle = k.color;
+          ctx.font = 'bold 40px sans-serif';
+          ctx.fillText(k.val, bx + 22, by + 90);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '18px sans-serif';
+          ctx.fillText(k.sub, bx + 22, by + 122);
+        });
+
+        // Finish probability section
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+        drawRoundedRect(ctx, 48, 490, 804, 245, 20);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('勝利方式機率分布（Win Finish）', 72, 534);
+
+        const totalWinF = FINISH_TYPES.reduce((a, t) => a + s.winByFinish[t], 0);
+        const fColors = { Spin: '#38bdf8', Over: '#10b981', Burst: '#a855f7', Xtreme: '#f59e0b' };
+        FINISH_TYPES.forEach((t, i) => {
+          const y = 562 + i * 42;
+          const cnt = s.winByFinish[t];
+          const pct = totalWinF > 0 ? (cnt / totalWinF) * 100 : 0;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.fillText(t, 72, y + 22);
+
+          ctx.fillStyle = '#0f172a';
+          drawRoundedRect(ctx, 180, y + 4, 480, 24, 12);
+          ctx.fill();
+
+          if (pct > 0) {
+            ctx.fillStyle = fColors[t];
+            drawRoundedRect(ctx, 180, y + 4, Math.max(20, (480 * pct) / 100), 24, 12);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 19px sans-serif';
+          ctx.fillText(`${pct.toFixed(1)}% (${cnt}局)`, 676, y + 22);
+        });
+
+        // Top 3 Combos
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+        drawRoundedRect(ctx, 48, 760, 804, 260, 20);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('主力配置排行（Top 3）', 72, 804);
+
+        const byCombo = {};
+        filtered.forEach(r => { if (!byCombo[r.myBey]) byCombo[r.myBey] = []; byCombo[r.myBey].push(r); });
+        const topCombos = Object.entries(byCombo)
+          .map(([n, l]) => ({ n, st: computeStats(l) }))
+          .sort((a, b) => b.st.winRate - a.st.winRate || b.st.ratio - a.st.ratio)
+          .slice(0, 3);
+
+        if (topCombos.length === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '20px sans-serif';
+          ctx.fillText('尚無配置資料', 72, 855);
+        } else {
+          topCombos.forEach((item, idx) => {
+            const y = 852 + idx * 54;
+            ctx.fillStyle = idx === 0 ? '#fbbf24' : '#38bdf8';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText(`#${idx + 1}`, 72, y);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText(item.n.slice(0, 24), 120, y);
+
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 21px sans-serif';
+            ctx.fillText(`勝率 ${item.st.winRate.toFixed(1)}%`, 500, y);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText(`分數比 ${formatRatio(item.st.ratio)}`, 680, y);
+          });
+        }
+
+        // Footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = '18px sans-serif';
+        ctx.fillText(`Beyblade X 練習分析站 · ${TODAY_STR}`, 48, 1072);
+
+        const dataUrl = c.toDataURL('image/png');
+        document.getElementById('share-card-img').src = dataUrl;
+        latestCardUrl = dataUrl;
+
+        c.toBlob((blob) => {
+          latestCardBlob = blob;
+          const nativeBtn = document.getElementById('btn-share-card-native');
+          if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], 'beyblade_card.png', { type: 'image/png' })] })) {
+            nativeBtn.classList.remove('hidden');
+          } else {
+            nativeBtn.classList.add('hidden');
+          }
+        }, 'image/png');
+
+        const m = document.getElementById('share-card-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      document.getElementById('btn-generate-card').addEventListener('click', generateBattleCardPNG);
+      document.getElementById('close-share-card-modal').addEventListener('click', () => {
+        const m = document.getElementById('share-card-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btn-download-card').addEventListener('click', () => {
+        if (!latestCardUrl) return;
+        const a = document.createElement('a');
+        a.href = latestCardUrl;
+        a.download = `beyblade_x_card_${TODAY_STR}.png`;
+        a.click();
+        showToast('已下載戰績圖片卡 PNG');
+      });
+      document.getElementById('btn-share-card-native').addEventListener('click', async () => {
+        if (!latestCardBlob || !navigator.share) return;
+        try {
+          const file = new File([latestCardBlob], `beyblade_x_card_${TODAY_STR}.png`, { type: 'image/png' });
+          await navigator.share({ title: 'Beyblade X 實戰戰績卡', files: [file] });
+        } catch (e) {}
+      });
 
       function initPWA() {
         try {
