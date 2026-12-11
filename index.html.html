@@ -64,36 +64,107 @@
     </div>
   </div>
 
-  <!-- Add Combo Modal -->
-  <div id="combo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-white">新增陀螺配置</h3>
+  <!-- Add / Manage Combo Modal -->
+  <div id="combo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <h3 class="text-base sm:text-lg font-bold text-white">陀螺配置庫（組裝與管理）</h3>
         <button id="close-combo-modal" type="button" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="space-y-4">
-        <div>
-          <label for="new-combo-name" class="block text-xs font-medium text-slate-300 mb-1.5">配置名稱（例：飛龍凌空 1-60 K）</label>
-          <input id="new-combo-name" type="text" placeholder="輸入戰刃與零件配置..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+
+      <!-- Modal Tabs -->
+      <div class="grid grid-cols-2 gap-2 mb-4 shrink-0">
+        <button id="combo-tab-add" type="button" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition">新增配置（三段組裝）</button>
+        <button id="combo-tab-manage" type="button" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:text-white transition">變更 / 刪除配置</button>
+      </div>
+
+      <!-- Panel A: Add Combo via Blade + Ratchet + Bit Searchable Dropdowns -->
+      <div id="combo-panel-add" class="space-y-3.5 overflow-y-auto pr-1">
+        <!-- Blade -->
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="blade-search" class="text-xs font-semibold text-cyan-300">① 上蓋 / 戰刃（Blade）</label>
+            <span class="text-[11px] text-slate-400">可輸入關鍵字快篩或自訂</span>
+          </div>
+          <input id="blade-search" type="text" placeholder="輸入關鍵字（例：飛龍、鯊、神杖、銀狼、鳳凰...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <select id="blade-select" size="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"></select>
         </div>
-        <div>
-          <label for="new-combo-type" class="block text-xs font-medium text-slate-300 mb-1.5">歸屬分類</label>
-          <select id="new-combo-type" class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
-            <option value="mine">我方練習配置</option>
-            <option value="opp">對手假想敵配置</option>
-            <option value="both">雙方皆可選用（通用庫）</option>
-          </select>
+
+        <!-- Ratchet & Bit -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
+            <label for="ratchet-search" class="block text-xs font-semibold text-sky-300">② 固鎖（Ratchet）</label>
+            <input id="ratchet-search" type="text" placeholder="搜尋如 1-60、7-60、4-55..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+            <select id="ratchet-select" size="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"></select>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-1.5">
+            <label for="bit-search" class="block text-xs font-semibold text-purple-300">③ 軸心（Bit）</label>
+            <input id="bit-search" type="text" placeholder="搜尋如 MT、LR、LO、球、平..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+            <select id="bit-select" size="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-400"></select>
+          </div>
         </div>
+
+        <!-- Final Preview Name (Always usable for both sides) -->
+        <div class="pt-1">
+          <label for="new-combo-name" class="block text-xs font-medium text-slate-300 mb-1">組裝結果（可手動微調・我方與對手皆可選用）</label>
+          <input id="new-combo-name" type="text" placeholder="例：飛龍凌空 1-60 J" class="w-full rounded-xl bg-slate-900/90 border border-cyan-500/40 px-3 py-2 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
         <div class="flex justify-end gap-3 pt-2">
           <button id="cancel-combo-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">取消</button>
           <button id="save-combo-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">加入配置</button>
         </div>
       </div>
+
+      <!-- Panel B: Manage / Edit / Delete Existing Combos -->
+      <div id="combo-panel-manage" class="hidden space-y-3 overflow-y-auto pr-1">
+        <input id="manage-combo-search" type="text" placeholder="搜尋已儲存的配置名稱..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        <div class="flex items-center justify-between gap-2 px-1">
+          <button id="btn-combo-select-all" type="button" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition">全選目前顯示</button>
+          <button id="btn-combo-batch-delete" type="button" disabled class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/80 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">刪除已選 (0)</button>
+        </div>
+        <div id="manage-combo-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        <div class="flex justify-end pt-2 border-t border-slate-800">
+          <button id="close-manage-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">完成</button>
+        </div>
+      </div>
     </div>
   </div>
 
+
+  <!-- Add / Rename Tester Modal -->
+  <div id="tester-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">管理測試者（分人紀錄）</h3>
+        <button id="close-tester-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label for="new-tester-name" class="block text-xs font-medium text-slate-300 mb-1.5">新增測試者名稱（例：小明、阿華）</label>
+          <div class="flex gap-2">
+            <input id="new-tester-name" type="text" placeholder="輸入新測試者名稱..." class="flex-1 rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="save-tester-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition whitespace-nowrap">新增並切換</button>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-800">
+          <label for="rename-tester-input" class="block text-xs font-medium text-slate-300 mb-1.5">重新命名目前測試者（<span id="rename-current-label" class="text-cyan-300 font-bold"></span>）</label>
+          <div class="flex gap-2">
+            <input id="rename-tester-input" type="text" placeholder="輸入新的名稱..." class="flex-1 rounded-xl bg-slate-900/90 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button id="rename-tester-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition whitespace-nowrap">套用改名</button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">改名會同步更新該測試者過去的歷史對戰紀錄。</p>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button id="cancel-tester-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 transition">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- PWA Install Guide Modal -->
   <div id="pwa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
@@ -188,7 +259,23 @@
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>新增配置</span>
               </button>
+              <button id="open-manage-combos" type="button" class="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1">
+                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                <span>管理</span>
+              </button>
             </div>
+          </div>
+
+          <!-- Tester Selector (分人紀錄) -->
+          <div class="bg-slate-900/70 rounded-xl p-3.5 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex-1 min-w-[180px]">
+              <label for="select-tester" class="block text-xs font-semibold text-indigo-300 mb-1">測試者（目前紀錄人員）</label>
+              <select id="select-tester" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
+            </div>
+            <button id="open-tester-modal" type="button" class="self-end px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>新增 / 改名</span>
+            </button>
           </div>
 
           <!-- Bey Selectors -->
@@ -198,7 +285,13 @@
               <select id="select-my-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
             </div>
             <div class="bg-slate-900/70 rounded-xl p-3.5 border border-rose-500/25">
-              <label for="select-opp-bey" class="block text-xs font-semibold text-rose-400 mb-1.5">對手陀螺（假想敵）</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="select-opp-bey" class="block text-xs font-semibold text-rose-400">對手陀螺（對打陀螺）</label>
+                <button id="open-opp-modal" type="button" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200 flex items-center gap-0.5">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  <span>新增對手</span>
+                </button>
+              </div>
               <select id="select-opp-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400"></select>
             </div>
           </div>
@@ -351,6 +444,10 @@
                 </label>
               </div>
             </div>
+            <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+              <button id="btn-logs-select-all" type="button" class="text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition">全選紀錄</button>
+              <button id="btn-logs-batch-delete" type="button" disabled class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600/85 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">刪除已選 (0)</button>
+            </div>
             <div id="recent-logs" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -373,9 +470,13 @@
         </div>
       </div>
 
-      <!-- Filter Bar: Date + My Bey + Opp Bey + Launch Style -->
+      <!-- Filter Bar: Tester + Date + My Bey + Opp Bey + Launch Style -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label for="filter-tester" class="block text-xs font-semibold text-indigo-300 mb-1">測試者（單人 / 全部使用者）</label>
+            <select id="filter-tester" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
+          </div>
           <div>
             <label for="filter-date" class="block text-xs font-semibold text-amber-400 mb-1">統計範圍（By 日期 / Total）</label>
             <select id="filter-date" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
@@ -385,7 +486,7 @@
             <select id="filter-my-bey" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
           </div>
           <div>
-            <label for="filter-opp-bey" class="block text-xs font-semibold text-rose-400 mb-1">對手陀螺</label>
+            <label for="filter-opp-bey" class="block text-xs font-semibold text-rose-400 mb-1">對打陀螺（對手選擇）</label>
             <select id="filter-opp-bey" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400"></select>
           </div>
           <div>
@@ -397,7 +498,6 @@
               <option value="EMPTY">未記錄（留空）</option>
             </select>
           </div>
-
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
           <div class="text-xs text-slate-400">
@@ -583,6 +683,41 @@
         <div id="analysis-report-body" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm leading-relaxed text-slate-200"></div>
       </div>
 
+      <!-- Chart 7 & Tester Comparison Table (各測試者比較與全部使用者合計) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 7：各測試者（使用者）勝率與分數比</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同測試者使用相同條件的實戰表現（點擊直條看明細）</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-testers"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">各測試者與所有使用者合計分析（點擊列可切換單人／全部）</h3>
+            <p class="text-xs text-slate-400 mt-0.5">可對比單一測試者與所有使用者的整體勝率與分數比</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-400">
+                  <th class="py-2.5 px-3 font-semibold">測試者</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">局數</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">勝 - 敗 - 平</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">勝率</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">得 : 失分</th>
+                  <th class="py-2.5 px-3 font-semibold text-center">分數比</th>
+                  <th class="py-2.5 px-3 font-semibold">主力配置</th>
+                </tr>
+              </thead>
+              <tbody id="tester-table-body" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- By-Date Summary Table + Total Row -->
       <div class="glass-card rounded-2xl p-5 space-y-3">
         <div>
@@ -645,6 +780,159 @@
         Burst: 'Burst（爆裂）',
         Xtreme: 'Xtreme（極限）'
       };
+
+      const PARTS_BLADES = [
+        { name: '飛龍凌空', keys: '飛龍凌空 Hover Wyvern 飛龍' },
+        { name: '鮫鯊狂鱗', keys: '鮫鯊狂鱗 Shark Scale UX-15 鯊魚' },
+        { name: '魔導神杖', keys: '魔導神杖 Wizard Rod UX-03 神杖' },
+        { name: '霜輝銀狼', keys: '霜輝銀狼 銀狼 Silver Wolf UX-08' },
+        { name: '榮耀女武神', keys: '榮耀女武神 榮耀武神 Glory Valkyrie UX-20' },
+        { name: '空力天馬', keys: '空力天馬 Aero Pegasus UX-00 艾羅天馬' },
+        { name: '凱旋極神', keys: '凱旋極神 Sieg Superion BX-54' },
+        { name: '鈷藍龍', keys: '鈷藍龍 蒼穹飛龍 Cobalt Dragoon BX-34' },
+        { name: '隕星龍騎士', keys: '隕星龍騎士 Meteor Dragoon UX-17' },
+        { name: '惡魔幽冥', keys: '惡魔幽冥 Hells Nether UX-21' },
+        { name: '鳳凰飛翼', keys: '鳳凰飛翼 Phoenix Wing BX-23 鳳凰' },
+        { name: '鳳凰原力', keys: '鳳凰原力 Phoenix Force CX-20' },
+        { name: '衝擊龍神', keys: '衝擊龍神 Impact Drake UX-11' },
+        { name: '蒼龍突襲', keys: '蒼龍突襲 Dran Strike BX-49' },
+        { name: '蒼龍神劍', keys: '蒼龍神劍 德蘭劍 Dran Sword BX-01' },
+        { name: '蒼龍爆刃', keys: '蒼龍爆刃 爆刃 Dran Buster UX-01' },
+        { name: '蒼龍雙刃', keys: '蒼龍雙刃 Dran Dagger BX-20' },
+        { name: '惡魔勇氣', keys: '惡魔勇氣 Dran Brave CX' },
+        { name: '地獄鐮刀', keys: '地獄鐮刀 Hells Scythe BX-02' },
+        { name: '惡魔戰錘', keys: '惡魔戰錘 Hells Hammer UX-02' },
+        { name: '地獄鎖鏈', keys: '地獄鎖鏈 Hells Chain BX-21' },
+        { name: '魔導幻箭', keys: '魔導幻箭 Wizard Arrow BX-03' },
+        { name: '魔導至尊', keys: '魔導至尊 Wizard Arc CX-02' },
+        { name: '騎士盾牌', keys: '騎士盾牌 Knight Shield BX-04' },
+        { name: '騎士長矛', keys: '騎士長矛 Knight Lance BX-13' },
+        { name: '騎士圓甲', keys: '騎士圓甲 Knight Mail UX-10' },
+        { name: '騎士堡壘', keys: '騎士堡壘 Knight Fortress CX-14' },
+        { name: '暴龍咆哮', keys: '暴龍咆哮 暴龍擊 Roar Tyranno Tyranno Beat' },
+        { name: '魔象奇岩', keys: '魔象奇岩 石巨人 Golem Rock UX-13' },
+        { name: '天蠍長矛', keys: '天蠍長矛 Scorpio Spear UX-14' },
+        { name: '時鐘幻象', keys: '時鐘幻象 Clock Mirage BX-55' },
+        { name: '荷魯斯粉碎', keys: '荷魯斯粉碎 Horus Smash BX-55' },
+        { name: '三角強襲', keys: '三角強襲 BX-55' },
+        { name: '極狐爆擊', keys: '極狐爆擊 Fox Brush' },
+        { name: '雄獅獠牙', keys: '雄獅獠牙' },
+        { name: '光耀龍騎士', keys: '光耀龍騎士 Luster Dragoon BX-52' },
+        { name: '武士魂斬', keys: '武士魂斬 Samurai Calibur BX-45' },
+        { name: '武士軍刀', keys: '武士軍刀 Samurai Saber UX-09' },
+        { name: '巨鯨波浪', keys: '巨鯨波浪 Whale Wave BX-36' },
+        { name: '巨鯊鋒刃', keys: '巨鯊鋒刃 Shark Edge BX-14' },
+        { name: '白虎', keys: '白虎 Weiss Tiger BX-33' },
+        { name: '獨角獸', keys: '獨角獸 Unicorn Sting BX-26' },
+        { name: '獅王爪', keys: '獅王爪 Leon Claw BX-15' },
+        { name: '獅王紋章', keys: '獅王紋章 Leon Crest UX-06' },
+        { name: '戰犀重角', keys: '戰犀重角 Rhino Horn BX-19' },
+        { name: '三角龍壓', keys: '三角龍壓 Tricera Press BX-44' },
+        { name: '幽靈圓環', keys: '幽靈圓環 Ghost Circle UX-12' },
+        { name: '深淵黑殼', keys: '深淵黑殼 Black Shell BX-35' },
+        { name: '赤紅神鳥', keys: '赤紅神鳥 Crimson Garuda BX-38' },
+        { name: '天馬爆擊', keys: '天馬爆擊 Pegasus Blast CX-07' },
+        { name: '腕龍鞭打', keys: '腕龍鞭打 Brachio Whip CX-18' },
+        { name: '消逝路西法', keys: '消逝路西法 Vanish Lucifer UX-22' },
+        { name: '狂風飛龍', keys: '狂風飛龍 Wyvern Gale' },
+        { name: '雷霆天龍', keys: '雷霆天龍 Lightning L-Drago' },
+        { name: '暴風天馬', keys: '暴風天馬 Storm Pegasis' },
+        { name: '堅甲戰龜S', keys: '堅甲戰龜S Draciel Shield' },
+        { name: '烈焰飛鳳S', keys: '烈焰飛鳳S Dranzer Spiral' },
+        { name: '白虎S', keys: '白虎S Driger Slash' }
+      ];
+
+      const PARTS_RATCHETS = [
+        { code: '1-50', desc: '單刃超低' },
+        { code: '1-60', desc: '單刃低重心' },
+        { code: '1-70', desc: '單刃中偏高' },
+        { code: '1-80', desc: '單刃高重心' },
+        { code: '2-60', desc: '雙刃低重心' },
+        { code: '2-70', desc: '雙刃中重心' },
+        { code: '2-80', desc: '雙刃高重心' },
+        { code: '3-60', desc: '三刃萬用低' },
+        { code: '3-70', desc: '三刃萬用中' },
+        { code: '3-80', desc: '三刃高重心' },
+        { code: '3-85', desc: '三刃超高O型卡' },
+        { code: '4-50', desc: '四刃極低' },
+        { code: '4-55', desc: '四刃O型超低' },
+        { code: '4-60', desc: '四刃平衡低' },
+        { code: '4-70', desc: '四刃平衡中' },
+        { code: '4-80', desc: '四刃平衡高' },
+        { code: '5-50', desc: '五刃極低' },
+        { code: '5-60', desc: '五刃重穩定' },
+        { code: '5-70', desc: '五刃外拋加速' },
+        { code: '5-80', desc: '五刃高防' },
+        { code: '6-60', desc: '六刃低重心' },
+        { code: '6-70', desc: '六刃中重心' },
+        { code: '7-60', desc: '七刃高配重' },
+        { code: '7-70', desc: '七刃重防禦' },
+        { code: '7-80', desc: '七刃高重心' },
+        { code: '8-70', desc: '八角厚實防禦' },
+        { code: '8-80', desc: '八角高防' },
+        { code: '9-60', desc: '九刃高抗爆' },
+        { code: '9-65', desc: '九刃O型中高' },
+        { code: '9-70', desc: '九刃抗爆中' },
+        { code: '9-80', desc: '九刃抗爆高' },
+        { code: '0-60', desc: '無刃圓盤低' },
+        { code: '0-70', desc: '無刃圓盤中' },
+        { code: '0-80', desc: '無刃圓盤高' },
+        { code: 'M-65', desc: '金屬固鎖中' },
+        { code: 'M-85', desc: '金屬超重高' }
+      ];
+
+      const PARTS_BITS = [
+        { code: 'F', desc: 'Flat 平底攻擊' },
+        { code: 'LF', desc: 'Low Flat 低平底攻擊' },
+        { code: 'GF', desc: 'Gear Flat 齒輪平底' },
+        { code: 'UF', desc: 'Under Flat 超低平底' },
+        { code: 'FF', desc: 'Free Flat 自由平底' },
+        { code: 'R', desc: 'Rush 10齒突襲攻擊' },
+        { code: 'LR', desc: 'Low Rush 低突襲攻擊' },
+        { code: 'A', desc: 'Accel 16齒極限加速' },
+        { code: 'RA', desc: 'Rubber Accel 橡膠加速' },
+        { code: 'J', desc: 'Jolt 細平16齒攻守' },
+        { code: 'K', desc: 'Kick 踢擊平衡' },
+        { code: 'MT', desc: 'MT 寬圓持久平衡' },
+        { code: 'T', desc: 'Taper 錐平平衡' },
+        { code: 'HT', desc: 'High Taper 高錐平' },
+        { code: 'P', desc: 'Point 點平平衡' },
+        { code: 'GP', desc: 'Gear Point 齒輪點平' },
+        { code: 'TP', desc: 'Trans Point 變形點平' },
+        { code: 'LP', desc: 'Low Point 低點平' },
+        { code: 'U', desc: 'Unite 統合平衡' },
+        { code: 'L', desc: 'Level 三段加速' },
+        { code: 'E', desc: 'Elevate 升降迴旋' },
+        { code: 'C', desc: 'Cyclone 逆旋風' },
+        { code: 'V', desc: 'Vortex 順旋風' },
+        { code: 'B', desc: 'Ball 球軸持久' },
+        { code: 'FB', desc: 'Free Ball 自由球軸' },
+        { code: 'DB', desc: 'Disc Ball 圓盤球軸' },
+        { code: 'GB', desc: 'Gear Ball 齒輪球軸' },
+        { code: 'O', desc: 'Orb 小球軸持久' },
+        { code: 'LO', desc: 'Low Orb 低小球軸' },
+        { code: 'GL', desc: 'Glide 低摩擦滑行' },
+        { code: 'N', desc: 'Needle 尖針防禦' },
+        { code: 'HN', desc: 'High Needle 高尖針' },
+        { code: 'GN', desc: 'Gear Needle 齒輪尖針' },
+        { code: 'MN', desc: 'Metal Needle 金屬尖針' },
+        { code: 'UN', desc: 'Under Needle 超低尖針' },
+        { code: 'S', desc: 'Spike 細尖防禦' },
+        { code: 'BS', desc: 'Bound Spike 彈跳尖針' },
+        { code: 'D', desc: 'Dot 點防禦' },
+        { code: 'H', desc: 'Hexa 六角防禦' },
+        { code: 'W', desc: 'Wedge 楔形防禦' },
+        { code: 'M', desc: 'M 尖銳平衡' },
+        { code: 'Nr', desc: 'Narrow 窄軸' },
+        { code: 'Q', desc: 'Quake 跳跳軸' },
+        { code: 'Z', desc: 'Zap 球形軸' },
+        { code: 'I', desc: 'Impact 強襲' },
+        { code: 'DS', desc: 'DS 軸心' },
+        { code: 'MO', desc: 'MO 軸心' },
+        { code: 'LC', desc: 'LC 左旋軸心' },
+        { code: 'GU', desc: 'GU 軸心' },
+        { code: 'Y', desc: 'Y 軸心' }
+      ];
 
       const DEFAULT_COMBOS = [
         { name: '飛龍凌空 1-60 J', type: 'mine' },
@@ -710,6 +998,7 @@
           finish: '',
           winByFinish: r.wf,
           lossByFinish: r.lf,
+          tester: '預設測試者',
           launchStyle: '斜射',
           stadium: '盜版盤',
           note: r.note,
@@ -717,14 +1006,18 @@
         }));
       }
 
+      const DEFAULT_TESTER = '預設測試者';
       let state = {
         combos: [...DEFAULT_COMBOS],
+        testers: [DEFAULT_TESTER],
         records: [],
         selectedDate: TODAY_STR,
+        selectedTester: DEFAULT_TESTER,
         selectedMy: '飛龍凌空 1-60 J',
         selectedOpp: '魔導神杖 4-55 LO',
         selectedLaunch: '平射',
         selectedStadium: '正版盤',
+        filterTester: 'ALL',
         filterDate: 'ALL',
         filterMy: 'ALL',
         filterOpp: 'ALL',
@@ -739,8 +1032,21 @@
         launchStyle: null,
         finishRounds: null,
         ratchet: null,
-        bit: null
+        bit: null,
+        testers: null
       };
+
+      function syncTestersFromRecords() {
+        const set = new Set(Array.isArray(state.testers) && state.testers.length ? state.testers : [DEFAULT_TESTER]);
+        state.records.forEach(r => {
+          if (!r.tester) r.tester = DEFAULT_TESTER;
+          set.add(r.tester);
+        });
+        state.testers = Array.from(set);
+        if (!state.testers.includes(state.selectedTester)) {
+          state.selectedTester = state.testers[0] || DEFAULT_TESTER;
+        }
+      }
 
       function loadState() {
         try {
@@ -748,19 +1054,25 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.combos) && parsed.combos.length > 0) state.combos = parsed.combos;
+            if (Array.isArray(parsed.testers) && parsed.testers.length > 0) state.testers = parsed.testers;
+            if (parsed.selectedTester) state.selectedTester = parsed.selectedTester;
             if (Array.isArray(parsed.records)) {
               state.records = parsed.records;
+              syncTestersFromRecords();
               return;
             }
           }
         } catch (e) {}
         state.records = createDec10Records();
+        syncTestersFromRecords();
       }
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             combos: state.combos,
+            testers: state.testers,
+            selectedTester: state.selectedTester,
             records: state.records
           }));
         } catch (e) {}
@@ -868,6 +1180,8 @@
 
       function getFilteredRecords() {
         return state.records.filter(r => {
+          const rTester = r.tester || DEFAULT_TESTER;
+          if (state.filterTester !== 'ALL' && rTester !== state.filterTester) return false;
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
           if (state.filterMy === 'SERIES_DRAGON') {
             if (!r.myBey.includes('飛龍凌空')) return false;
@@ -892,11 +1206,21 @@
       }
 
       function populateSelects() {
+        syncTestersFromRecords();
+        const testerSel = document.getElementById('select-tester');
+        const fTesterSel = document.getElementById('filter-tester');
         const mySel = document.getElementById('select-my-bey');
         const oppSel = document.getElementById('select-opp-bey');
         const fDateSel = document.getElementById('filter-date');
         const fMySel = document.getElementById('filter-my-bey');
         const fOppSel = document.getElementById('filter-opp-bey');
+
+        testerSel.innerHTML = state.testers.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        testerSel.value = state.selectedTester;
+
+        fTesterSel.innerHTML = `<option value="ALL">全部使用者（Total 合計）</option>` +
+          state.testers.map(t => `<option value="${escapeHtml(t)}">僅看：${escapeHtml(t)}</option>`).join('');
+        fTesterSel.value = (state.filterTester === 'ALL' || state.testers.includes(state.filterTester)) ? state.filterTester : 'ALL';
 
         const myCombos = state.combos.filter(c => c.type === 'mine' || c.type === 'both');
         const oppCombos = state.combos.filter(c => c.type === 'opp' || c.type === 'both');
@@ -923,8 +1247,13 @@
           <option value="SERIES_DRAGON">飛龍凌空（全系列）</option>
           <option value="SERIES_SHARK">鮫鯊狂鱗（全系列）</option>
         ` + allMyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-        fOppSel.innerHTML = `<option value="ALL">全部對手陀螺</option>` +
-          allOppNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        const oppCounts = {};
+        state.records.forEach(r => { oppCounts[r.oppBey] = (oppCounts[r.oppBey] || 0) + (r.wins + r.losses + r.draws); });
+        fOppSel.innerHTML = `<option value="ALL">全部對打陀螺</option>` +
+          allOppNames.map(n => {
+            const cnt = oppCounts[n] || 0;
+            return `<option value="${escapeHtml(n)}">${escapeHtml(n)}${cnt > 0 ? ` (${cnt}局)` : ''}</option>`;
+          }).join('');
 
         fMySel.value = state.filterMy;
         fOppSel.value = allOppNames.includes(state.filterOpp) ? state.filterOpp : 'ALL';
@@ -937,8 +1266,9 @@
       function renderLiveSnapshot() {
         const my = state.selectedMy;
         const opp = state.selectedOpp;
-        document.getElementById('live-pair-badge').textContent = `${my} vs ${opp}`;
-        const subset = state.records.filter(r => r.myBey === my && r.oppBey === opp);
+        const tName = state.selectedTester || DEFAULT_TESTER;
+        document.getElementById('live-pair-badge').textContent = `${tName} · ${my} vs ${opp}`;
+        const subset = state.records.filter(r => r.myBey === my && r.oppBey === opp && (r.tester || DEFAULT_TESTER) === tName);
         const s = computeStats(subset);
 
         document.getElementById('live-wl').textContent = s.draws > 0 ? `${s.wins}勝 ${s.losses}敗 ${s.draws}平` : `${s.wins}勝 ${s.losses}敗`;
@@ -948,13 +1278,32 @@
         document.getElementById('live-ratio').textContent = formatRatio(s.ratio);
       }
 
+      const selectedLogIds = new Set();
+      function updateLogsBatchUI() {
+        const existingIds = new Set(state.records.map(r => r.id));
+        Array.from(selectedLogIds).forEach(id => { if (!existingIds.has(id)) selectedLogIds.delete(id); });
+        const btn = document.getElementById('btn-logs-batch-delete');
+        const allBtn = document.getElementById('btn-logs-select-all');
+        if (btn) {
+          btn.textContent = `刪除已選 (${selectedLogIds.size})`;
+          btn.disabled = selectedLogIds.size === 0;
+        }
+        const visibleBoxes = document.querySelectorAll('[data-log-check]');
+        if (allBtn) {
+          const allChecked = visibleBoxes.length > 0 && Array.from(visibleBoxes).every(cb => cb.checked);
+          allBtn.textContent = allChecked ? '取消全選' : '全選紀錄';
+        }
+      }
+
       function renderRecentLogs() {
         const container = document.getElementById('recent-logs');
         if (state.records.length === 0) {
+          selectedLogIds.clear();
           container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">尚無對戰紀錄，點擊左側按鈕開始記錄！</div>`;
+          updateLogsBatchUI();
           return;
         }
-        const sorted = [...state.records].sort((a, b) => (b.date.localeCompare(a.date)) || (b.ts - a.ts)).slice(0, 30);
+        const sorted = [...state.records].sort((a, b) => (b.date.localeCompare(a.date)) || (b.ts - a.ts)).slice(0, 80);
         container.innerHTML = sorted.map(r => {
           const launchBadge = r.launchStyle
             ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">${escapeHtml(r.launchStyle)}</span>`
@@ -962,6 +1311,7 @@
           const stadiumBadge = r.stadium
             ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px] font-semibold">${escapeHtml(r.stadium)}</span>`
             : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 text-[10px]">盤面未記</span>`;
+          const testerBadge = `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 text-[10px] font-semibold">${escapeHtml(r.tester || DEFAULT_TESTER)}</span>`;
 
           let resultBadge = '';
           if (r.isSummary) {
@@ -975,14 +1325,17 @@
           }
 
           const noteHtml = r.note ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(r.note)}</div>` : '';
+          const isChecked = selectedLogIds.has(r.id) ? 'checked' : '';
           return `
             <div class="rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+              <input type="checkbox" data-log-check="${escapeHtml(r.id)}" ${isChecked} class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-rose-500 cursor-pointer shrink-0" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[10px] font-mono text-slate-400">${escapeHtml(r.date)}</span>
                   <span class="text-xs font-bold text-white truncate">${escapeHtml(r.myBey)}</span>
                   <span class="text-[10px] text-slate-500">vs</span>
                   <span class="text-xs text-slate-300 truncate">${escapeHtml(r.oppBey)}</span>
+                  ${testerBadge}
                   ${launchBadge}
                   ${stadiumBadge}
                 </div>
@@ -998,6 +1351,7 @@
           `;
         }).join('');
         lucide.createIcons();
+        updateLogsBatchUI();
       }
 
       function parseComboParts(name) {
@@ -1176,8 +1530,9 @@
           }
         });
 
-        // Chart 2: By-Date Comparison (respects My/Opp/Launch filters, across all dates!)
+        // Chart 2: By-Date Comparison (respects Tester/My/Opp/Launch/Stadium filters, across all dates!)
         const dateScopeRecords = state.records.filter(r => {
+          if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
           if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
           if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
           if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
@@ -1423,6 +1778,18 @@
           const bb = bitRank[0];
           conclusionHTML += `<div>• <span class="text-amber-300 font-bold">零件最佳</span>：固鎖 <strong>${escapeHtml(br.part)}</strong> (${br.st.winRate.toFixed(1)}%)｜軸心 <strong>${escapeHtml(bb.part)}</strong> (${bb.st.winRate.toFixed(1)}%)</div>`;
         }
+        const byTester = {};
+        filtered.forEach(r => {
+          const tn = r.tester || DEFAULT_TESTER;
+          if (!byTester[tn]) byTester[tn] = [];
+          byTester[tn].push(r);
+        });
+        const testerList = Object.entries(byTester).map(([t, l]) => ({ t, s: computeStats(l) }))
+          .sort((a, b) => b.s.winRate - a.s.winRate || b.s.ratio - a.s.ratio);
+        if (testerList.length > 1) {
+          const summaryStr = testerList.map(x => `${escapeHtml(x.t)} ${x.s.winRate.toFixed(1)}% (${x.s.totalRounds}局)`).join(' vs ');
+          conclusionHTML += `<div>• <span class="text-indigo-300 font-bold">測試者對比</span>：${summaryStr}</div>`;
+        }
         conclusionHTML += '</div>';
 
         // 3. AI 推測原因（依據真實數據特徵動態生成物理與盤面假說）
@@ -1483,6 +1850,7 @@
 
       function renderByDateTable() {
         const scopeRecords = state.records.filter(r => {
+          if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
           if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
           if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
           if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
@@ -1605,14 +1973,16 @@
           document.getElementById('kpi-top-loss').textContent = 'Finish 明細：12/10 未細分';
         }
 
+        const testerText = state.filterTester === 'ALL' ? '全部使用者' : `測試者: ${state.filterTester}`;
         const dateText = state.filterDate === 'ALL' ? 'Total 全部日期' : state.filterDate;
         const myText = state.filterMy === 'ALL' ? '全部配置'
           : state.filterMy === 'SERIES_DRAGON' ? '飛龍凌空全系列'
           : state.filterMy === 'SERIES_SHARK' ? '鮫鯊狂鱗全系列'
           : state.filterMy;
+        const oppText = state.filterOpp === 'ALL' ? '全部對手' : `vs ${state.filterOpp}`;
         const launchText = state.filterLaunch === 'ALL' ? '全部手法' : (state.filterLaunch === 'EMPTY' ? '未記錄手法' : state.filterLaunch);
         const stadiumText = state.filterStadium === 'ALL' ? '全部盤面' : (state.filterStadium === 'EMPTY' ? '未記錄盤面' : state.filterStadium);
-        const scopeStr = `${dateText} · ${myText} · ${launchText} · ${stadiumText}`;
+        const scopeStr = `${testerText} · ${dateText} · ${myText} · ${oppText} · ${launchText} · ${stadiumText}`;
         document.getElementById('scope-summary-pill').textContent = scopeStr;
         document.getElementById('report-scope-tag').textContent = scopeStr;
 
@@ -1621,8 +1991,131 @@
         renderCharts(filtered);
         renderPartChartAndTable(filtered, 'ratchet', 'chart-ratchet', 'ratchet', 'ratchet-table-body', 'rgba(56, 189, 248, 0.8)');
         renderPartChartAndTable(filtered, 'bit', 'chart-bit', 'bit', 'bit-table-body', 'rgba(168, 85, 247, 0.8)');
+        renderTesterChartAndTable();
         renderByDateTable();
         renderMatchupTable(filtered);
+      }
+
+      function renderTesterChartAndTable() {
+        const scopeRecords = state.records.filter(r => {
+          if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
+          if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
+          if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
+          if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
+          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
+          if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterStadium === 'EMPTY' && r.stadium) return false;
+          if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
+          return true;
+        });
+
+        const tMap = {};
+        scopeRecords.forEach(r => {
+          const tn = r.tester || DEFAULT_TESTER;
+          if (!tMap[tn]) tMap[tn] = [];
+          tMap[tn].push(r);
+        });
+
+        const entries = Object.entries(tMap).map(([tester, list]) => {
+          const st = computeStats(list);
+          const beyCount = {};
+          list.forEach(r => { beyCount[r.myBey] = (beyCount[r.myBey] || 0) + (r.wins + r.losses + r.draws); });
+          const topBey = Object.entries(beyCount).sort((a, b) => b[1] - a[1])[0];
+          return { tester, st, topBey: topBey ? topBey[0] : '--' };
+        }).sort((a, b) => b.st.winRate - a.st.winRate || b.st.ratio - a.st.ratio);
+
+        if (charts.testers) charts.testers.destroy();
+        charts.testers = new Chart(document.getElementById('chart-testers'), {
+          type: 'bar',
+          data: {
+            labels: entries.map(e => `${e.tester} (${e.st.totalRounds}局)`),
+            datasets: [
+              {
+                label: '勝率 (%)',
+                data: entries.map(e => Number(e.st.winRate.toFixed(1))),
+                backgroundColor: entries.map(e => state.filterTester === e.tester ? 'rgba(99, 102, 241, 0.95)' : 'rgba(129, 140, 248, 0.72)'),
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: '輸贏分數比',
+                data: entries.map(e => e.st.ratio === Infinity ? 5 : Number(e.st.ratio.toFixed(2))),
+                type: 'line',
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2,
+                pointRadius: 4,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const item = entries[ctx.dataIndex];
+                    if (ctx.datasetIndex === 0) return `勝率: ${item.st.winRate.toFixed(1)}%`;
+                    return `輸贏分數比: ${formatRatio(item.st.ratio)}`;
+                  },
+                  afterBody: (items) => {
+                    if (!items.length) return '';
+                    const s = entries[items[0].dataIndex].st;
+                    const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, max: 100, ticks: { color: '#818cf8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y1: { position: 'right', beginAtZero: true, ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+
+        const tbody = document.getElementById('tester-table-body');
+        if (entries.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">尚無符合條件的使用者資料</td></tr>`;
+          return;
+        }
+        const rowsHtml = entries.map(e => {
+          const s = e.st;
+          const isSel = state.filterTester === e.tester;
+          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <tr data-pick-tester="${escapeHtml(e.tester)}" class="${isSel ? 'bg-indigo-500/20' : 'hover:bg-slate-800/60'} cursor-pointer transition">
+              <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(e.tester)}</td>
+              <td class="py-2.5 px-3 text-center text-slate-300">${s.totalRounds}</td>
+              <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.wins}-${s.losses}${s.draws > 0 ? '-' + s.draws : ''}</td>
+              <td class="py-2.5 px-3 text-center font-semibold text-indigo-300">${s.winRate.toFixed(1)}%</td>
+              <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.ptsFor}:${s.ptsAgainst}</td>
+              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(e.topBey)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const tot = computeStats(scopeRecords);
+        const totRatioCls = tot.ratio >= 1 ? 'text-emerald-300' : 'text-rose-300';
+        const totalRow = `
+          <tr data-pick-tester="ALL" class="${state.filterTester === 'ALL' ? 'bg-slate-800/95' : 'bg-slate-800/75'} border-t-2 border-indigo-500/40 font-bold cursor-pointer hover:bg-slate-800">
+            <td class="py-3 px-3 text-indigo-300 whitespace-nowrap">全部使用者（Total 合計）</td>
+            <td class="py-3 px-3 text-center text-white">${tot.totalRounds}</td>
+            <td class="py-3 px-3 text-center text-white whitespace-nowrap">${tot.wins}-${tot.losses}${tot.draws > 0 ? '-' + tot.draws : ''}</td>
+            <td class="py-3 px-3 text-center text-indigo-300">${tot.winRate.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-center text-white whitespace-nowrap">${tot.ptsFor}:${tot.ptsAgainst}</td>
+            <td class="py-3 px-3 text-center ${totRatioCls}">${formatRatio(tot.ratio)}</td>
+            <td class="py-3 px-3 text-xs text-slate-400">共 ${entries.length} 位測試者</td>
+          </tr>
+        `;
+        tbody.innerHTML = rowsHtml + totalRow;
       }
 
       function renderAll() {
@@ -1666,6 +2159,11 @@
       document.getElementById('input-match-date').addEventListener('change', (e) => {
         state.selectedDate = e.target.value || TODAY_STR;
       });
+      document.getElementById('select-tester').addEventListener('change', (e) => {
+        state.selectedTester = e.target.value;
+        saveState();
+        renderLiveSnapshot();
+      });
       document.getElementById('select-my-bey').addEventListener('change', (e) => {
         state.selectedMy = e.target.value;
         renderLiveSnapshot();
@@ -1697,6 +2195,7 @@
         state.records.push({
           id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           date: state.selectedDate || TODAY_STR,
+          tester: state.selectedTester || DEFAULT_TESTER,
           myBey: state.selectedMy,
           oppBey: state.selectedOpp,
           isSummary: false,
@@ -1737,17 +2236,57 @@
         showToast(`已復原最後一局：${last.myBey}`);
       });
 
+      document.getElementById('recent-logs').addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-log-check]');
+        if (!cb) return;
+        const id = cb.dataset.logCheck;
+        if (cb.checked) selectedLogIds.add(id);
+        else selectedLogIds.delete(id);
+        updateLogsBatchUI();
+      });
+
+      document.getElementById('btn-logs-select-all').addEventListener('click', () => {
+        const boxes = Array.from(document.querySelectorAll('[data-log-check]'));
+        if (boxes.length === 0) return;
+        const allChecked = boxes.every(cb => cb.checked);
+        boxes.forEach(cb => {
+          cb.checked = !allChecked;
+          const id = cb.dataset.logCheck;
+          if (!allChecked) selectedLogIds.add(id);
+          else selectedLogIds.delete(id);
+        });
+        updateLogsBatchUI();
+      });
+
+      document.getElementById('btn-logs-batch-delete').addEventListener('click', () => {
+        const count = selectedLogIds.size;
+        if (count === 0) return;
+        openConfirmModal(
+          `批次刪除 ${count} 筆對戰紀錄？`,
+          `確定要一次刪除勾選的 ${count} 筆對戰紀錄嗎？刪除後無法復原。`,
+          () => {
+            state.records = state.records.filter(r => !selectedLogIds.has(r.id));
+            selectedLogIds.clear();
+            saveState();
+            renderAll();
+            showToast(`已一次刪除 ${count} 筆對戰紀錄`);
+          }
+        );
+      });
+
       document.getElementById('recent-logs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-delete-id]');
         if (!btn) return;
         const id = btn.dataset.deleteId;
         state.records = state.records.filter(r => r.id !== id);
+        selectedLogIds.delete(id);
         saveState();
         renderAll();
         showToast('已刪除該筆紀錄');
       });
 
       document.getElementById('btn-goto-report').addEventListener('click', () => {
+        state.filterTester = state.selectedTester || 'ALL';
         state.filterDate = 'ALL';
         state.filterMy = state.selectedMy;
         state.filterOpp = state.selectedOpp;
@@ -1755,6 +2294,7 @@
         switchTab('report');
       });
 
+      document.getElementById('filter-tester').addEventListener('change', (e) => { state.filterTester = e.target.value; renderReportView(); });
       document.getElementById('filter-date').addEventListener('change', (e) => { state.filterDate = e.target.value; renderReportView(); });
       document.getElementById('filter-my-bey').addEventListener('change', (e) => { state.filterMy = e.target.value; renderReportView(); });
       document.getElementById('filter-opp-bey').addEventListener('change', (e) => { state.filterOpp = e.target.value; renderReportView(); });
@@ -1768,6 +2308,7 @@
       });
 
       document.getElementById('btn-reset-filter').addEventListener('click', () => {
+        state.filterTester = 'ALL';
         state.filterDate = 'ALL';
         state.filterMy = 'ALL';
         state.filterOpp = 'ALL';
@@ -1775,6 +2316,15 @@
         state.filterStadium = 'ALL';
         populateSelects();
         renderReportView();
+      });
+
+      document.getElementById('tester-table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-pick-tester]');
+        if (!row) return;
+        state.filterTester = row.dataset.pickTester;
+        populateSelects();
+        renderReportView();
+        showToast(state.filterTester === 'ALL' ? '已切換為全部使用者合計分析' : `已切換為測試者：${state.filterTester}`);
       });
 
       document.getElementById('by-date-table-body').addEventListener('click', (e) => {
@@ -1801,6 +2351,8 @@
           '這會清除今日新增的紀錄，並還原 2026-12-10 的 17 組對戰測試數據。',
           () => {
             state.combos = [...DEFAULT_COMBOS];
+            state.testers = [DEFAULT_TESTER];
+            state.selectedTester = DEFAULT_TESTER;
             state.records = createDec10Records();
             saveState();
             renderAll();
@@ -1815,39 +2367,440 @@
         closeConfirmModal();
       });
 
-      // Add Combo Modal
-      document.getElementById('open-combo-modal').addEventListener('click', () => {
+      // Add / Manage Combo Modal & 3-part Searchable Builder
+      function renderPartOptions(selectId, items, query, getVal, getLabel, getKeys) {
+        const sel = document.getElementById(selectId);
+        const q = (query || '').trim().toLowerCase();
+        const prevVal = sel.value;
+        const matched = q ? items.filter(it => getKeys(it).toLowerCase().includes(q)) : items;
+        if (matched.length === 0) {
+          sel.innerHTML = `<option value="">（無相符零件，可直接手動輸入）</option>`;
+          return;
+        }
+        sel.innerHTML = matched.map(it => `<option value="${escapeHtml(getVal(it))}">${escapeHtml(getLabel(it))}</option>`).join('');
+        if (matched.some(it => getVal(it) === prevVal)) sel.value = prevVal;
+        else sel.selectedIndex = 0;
+      }
+
+      function updateAssembledComboName() {
+        const bSel = document.getElementById('blade-select').value;
+        const bSearch = document.getElementById('blade-search').value.trim();
+        const blade = bSel || bSearch;
+
+        const rSel = document.getElementById('ratchet-select').value;
+        const rSearch = document.getElementById('ratchet-search').value.trim();
+        const ratchet = rSel || rSearch;
+
+        const bitSel = document.getElementById('bit-select').value;
+        const bitSearch = document.getElementById('bit-search').value.trim();
+        const bit = bitSel || bitSearch;
+
+        const parts = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean);
+        document.getElementById('new-combo-name').value = parts.join(' ').trim();
+      }
+
+      function refreshPartPickers() {
+        renderPartOptions(
+          'blade-select',
+          PARTS_BLADES,
+          document.getElementById('blade-search').value,
+          it => it.name,
+          it => `${it.name}（${it.keys.split(' ').slice(1, 3).join(' ')}）`,
+          it => it.keys
+        );
+        renderPartOptions(
+          'ratchet-select',
+          PARTS_RATCHETS,
+          document.getElementById('ratchet-search').value,
+          it => it.code,
+          it => `${it.code} · ${it.desc}`,
+          it => `${it.code} ${it.desc}`
+        );
+        renderPartOptions(
+          'bit-select',
+          PARTS_BITS,
+          document.getElementById('bit-search').value,
+          it => it.code,
+          it => `${it.code} · ${it.desc}`,
+          it => `${it.code} ${it.desc}`
+        );
+      }
+
+      function switchComboModalTab(tab) {
+        const addBtn = document.getElementById('combo-tab-add');
+        const mgrBtn = document.getElementById('combo-tab-manage');
+        const addPanel = document.getElementById('combo-panel-add');
+        const mgrPanel = document.getElementById('combo-panel-manage');
+        if (tab === 'add') {
+          addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition';
+          mgrBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+          addPanel.classList.remove('hidden');
+          mgrPanel.classList.add('hidden');
+        } else {
+          mgrBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition';
+          addBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+          mgrPanel.classList.remove('hidden');
+          addPanel.classList.add('hidden');
+          renderManageComboList();
+        }
+      }
+
+      let editingComboIdx = -1;
+      const selectedComboIdxs = new Set();
+      function updateComboBatchUI() {
+        Array.from(selectedComboIdxs).forEach(i => { if (i < 0 || i >= state.combos.length) selectedComboIdxs.delete(i); });
+        const btn = document.getElementById('btn-combo-batch-delete');
+        const allBtn = document.getElementById('btn-combo-select-all');
+        if (btn) {
+          btn.textContent = `刪除已選 (${selectedComboIdxs.size})`;
+          btn.disabled = selectedComboIdxs.size === 0;
+        }
+        const boxes = document.querySelectorAll('[data-combo-check]');
+        if (allBtn) {
+          const allChecked = boxes.length > 0 && Array.from(boxes).every(cb => cb.checked);
+          allBtn.textContent = allChecked ? '取消全選' : '全選目前顯示';
+        }
+      }
+
+      function renderManageComboList() {
+        const q = (document.getElementById('manage-combo-search').value || '').trim().toLowerCase();
+        const container = document.getElementById('manage-combo-list');
+        const typeLabel = { mine: '我方', opp: '對手', both: '通用' };
+        const typeCls = {
+          mine: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+          opp: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+          both: 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+        };
+
+        const items = state.combos
+          .map((c, idx) => ({ c, idx }))
+          .filter(({ c }) => !q || c.name.toLowerCase().includes(q));
+
+        if (items.length === 0) {
+          container.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">找不到符合的配置</div>`;
+          updateComboBatchUI();
+          return;
+        }
+
+        container.innerHTML = items.map(({ c, idx }) => {
+          if (editingComboIdx === idx) {
+            return `
+              <div class="rounded-xl bg-slate-900/95 border border-cyan-500/50 p-3 space-y-2.5">
+                <div class="text-[11px] font-bold text-cyan-300">變更零件（輸入關鍵字可快篩上蓋／固鎖／軸心）</div>
+                <div class="space-y-1.5">
+                  <label class="block text-[11px] text-cyan-300 font-semibold">① 上蓋 / 戰刃（Blade）</label>
+                  <input id="edit-blade-search-${idx}" type="text" placeholder="關鍵字篩選上蓋..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                  <select id="edit-blade-select-${idx}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="space-y-1">
+                    <label class="block text-[11px] text-sky-300 font-semibold">② 固鎖（Ratchet）</label>
+                    <input id="edit-ratchet-search-${idx}" type="text" placeholder="如 1-60..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <select id="edit-ratchet-select-${idx}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+                  </div>
+                  <div class="space-y-1">
+                    <label class="block text-[11px] text-purple-300 font-semibold">③ 軸心（Bit）</label>
+                    <input id="edit-bit-search-${idx}" type="text" placeholder="如 MT、LR..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+                    <select id="edit-bit-select-${idx}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
+                  </div>
+                </div>
+                <div class="pt-1">
+                  <input id="edit-combo-name-${idx}" type="text" value="${escapeHtml(c.name)}" class="w-full rounded-lg bg-slate-950 border border-cyan-500/40 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-400" />
+                </div>
+                <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                  <input id="edit-combo-sync-${idx}" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-cyan-500" />
+                  <span>同步更新歷史對戰紀錄中的名稱</span>
+                </label>
+                <div class="flex justify-end gap-2">
+                  <button type="button" data-combo-action="cancel-edit" class="px-3 py-1 rounded-lg text-xs bg-slate-700 hover:bg-slate-600 text-slate-200">取消</button>
+                  <button type="button" data-combo-action="save-edit" data-idx="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950">儲存變更</button>
+                </div>
+              </div>
+            `;
+          }
+          const isChecked = selectedComboIdxs.has(idx) ? 'checked' : '';
+          return `
+            <div class="rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex items-center gap-2">
+                <input type="checkbox" data-combo-check="${idx}" ${isChecked} class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-rose-500 cursor-pointer shrink-0" />
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${typeCls[c.type] || typeCls.both}">${typeLabel[c.type] || '通用'}</span>
+                <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(c.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-combo-action="edit" data-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">變更</button>
+                <button type="button" data-combo-action="delete" data-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        if (editingComboIdx >= 0 && state.combos[editingComboIdx]) {
+          initEditPartPickers(editingComboIdx, state.combos[editingComboIdx].name);
+        }
+        updateComboBatchUI();
+      }
+
+      function splitComboToThreeParts(name) {
+        const str = String(name || '').trim();
+        const m = str.match(/^(.*?)\s*(\d{1,2}-\d{2}|M-\d{2})\s*([A-Za-z]+)$/);
+        if (m) return { blade: m[1].trim(), ratchet: m[2].trim(), bit: m[3].trim() };
+        const mr = str.match(/^(.*?)\s*(\d{1,2}-\d{2}|M-\d{2})(.*)$/);
+        if (mr) return { blade: mr[1].trim(), ratchet: mr[2].trim(), bit: mr[3].trim() };
+        return { blade: str, ratchet: '', bit: '' };
+      }
+
+      function initEditPartPickers(idx, currentName) {
+        const bSel = document.getElementById(`edit-blade-select-${idx}`);
+        const rSel = document.getElementById(`edit-ratchet-select-${idx}`);
+        const biSel = document.getElementById(`edit-bit-select-${idx}`);
+        const bInp = document.getElementById(`edit-blade-search-${idx}`);
+        const rInp = document.getElementById(`edit-ratchet-search-${idx}`);
+        const biInp = document.getElementById(`edit-bit-search-${idx}`);
+        const nameInp = document.getElementById(`edit-combo-name-${idx}`);
+        if (!bSel || !rSel || !biSel || !nameInp) return;
+
+        const parsed = splitComboToThreeParts(currentName);
+
+        function fillSelect(sel, items, query, getVal, getLabel, getKeys, fallbackVal) {
+          const q = (query || '').trim().toLowerCase();
+          const prev = sel.value || fallbackVal || '';
+          const matched = q ? items.filter(it => getKeys(it).toLowerCase().includes(q)) : items;
+          let opts = matched.map(it => `<option value="${escapeHtml(getVal(it))}">${escapeHtml(getLabel(it))}</option>`).join('');
+          if (!q && fallbackVal && !items.some(it => getVal(it) === fallbackVal)) {
+            opts = `<option value="${escapeHtml(fallbackVal)}">${escapeHtml(fallbackVal)}（目前）</option>` + opts;
+          }
+          if (!opts) {
+            sel.innerHTML = `<option value="">（無相符零件，將使用輸入文字）</option>`;
+            return;
+          }
+          sel.innerHTML = opts;
+          if (matched.some(it => getVal(it) === prev) || (!q && prev === fallbackVal)) sel.value = prev;
+          else sel.selectedIndex = 0;
+        }
+
+        function refreshAll(updateName) {
+          fillSelect(bSel, PARTS_BLADES, bInp.value, it => it.name, it => `${it.name}（${it.keys.split(' ').slice(1, 3).join(' ')}）`, it => it.keys, parsed.blade);
+          fillSelect(rSel, PARTS_RATCHETS, rInp.value, it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, parsed.ratchet);
+          fillSelect(biSel, PARTS_BITS, biInp.value, it => it.code, it => `${it.code} · ${it.desc}`, it => `${it.code} ${it.desc}`, parsed.bit);
+          if (updateName) {
+            const blade = bSel.value || bInp.value.trim();
+            const ratchet = rSel.value || rInp.value.trim();
+            const bit = biSel.value || biInp.value.trim();
+            nameInp.value = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean).join(' ').trim();
+          }
+        }
+
+        refreshAll(false);
+        [bInp, rInp, biInp].forEach(inp => inp.addEventListener('input', () => refreshAll(true)));
+        [bSel, rSel, biSel].forEach(sel => sel.addEventListener('change', () => {
+          const blade = bSel.value || bInp.value.trim();
+          const ratchet = rSel.value || rInp.value.trim();
+          const bit = biSel.value || biInp.value.trim();
+          nameInp.value = [blade, [ratchet, bit].filter(Boolean).join(' ')].filter(Boolean).join(' ').trim();
+        }));
+      }
+
+      let comboModalTarget = 'mine';
+      function openComboModal(defaultType, initialTab = 'add') {
         const m = document.getElementById('combo-modal');
+        comboModalTarget = defaultType || 'mine';
+        document.getElementById('blade-search').value = '';
+        document.getElementById('ratchet-search').value = '';
+        document.getElementById('bit-search').value = '';
+        refreshPartPickers();
+        updateAssembledComboName();
+        editingComboIdx = -1;
+        selectedComboIdxs.clear();
+        switchComboModalTab(initialTab);
         m.classList.remove('hidden');
         m.classList.add('flex');
-        document.getElementById('new-combo-name').focus();
-      });
+        if (initialTab === 'add') document.getElementById('blade-search').focus();
+        else document.getElementById('manage-combo-search').focus();
+      }
       function closeComboModal() {
         const m = document.getElementById('combo-modal');
         m.classList.add('hidden');
         m.classList.remove('flex');
       }
+
+      document.getElementById('open-combo-modal').addEventListener('click', () => openComboModal('mine', 'add'));
+      document.getElementById('open-opp-modal').addEventListener('click', () => openComboModal('opp', 'add'));
+      document.getElementById('open-manage-combos').addEventListener('click', () => openComboModal('mine', 'manage'));
+      document.getElementById('combo-tab-add').addEventListener('click', () => switchComboModalTab('add'));
+      document.getElementById('combo-tab-manage').addEventListener('click', () => switchComboModalTab('manage'));
       document.getElementById('close-combo-modal').addEventListener('click', closeComboModal);
       document.getElementById('cancel-combo-btn').addEventListener('click', closeComboModal);
+      document.getElementById('close-manage-btn').addEventListener('click', closeComboModal);
+
+      ['blade-search', 'ratchet-search', 'bit-search'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          refreshPartPickers();
+          updateAssembledComboName();
+        });
+      });
+      ['blade-select', 'ratchet-select', 'bit-select'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateAssembledComboName);
+      });
+
       document.getElementById('save-combo-btn').addEventListener('click', () => {
         const nameInput = document.getElementById('new-combo-name');
         const name = nameInput.value.trim();
-        const type = document.getElementById('new-combo-type').value;
-        if (!name) { showToast('請輸入陀螺配置名稱'); return; }
+        if (!name) { showToast('請先選擇零件或輸入配置名稱'); return; }
         if (state.combos.some(c => c.name === name)) { showToast('此配置名稱已存在'); return; }
-        state.combos.push({ name, type });
-        if (type === 'mine' || type === 'both') state.selectedMy = name;
-        if (type === 'opp') state.selectedOpp = name;
-        nameInput.value = '';
+        state.combos.push({ name, type: 'both' });
+        if (comboModalTarget === 'opp') state.selectedOpp = name;
+        else state.selectedMy = name;
         saveState();
         renderAll();
         closeComboModal();
         showToast(`已新增配置：${name}`);
       });
 
+      document.getElementById('manage-combo-search').addEventListener('input', renderManageComboList);
+      document.getElementById('manage-combo-list').addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-combo-check]');
+        if (!cb) return;
+        const idx = Number(cb.dataset.comboCheck);
+        if (cb.checked) selectedComboIdxs.add(idx);
+        else selectedComboIdxs.delete(idx);
+        updateComboBatchUI();
+      });
+      document.getElementById('btn-combo-select-all').addEventListener('click', () => {
+        const boxes = Array.from(document.querySelectorAll('[data-combo-check]'));
+        if (boxes.length === 0) return;
+        const allChecked = boxes.every(cb => cb.checked);
+        boxes.forEach(cb => {
+          cb.checked = !allChecked;
+          const idx = Number(cb.dataset.comboCheck);
+          if (!allChecked) selectedComboIdxs.add(idx);
+          else selectedComboIdxs.delete(idx);
+        });
+        updateComboBatchUI();
+      });
+      document.getElementById('btn-combo-batch-delete').addEventListener('click', () => {
+        const count = selectedComboIdxs.size;
+        if (count === 0) return;
+        openConfirmModal(
+          `批次刪除 ${count} 個配置？`,
+          `確定要一次刪除勾選的 ${count} 個配置嗎？（過去已記錄的對戰歷史數據仍會保留）`,
+          () => {
+            state.combos = state.combos.filter((_, i) => !selectedComboIdxs.has(i));
+            selectedComboIdxs.clear();
+            editingComboIdx = -1;
+            saveState();
+            renderAll();
+            renderManageComboList();
+            showToast(`已一次刪除 ${count} 個配置`);
+          }
+        );
+      });
+      document.getElementById('manage-combo-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-combo-action]');
+        if (!btn) return;
+        const action = btn.dataset.comboAction;
+        const idx = Number(btn.dataset.idx);
+        if (action === 'edit') {
+          editingComboIdx = idx;
+          renderManageComboList();
+          const inp = document.getElementById(`edit-combo-name-${idx}`);
+          if (inp) inp.focus();
+        } else if (action === 'cancel-edit') {
+          editingComboIdx = -1;
+          renderManageComboList();
+        } else if (action === 'save-edit') {
+          const oldCombo = state.combos[idx];
+          if (!oldCombo) return;
+          const newName = document.getElementById(`edit-combo-name-${idx}`).value.trim();
+          const syncRec = document.getElementById(`edit-combo-sync-${idx}`).checked;
+          if (!newName) { showToast('配置名稱不可空白'); return; }
+          if (newName !== oldCombo.name && state.combos.some((c, i) => i !== idx && c.name === newName)) {
+            showToast('已有相同的配置名稱');
+            return;
+          }
+          const oldName = oldCombo.name;
+          state.combos[idx] = { name: newName, type: 'both' };
+          if (syncRec && oldName !== newName) {
+            state.records.forEach(r => {
+              if (r.myBey === oldName) r.myBey = newName;
+              if (r.oppBey === oldName) r.oppBey = newName;
+            });
+          }
+          if (state.selectedMy === oldName) state.selectedMy = newName;
+          if (state.selectedOpp === oldName) state.selectedOpp = newName;
+          if (state.filterMy === oldName) state.filterMy = newName;
+          if (state.filterOpp === oldName) state.filterOpp = newName;
+          editingComboIdx = -1;
+          saveState();
+          renderAll();
+          renderManageComboList();
+          showToast(`已更新配置：${newName}`);
+        } else if (action === 'delete') {
+          const target = state.combos[idx];
+          if (!target) return;
+          openConfirmModal(
+            `刪除配置「${target.name}」？`,
+            '這會從下拉選單中移除此配置（過去已記錄的對戰歷史數據仍會保留）。',
+            () => {
+              state.combos.splice(idx, 1);
+              if (editingComboIdx === idx) editingComboIdx = -1;
+              saveState();
+              renderAll();
+              renderManageComboList();
+              showToast(`已刪除配置：${target.name}`);
+            }
+          );
+        }
+      });
+
+      // Tester Modal (新增 / 改名測試者)
+      function openTesterModal() {
+        document.getElementById('rename-current-label').textContent = state.selectedTester || DEFAULT_TESTER;
+        document.getElementById('new-tester-name').value = '';
+        document.getElementById('rename-tester-input').value = '';
+        const m = document.getElementById('tester-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        document.getElementById('new-tester-name').focus();
+      }
+      function closeTesterModal() {
+        const m = document.getElementById('tester-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.getElementById('open-tester-modal').addEventListener('click', openTesterModal);
+      document.getElementById('close-tester-modal').addEventListener('click', closeTesterModal);
+      document.getElementById('cancel-tester-btn').addEventListener('click', closeTesterModal);
+      document.getElementById('save-tester-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-tester-name').value.trim();
+        if (!name) { showToast('請輸入測試者名稱'); return; }
+        if (!state.testers.includes(name)) state.testers.push(name);
+        state.selectedTester = name;
+        saveState();
+        renderAll();
+        closeTesterModal();
+        showToast(`已切換測試者為：${name}`);
+      });
+      document.getElementById('rename-tester-btn').addEventListener('click', () => {
+        const oldName = state.selectedTester || DEFAULT_TESTER;
+        const newName = document.getElementById('rename-tester-input').value.trim();
+        if (!newName) { showToast('請輸入新的名稱'); return; }
+        if (newName === oldName) { closeTesterModal(); return; }
+        state.records.forEach(r => {
+          if ((r.tester || DEFAULT_TESTER) === oldName) r.tester = newName;
+        });
+        state.testers = state.testers.map(t => t === oldName ? newName : t);
+        state.testers = Array.from(new Set(state.testers));
+        state.selectedTester = newName;
+        if (state.filterTester === oldName) state.filterTester = newName;
+        saveState();
+        renderAll();
+        closeTesterModal();
+        showToast(`已將「${oldName}」改名為「${newName}」`);
+      });
+
+
       // Export & Import JSON
       document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ combos: state.combos, records: state.records }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ combos: state.combos, testers: state.testers, records: state.records }, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1866,7 +2819,9 @@
             const data = JSON.parse(ev.target.result);
             if (Array.isArray(data.records)) {
               if (Array.isArray(data.combos)) state.combos = data.combos;
+              if (Array.isArray(data.testers)) state.testers = data.testers;
               state.records = data.records;
+              syncTestersFromRecords();
               saveState();
               renderAll();
               showToast(`成功匯入 ${data.records.length} 筆紀錄`);
