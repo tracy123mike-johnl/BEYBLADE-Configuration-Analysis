@@ -741,8 +741,9 @@
         </div>
       </div>
 
-      <!-- Charts Row 1: By-Combo Performance + By-Date Trend -->
+      <!-- Charts Grid: 圖1 各配置, 圖2 固鎖, 圖3 軸心, 圖4 By日期, 圖5 發射手法, 圖6 怎麼贏怎麼輸 -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 圖 1 -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 1：各配置勝率 (%) 與分數比表現</h3>
@@ -753,9 +754,106 @@
           </div>
         </div>
 
+        <!-- 圖 2：上蓋（Blade）勝率與分數比 + 詳細數據 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 2：By 日期 每日勝率與輸贏分數比走勢</h3>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 2：上蓋（Blade）勝率與分數比</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同上蓋（如飛龍凌空、鮫鯊狂鱗、魔導神杖）的實戰表現</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-blade"></canvas>
+          </div>
+          <div class="pt-3 border-t border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-emerald-300">上蓋（Blade）詳細數據</h4>
+              <span class="text-[11px] text-slate-400">依勝率排序</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-2 px-2.5 font-semibold">上蓋</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                  </tr>
+                </thead>
+                <tbody id="blade-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 圖 3：固鎖輪盤 + 詳細數據 -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 3：固鎖輪盤（Ratchet）勝率與分數比</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同高度與配重固鎖（如 7-60、1-60、1-50、9-60）的實戰表現</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-ratchet"></canvas>
+          </div>
+          <div class="pt-3 border-t border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-sky-300">固鎖輪盤（Ratchet）詳細數據</h4>
+              <span class="text-[11px] text-slate-400">依勝率排序</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-2 px-2.5 font-semibold">固鎖</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                  </tr>
+                </thead>
+                <tbody id="ratchet-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 圖 3 (原圖 6：軸心 + 詳細數據) -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 4：軸心（Bit）勝率與分數比</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與輸贏分數比</p>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="chart-bit"></canvas>
+          </div>
+          <div class="pt-3 border-t border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-purple-300">軸心（Bit）詳細數據</h4>
+              <span class="text-[11px] text-slate-400">依勝率排序</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-2 px-2.5 font-semibold">軸心</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                  </tr>
+                </thead>
+                <tbody id="bit-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 圖 4 (原圖 2：By 日期走勢 + 每日計算分析) -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 5：By 日期 每日勝率與輸贏分數比走勢</h3>
             <p class="text-xs text-slate-400 mt-0.5">追蹤不同日期練習的勝率（%）與得失分比變化（天數多時可往右滑動）</p>
           </div>
           <div class="overflow-x-auto pb-1">
@@ -786,13 +884,11 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Charts Row 2: Launch Style (平射 vs 斜射) + Finish Breakdown -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 圖 5 (原圖 3：發射手法對比) -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 3：發射手法對比（平射 vs 斜射）</h3>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 6：發射手法對比（平射 vs 斜射）</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較平射與斜射的勝率（%）及輸贏分數比</p>
           </div>
           <div class="relative h-64 sm:h-72">
@@ -800,10 +896,11 @@
           </div>
         </div>
 
+        <!-- 圖 6 (原圖 4：怎麼贏、怎麼輸) -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="text-sm sm:text-base font-bold text-white">圖 4：怎麼贏、怎麼輸（勝利方式機率 vs 落敗方式機率）</h3>
+              <h3 class="text-sm sm:text-base font-bold text-white">圖 7：怎麼贏、怎麼輸（勝利方式機率 vs 落敗方式機率）</h3>
               <p id="finish-chart-subtitle" class="text-xs text-slate-400 mt-0.5">顯示各 Finish 在勝場與敗場中的佔比機率（%）與實際局數</p>
             </div>
           </div>
@@ -811,71 +908,6 @@
             <canvas id="chart-finish-rounds"></canvas>
           </div>
           <div id="finish-prob-summary" class="space-y-1.5 pt-2 border-t border-slate-800 text-xs"></div>
-        </div>
-      </div>
-
-      <!-- Charts Row 3: Ratchet (圖 5 + 詳細數據) & Bit (圖 6 + 詳細數據) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 5：固鎖輪盤（Ratchet）勝率與分數比</h3>
-            <p class="text-xs text-slate-400 mt-0.5">比較不同高度與配重固鎖（如 7-60、1-60、1-50、9-60）的實戰表現</p>
-          </div>
-          <div class="relative h-64 sm:h-72">
-            <canvas id="chart-ratchet"></canvas>
-          </div>
-          <div class="pt-3 border-t border-slate-700/70 space-y-2">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs sm:text-sm font-bold text-sky-300">固鎖輪盤（Ratchet）詳細數據</h4>
-              <span class="text-[11px] text-slate-400">依勝率排序</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-slate-700 text-slate-400">
-                    <th class="py-2 px-2.5 font-semibold">固鎖</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
-                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
-                  </tr>
-                </thead>
-                <tbody id="ratchet-table-body" class="divide-y divide-slate-800/80"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 6：軸心（Bit）勝率與分數比</h3>
-            <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與輸贏分數比</p>
-          </div>
-          <div class="relative h-64 sm:h-72">
-            <canvas id="chart-bit"></canvas>
-          </div>
-          <div class="pt-3 border-t border-slate-700/70 space-y-2">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs sm:text-sm font-bold text-purple-300">軸心（Bit）詳細數據</h4>
-              <span class="text-[11px] text-slate-400">依勝率排序</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-slate-700 text-slate-400">
-                    <th class="py-2 px-2.5 font-semibold">軸心</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
-                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
-                  </tr>
-                </thead>
-                <tbody id="bit-table-body" class="divide-y divide-slate-800/80"></tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -891,38 +923,14 @@
         <div id="analysis-report-body" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm leading-relaxed text-slate-200"></div>
       </div>
 
-      <!-- Chart 7 & Tester Comparison Table (各測試者比較與全部使用者合計) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 7：各測試者（使用者）勝率與分數比</h3>
-            <p class="text-xs text-slate-400 mt-0.5">比較不同測試者使用相同條件的實戰表現（點擊直條看明細）</p>
-          </div>
-          <div class="relative h-64 sm:h-72">
-            <canvas id="chart-testers"></canvas>
-          </div>
+      <!-- Chart 7: Tester Comparison Chart -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white">圖 8：各測試者（使用者）勝率與分數比</h3>
+          <p class="text-xs text-slate-400 mt-0.5">比較不同測試者使用相同條件的實戰表現（點擊直條看明細）</p>
         </div>
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">各測試者與所有使用者合計分析（點擊列可切換單人／全部）</h3>
-            <p class="text-xs text-slate-400 mt-0.5">可對比單一測試者與所有使用者的整體勝率與分數比</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-slate-700 text-slate-400">
-                  <th class="py-2.5 px-3 font-semibold">測試者</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">局數</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">勝 - 敗 - 平</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">勝率</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">得 : 失分</th>
-                  <th class="py-2.5 px-3 font-semibold text-center">分數比</th>
-                  <th class="py-2.5 px-3 font-semibold">主力配置</th>
-                </tr>
-              </thead>
-              <tbody id="tester-table-body" class="divide-y divide-slate-800/80"></tbody>
-            </table>
-          </div>
+        <div class="relative h-64 sm:h-72">
+          <canvas id="chart-testers"></canvas>
         </div>
       </div>
 
@@ -1679,10 +1687,12 @@
         const str = String(name || '').trim();
         const m = str.match(/(\d{1,2}-\d{2}|M-85)\s*([A-Za-z]+)$/);
         if (m) {
-          return { ratchet: m[1], bit: m[2].toUpperCase() };
+          const blade = str.slice(0, m.index).trim() || str.split(/\s+/)[0] || '未標註';
+          return { blade, ratchet: m[1], bit: m[2].toUpperCase() };
         }
         const mRatchet = str.match(/(\d{1,2}-\d{2}|M-85)/);
-        return { ratchet: mRatchet ? mRatchet[1] : '未標註', bit: '未標註' };
+        const blade = mRatchet ? (str.slice(0, mRatchet.index).trim() || str.split(/\s+/)[0]) : (str.split(/\s+/)[0] || '未標註');
+        return { blade: blade || '未標註', ratchet: mRatchet ? mRatchet[1] : '未標註', bit: '未標註' };
       }
 
       function groupPartStats(filtered, partKey) {
@@ -2298,6 +2308,7 @@
         document.getElementById('analysis-report-body').innerHTML = generateReportHTML(filtered, stats);
         lucide.createIcons();
         renderCharts(filtered);
+        renderPartChartAndTable(filtered, 'blade', 'chart-blade', 'blade', 'blade-table-body', 'rgba(16, 185, 129, 0.8)');
         renderPartChartAndTable(filtered, 'ratchet', 'chart-ratchet', 'ratchet', 'ratchet-table-body', 'rgba(56, 189, 248, 0.8)');
         renderPartChartAndTable(filtered, 'bit', 'chart-bit', 'bit', 'bit-table-body', 'rgba(168, 85, 247, 0.8)');
         renderTesterChartAndTable();
@@ -2387,42 +2398,7 @@
           }
         });
 
-        const tbody = document.getElementById('tester-table-body');
-        if (entries.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">尚無符合條件的使用者資料</td></tr>`;
-          return;
-        }
-        const rowsHtml = entries.map(e => {
-          const s = e.st;
-          const isSel = state.filterTester === e.tester;
-          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
-          return `
-            <tr data-pick-tester="${escapeHtml(e.tester)}" class="${isSel ? 'bg-indigo-500/20' : 'hover:bg-slate-800/60'} cursor-pointer transition">
-              <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(e.tester)}</td>
-              <td class="py-2.5 px-3 text-center text-slate-300">${s.totalRounds}</td>
-              <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.wins}-${s.losses}${s.draws > 0 ? '-' + s.draws : ''}</td>
-              <td class="py-2.5 px-3 text-center font-semibold text-indigo-300">${s.winRate.toFixed(1)}%</td>
-              <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.ptsFor}:${s.ptsAgainst}</td>
-              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
-              <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(e.topBey)}</td>
-            </tr>
-          `;
-        }).join('');
 
-        const tot = computeStats(scopeRecords);
-        const totRatioCls = tot.ratio >= 1 ? 'text-emerald-300' : 'text-rose-300';
-        const totalRow = `
-          <tr data-pick-tester="ALL" class="${state.filterTester === 'ALL' ? 'bg-slate-800/95' : 'bg-slate-800/75'} border-t-2 border-indigo-500/40 font-bold cursor-pointer hover:bg-slate-800">
-            <td class="py-3 px-3 text-indigo-300 whitespace-nowrap">全部使用者（Total 合計）</td>
-            <td class="py-3 px-3 text-center text-white">${tot.totalRounds}</td>
-            <td class="py-3 px-3 text-center text-white whitespace-nowrap">${tot.wins}-${tot.losses}${tot.draws > 0 ? '-' + tot.draws : ''}</td>
-            <td class="py-3 px-3 text-center text-indigo-300">${tot.winRate.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-center text-white whitespace-nowrap">${tot.ptsFor}:${tot.ptsAgainst}</td>
-            <td class="py-3 px-3 text-center ${totRatioCls}">${formatRatio(tot.ratio)}</td>
-            <td class="py-3 px-3 text-xs text-slate-400">共 ${entries.length} 位測試者</td>
-          </tr>
-        `;
-        tbody.innerHTML = rowsHtml + totalRow;
       }
 
       function renderSetScoreboard() {
@@ -3058,15 +3034,6 @@
         state.filterStadium = 'ALL';
         populateSelects();
         renderReportView();
-      });
-
-      document.getElementById('tester-table-body').addEventListener('click', (e) => {
-        const row = e.target.closest('tr[data-pick-tester]');
-        if (!row) return;
-        state.filterTester = row.dataset.pickTester;
-        populateSelects();
-        renderReportView();
-        showToast(state.filterTester === 'ALL' ? '已切換為全部使用者合計分析' : `已切換為測試者：${state.filterTester}`);
       });
 
       document.getElementById('by-date-table-body').addEventListener('click', (e) => {
