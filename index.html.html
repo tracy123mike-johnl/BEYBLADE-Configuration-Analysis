@@ -1434,7 +1434,7 @@
           if (state.filterTester !== 'ALL' && rTester !== state.filterTester) return false;
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
           if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
-          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY') {
             if (r.launchStyle) return false;
           } else if (state.filterLaunch !== 'ALL' && r.launchStyle !== state.filterLaunch) {
@@ -1489,35 +1489,59 @@
         fDateSel.value = (state.filterDate === 'ALL' || dates.includes(state.filterDate)) ? state.filterDate : 'ALL';
 
         const isOppView = (state.reportPerspective || 'my') === 'opp';
-        const perspRecords = state.records.map(normalizeRecordForPerspective);
-        const allMyNames = Array.from(new Set(isOppView ? perspRecords.map(r => r.myBey) : [...myCombos.map(c => c.name), ...perspRecords.map(r => r.myBey)]));
-        const allOppNames = Array.from(new Set(isOppView ? perspRecords.map(r => r.oppBey) : [...oppCombos.map(c => c.name), ...perspRecords.map(r => r.oppBey)]));
+        const perspRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
+          const rTester = r.tester || DEFAULT_TESTER;
+          if (state.filterTester !== 'ALL' && rTester !== state.filterTester) return false;
+          if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
+          if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
+          if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterStadium === 'EMPTY' && r.stadium) return false;
+          if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
+          return true;
+        });
+
+        const allMyNames = Array.from(new Set(perspRecords.map(r => r.myBey).filter(Boolean)));
+        const mySeriesBlades = Array.from(new Set(
+          allMyNames.map(n => (n || '').trim().split(/\s+/)[0]).filter(Boolean)
+        ));
+        const validMyValues = new Set(['ALL', ...allMyNames, ...mySeriesBlades.map(b => `SERIES:${b}`), 'SERIES_DRAGON', 'SERIES_SHARK']);
+        if (!validMyValues.has(state.filterMy)) state.filterMy = 'ALL';
+
+        const myFilteredRecords = perspRecords.filter(r => matchesFilterMy(r.myBey, state.filterMy));
+        const allOppNames = Array.from(new Set(myFilteredRecords.map(r => r.oppBey).filter(Boolean)));
+        const oppSeriesBlades = Array.from(new Set(
+          allOppNames.map(n => (n || '').trim().split(/\s+/)[0]).filter(Boolean)
+        ));
+        const validOppValues = new Set(['ALL', ...allOppNames, ...oppSeriesBlades.map(b => `SERIES:${b}`)]);
+        if (!validOppValues.has(state.filterOpp)) state.filterOpp = 'ALL';
 
         const fMyLabel = document.querySelector('label[for="filter-my-bey"]');
         const fOppLabel = document.querySelector('label[for="filter-opp-bey"]');
-        if (fMyLabel) fMyLabel.textContent = isOppView ? '分析主體（原對打陀螺當我方）' : '我方陀螺（系列或單一配置）';
-        if (fOppLabel) fOppLabel.textContent = isOppView ? '對戰目標（原我方陀螺）' : '對打陀螺（篩選對手配置）';
+        if (fMyLabel) fMyLabel.textContent = isOppView ? '分析主體（原對打陀螺當我方）' : '我方陀螺（僅顯示有紀錄配置）';
+        if (fOppLabel) fOppLabel.textContent = isOppView ? '對戰目標（僅顯示有對戰紀錄）' : '對打陀螺（僅顯示有對戰紀錄）';
 
-        const seriesBlades = Array.from(new Set(
-          allMyNames.map(n => (n || '').trim().split(/\s+/)[0]).filter(Boolean)
-        ));
-        const seriesOptsHtml = seriesBlades.map(b =>
+        const myCounts = {};
+        perspRecords.forEach(r => { myCounts[r.myBey] = (myCounts[r.myBey] || 0) + (r.wins + r.losses + r.draws); });
+        const mySeriesOptsHtml = mySeriesBlades.map(b =>
           `<option value="SERIES:${escapeHtml(b)}">${escapeHtml(b)}（全系列）</option>`
         ).join('');
         fMySel.innerHTML = `
           <option value="ALL">${isOppView ? '全部對打陀螺（當我方分析）' : '全部我方配置'}</option>
-          ${seriesOptsHtml}
-        ` + allMyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          ${mySeriesOptsHtml}
+        ` + allMyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${myCounts[n] || 0}局)</option>`).join('');
+
         const oppCounts = {};
-        perspRecords.forEach(r => { oppCounts[r.oppBey] = (oppCounts[r.oppBey] || 0) + (r.wins + r.losses + r.draws); });
-        fOppSel.innerHTML = `<option value="ALL">${isOppView ? '全部原我方配置' : '全部對打陀螺'}</option>` +
-          allOppNames.map(n => {
-            const cnt = oppCounts[n] || 0;
-            return `<option value="${escapeHtml(n)}">${escapeHtml(n)}${cnt > 0 ? ` (${cnt}局)` : ''}</option>`;
-          }).join('');
+        myFilteredRecords.forEach(r => { oppCounts[r.oppBey] = (oppCounts[r.oppBey] || 0) + (r.wins + r.losses + r.draws); });
+        const oppSeriesOptsHtml = oppSeriesBlades.map(b =>
+          `<option value="SERIES:${escapeHtml(b)}">${escapeHtml(b)}（全系列）</option>`
+        ).join('');
+        fOppSel.innerHTML = `
+          <option value="ALL">${isOppView ? '全部原我方配置' : '全部對打陀螺'}</option>
+          ${oppSeriesOptsHtml}
+        ` + allOppNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${oppCounts[n] || 0}局)</option>`).join('');
 
         fMySel.value = state.filterMy;
-        fOppSel.value = allOppNames.includes(state.filterOpp) ? state.filterOpp : 'ALL';
+        fOppSel.value = state.filterOpp;
         document.getElementById('filter-launch').value = state.filterLaunch;
         document.querySelectorAll('.stadium-filter-btn').forEach(b => {
           b.classList.toggle('launch-pill-active', b.dataset.filterStadium === state.filterStadium);
@@ -1865,7 +1889,7 @@
         const dateScopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
           if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
-          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
@@ -2172,7 +2196,7 @@
         const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
           if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
-          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
@@ -2298,7 +2322,7 @@
         const dateText = state.filterDate === 'ALL' ? 'Total 全部日期' : state.filterDate;
         const myText = state.filterMy === 'ALL' ? '全部配置'
           : formatFilterMyLabel(state.filterMy);
-        const oppText = state.filterOpp === 'ALL' ? '全部對手' : `vs ${state.filterOpp}`;
+        const oppText = state.filterOpp === 'ALL' ? '全部對手' : `vs ${formatFilterMyLabel(state.filterOpp)}`;
         const launchText = state.filterLaunch === 'ALL' ? '全部手法' : (state.filterLaunch === 'EMPTY' ? '未記錄手法' : state.filterLaunch);
         const stadiumText = state.filterStadium === 'ALL' ? '全部盤面' : (state.filterStadium === 'EMPTY' ? '未記錄盤面' : state.filterStadium);
         const scopeStr = `${testerText} · ${dateText} · ${myText} · ${oppText} · ${launchText} · ${stadiumText}`;
@@ -2320,7 +2344,7 @@
         const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
           if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
-          if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
+          if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
@@ -3000,8 +3024,8 @@
         switchTab('report');
       });
 
-      document.getElementById('filter-tester').addEventListener('change', (e) => { state.filterTester = e.target.value; renderReportView(); });
-      document.getElementById('filter-date').addEventListener('change', (e) => { state.filterDate = e.target.value; renderReportView(); });
+      document.getElementById('filter-tester').addEventListener('change', (e) => { state.filterTester = e.target.value; populateSelects(); renderReportView(); });
+      document.getElementById('filter-date').addEventListener('change', (e) => { state.filterDate = e.target.value; populateSelects(); renderReportView(); });
       document.querySelectorAll('.perspective-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const next = btn.dataset.perspective || 'my';
@@ -3014,9 +3038,9 @@
           showToast(next === 'opp' ? '已切換為「對打陀螺視角」（把對打陀螺當作我方分析）' : '已切回「我方紀錄視角」');
         });
       });
-      document.getElementById('filter-my-bey').addEventListener('change', (e) => { state.filterMy = e.target.value; renderReportView(); });
+      document.getElementById('filter-my-bey').addEventListener('change', (e) => { state.filterMy = e.target.value; populateSelects(); renderReportView(); });
       document.getElementById('filter-opp-bey').addEventListener('change', (e) => { state.filterOpp = e.target.value; renderReportView(); });
-      document.getElementById('filter-launch').addEventListener('change', (e) => { state.filterLaunch = e.target.value; renderReportView(); });
+      document.getElementById('filter-launch').addEventListener('change', (e) => { state.filterLaunch = e.target.value; populateSelects(); renderReportView(); });
       document.querySelectorAll('.stadium-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.filterStadium = btn.dataset.filterStadium;
