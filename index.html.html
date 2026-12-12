@@ -753,13 +753,37 @@
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 2：By 日期 每日勝率與輸贏分數比走勢</h3>
-            <p class="text-xs text-slate-400 mt-0.5">追蹤不同日期練習的勝率（%）與得失分比變化</p>
+            <p class="text-xs text-slate-400 mt-0.5">追蹤不同日期練習的勝率（%）與得失分比變化（天數多時可往右滑動）</p>
           </div>
-          <div class="relative h-72">
-            <canvas id="chart-by-date"></canvas>
+          <div class="overflow-x-auto pb-1">
+            <div id="chart-by-date-inner" class="relative h-72 min-w-full">
+              <canvas id="chart-by-date"></canvas>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-bold text-amber-300">By 日期 每日計算分析與 Total 總計</h4>
+              <span class="text-[11px] text-slate-400">點擊日期列可切換單日報告</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-2 px-2.5 font-semibold">日期</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">總局數</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">淨勝分</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                  </tr>
+                </thead>
+                <tbody id="by-date-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -790,9 +814,9 @@
         </div>
       </div>
 
-      <!-- Charts Row 3: Ratchet (固鎖) & Bit (軸心) Win Rate & Score Ratio -->
+      <!-- Charts Row 3: Ratchet (圖 5 + 詳細數據) & Bit (圖 6 + 詳細數據) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 5：固鎖輪盤（Ratchet）勝率與分數比</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同高度與配重固鎖（如 7-60、1-60、1-50、9-60）的實戰表現</p>
@@ -800,9 +824,30 @@
           <div class="relative h-64 sm:h-72">
             <canvas id="chart-ratchet"></canvas>
           </div>
+          <div class="pt-3 border-t border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-sky-300">固鎖輪盤（Ratchet）詳細數據</h4>
+              <span class="text-[11px] text-slate-400">依勝率排序</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-2 px-2.5 font-semibold">固鎖</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                  </tr>
+                </thead>
+                <tbody id="ratchet-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 6：軸心（Bit）勝率與分數比</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與輸贏分數比</p>
@@ -810,52 +855,26 @@
           <div class="relative h-64 sm:h-72">
             <canvas id="chart-bit"></canvas>
           </div>
-        </div>
-      </div>
-
-      <!-- Ratchet & Bit Detailed Tables -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">固鎖輪盤（Ratchet）詳細數據</h3>
-            <p class="text-xs text-slate-400 mt-0.5">依勝率排序，含得失分、分數比與主力贏法</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-700 text-slate-400">
-                  <th class="py-2 px-2.5 font-semibold">固鎖</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
-                  <th class="py-2 px-2.5 font-semibold">主力贏法</th>
-                </tr>
-              </thead>
-              <tbody id="ratchet-table-body" class="divide-y divide-slate-800/80"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">軸心（Bit）詳細數據</h3>
-            <p class="text-xs text-slate-400 mt-0.5">依勝率排序，含得失分、分數比與主力贏法</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-700 text-slate-400">
-                  <th class="py-2 px-2.5 font-semibold">軸心</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                  <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
-                  <th class="py-2 px-2.5 font-semibold">主力贏法</th>
-                </tr>
-              </thead>
-              <tbody id="bit-table-body" class="divide-y divide-slate-800/80"></tbody>
-            </table>
+          <div class="pt-3 border-t border-slate-700/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-bold text-purple-300">軸心（Bit）詳細數據</h4>
+              <span class="text-[11px] text-slate-400">依勝率排序</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-700 text-slate-400">
+                    <th class="py-2 px-2.5 font-semibold">軸心</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold">主力贏法</th>
+                  </tr>
+                </thead>
+                <tbody id="bit-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -904,30 +923,6 @@
               <tbody id="tester-table-body" class="divide-y divide-slate-800/80"></tbody>
             </table>
           </div>
-        </div>
-      </div>
-
-      <!-- By-Date Summary Table + Total Row -->
-      <div class="glass-card rounded-2xl p-5 space-y-3">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold text-white">By 日期 每日計算分析與 Total 總計（點擊日期列可切換單日報告）</h3>
-          <p class="text-xs text-slate-400 mt-0.5">包含每個練習日的局數、勝率、得分、失分與輸贏分數比</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-700 text-slate-400">
-                <th class="py-2.5 px-3 font-semibold">日期</th>
-                <th class="py-2.5 px-3 font-semibold text-center">總局數</th>
-                <th class="py-2.5 px-3 font-semibold text-center">勝 - 敗 - 平</th>
-                <th class="py-2.5 px-3 font-semibold text-center">勝率</th>
-                <th class="py-2.5 px-3 font-semibold text-center">得分 : 失分</th>
-                <th class="py-2.5 px-3 font-semibold text-center">淨勝分</th>
-                <th class="py-2.5 px-3 font-semibold text-center">輸贏分數比</th>
-              </tr>
-            </thead>
-            <tbody id="by-date-table-body" class="divide-y divide-slate-800/80"></tbody>
-          </table>
         </div>
       </div>
 
@@ -1856,8 +1851,8 @@
           }
         });
 
-        // Chart 2: By-Date Comparison (respects Tester/My/Opp/Launch/Stadium filters, across all dates!)
-        const dateScopeRecords = state.records.filter(r => {
+        // Chart 2: By-Date Comparison (respects perspective + all recorded dates, horizontal scroll when >6 days)
+        const dateScopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
           if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
           if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
@@ -1875,6 +1870,11 @@
         });
         const dateEntries = Object.keys(dateMap).sort().map(d => ({ date: d, stats: computeStats(dateMap[d]) }));
 
+        const c2Inner = document.getElementById('chart-by-date-inner');
+        if (c2Inner) {
+          c2Inner.style.width = dateEntries.length > 6 ? `${dateEntries.length * 64}px` : '100%';
+        }
+
         if (charts.byDate) charts.byDate.destroy();
         charts.byDate = new Chart(document.getElementById('chart-by-date'), {
           type: 'bar',
@@ -1891,8 +1891,12 @@
               {
                 label: '單日分數比',
                 data: dateEntries.map(e => e.stats.ratio === Infinity ? 5 : Number(e.stats.ratio.toFixed(2))),
-                backgroundColor: 'rgba(245, 158, 11, 0.82)',
-                borderRadius: 6,
+                type: 'line',
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2,
+                pointRadius: 4,
+                tension: 0.2,
                 yAxisID: 'y1'
               }
             ]
@@ -1901,9 +1905,26 @@
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const item = dateEntries[ctx.dataIndex];
+                    if (ctx.datasetIndex === 0) return `單日勝率: ${item.stats.winRate.toFixed(1)}%`;
+                    return `單日分數比: ${formatRatio(item.stats.ratio)}`;
+                  },
+                  afterBody: (items) => {
+                    if (!items.length) return '';
+                    const s = dateEntries[items[0].dataIndex].stats;
+                    const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                  }
+                }
+              }
+            },
             scales: {
-              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              x: { ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 35 }, grid: { color: 'rgba(148,163,184,0.08)' } },
               y: { beginAtZero: true, max: 100, ticks: { color: '#34d399' }, grid: { color: 'rgba(148,163,184,0.1)' } },
               y1: { position: 'right', beginAtZero: true, ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
             }
