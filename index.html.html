@@ -379,6 +379,13 @@
               </div>
             </div>
 
+            <div class="flex justify-center -my-1">
+              <button id="btn-swap-beys" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800/95 hover:bg-slate-700 text-cyan-300 hover:text-white border border-slate-600/80 shadow-md transition active:scale-95" title="一鍵互換我方與對手陀螺">
+                <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                <span>互換我方 ⇄ 對手陀螺</span>
+              </button>
+            </div>
+
             <!-- 對手對打陀螺 -->
             <div class="bg-slate-900/75 rounded-xl p-3.5 border border-rose-500/30 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -2460,6 +2467,22 @@
         saveState();
         renderLiveSnapshot();
       });
+      document.getElementById('btn-swap-beys').addEventListener('click', () => {
+        const oldMy = state.selectedMy;
+        const oldOpp = state.selectedOpp;
+        if (!oldMy && !oldOpp) return;
+        state.selectedMy = oldOpp;
+        state.selectedOpp = oldMy;
+        [state.selectedMy, state.selectedOpp].forEach(name => {
+          if (name && !state.combos.some(c => c.name === name)) {
+            state.combos.push({ name, type: 'both' });
+          }
+        });
+        saveState();
+        renderAll();
+        showToast(`已互換：我方「${state.selectedMy}」⇄ 對手「${state.selectedOpp}」`);
+      });
+
       document.getElementById('select-my-bey').addEventListener('change', (e) => {
         state.selectedMy = e.target.value;
         syncSidePartPickers('my', state.selectedMy);
