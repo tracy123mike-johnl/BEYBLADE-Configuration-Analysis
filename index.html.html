@@ -940,7 +940,14 @@
   <script>
     (function () {
       const STORAGE_KEY = 'beyblade_x_practice_v4';
-      const TODAY_STR = '2026-12-11';
+      function getLocalTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      let TODAY_STR = getLocalTodayStr();
       const FINISH_TYPES = ['Spin', 'Over', 'Burst', 'Xtreme'];
       const FINISH_PTS = { Spin: 1, Over: 2, Burst: 2, Xtreme: 3 };
       const FINISH_ZH = {
@@ -2019,34 +2026,6 @@
         }
         conclusionHTML += '</div>';
 
-        // 3. AI 推測原因（依據真實數據特徵動態生成物理與盤面假說）
-        const reasons = [];
-        const hasKo = filtered.some(r => r.stadium === '盜版盤');
-        const hasMt = filtered.some(r => r.myBey.includes('MT'));
-        const hasJ = filtered.some(r => r.myBey.includes(' J'));
-        const hasLow50 = filtered.some(r => r.myBey.includes('50'));
-        const hasKR = filtered.some(r => r.myBey.includes(' K') || r.myBey.includes(' R'));
-
-        if (hasKo) {
-          reasons.push('<strong>盤面特性影響（盜版盤）</strong>：盜版盤內壁弧度與極限齒條咬合度通常與正版盤有落差，容易讓高攻擊軸在斜射時提早減速或軌道跑偏，因此反而突顯出能「穩住中心跟神杖拼尾速」配置的價值。');
-        }
-        if (hasMt && stats.winByFinish.Spin > 0) {
-          reasons.push('<strong>MT 軸與斜射的相性</strong>：MT 軸寬圓平滑的接觸面搭配 7-60 / 1-60 質量，斜射切入後即便首波沒撞飛神杖，中後段仍能維持極高尾速與正傾角，把對局拖入對我方有利的轉停（Spin）勝。');
-        }
-        if (hasJ) {
-          reasons.push('<strong>J 軸的高得分效率</strong>：J 軸搭配 1-60 或 7-60 在斜射時能兼顧爆發切入與後段支撐，特別是飛龍凌空 1-60 J 打出擊飛＋爆裂＋極限的多元得分（分數比 1.71），但同時也伴隨高風險（被極限／擊飛反殺）。');
-        }
-        if (hasLow50) {
-          reasons.push('<strong>50 高度反而不利的推測</strong>：飛龍 1-50 與鮫鯊 5-50 壓低重心後，雖想從下方上挑神杖 4-55 LO，但實戰反而削弱了「偏心下壓」與撞擊動量，導致沒打飛就會在尾盤被神杖反壓耗乾。');
-        }
-        if (hasKR) {
-          reasons.push('<strong>K / R 軸在對抗 LO 的瓶頸</strong>：K 軸與 R 軸抓地摩擦過強，斜射前 5 秒若沒一擊送神杖出場，轉速會在高速磨擦中快速崩盤，造成輸多贏少（分數比普遍低於 0.65）。');
-        }
-        if (reasons.length === 0) {
-          reasons.push('目前篩選樣本較聚焦，建議累積更多「平射 vs 斜射」與「正版盤 vs 盜版盤」對照局數後，系統將自動比對不同軸心與盤面的物理差異。');
-        }
-
-        const aiReasonsHTML = `<div class="space-y-3 text-slate-200 leading-relaxed">${reasons.map(x => `<div class="rounded-lg bg-slate-950/45 p-3 border border-indigo-500/20">${x.replace('：', '：<br><span class="text-xs sm:text-sm text-slate-300">') + '</span>'}</div>`).join('')}</div>`;
 
         // 4. 勝負方式總結 & 下一步測試建議
         const totalWinF = FINISH_TYPES.reduce((a, t) => a + stats.winByFinish[t], 0);
@@ -2064,13 +2043,6 @@
             <div class="text-xs font-bold text-cyan-400 mb-1.5">2. 綜合結論（${escapeHtml(dateScopeLabel)}）</div>
             <div class="text-slate-200">${conclusionHTML}</div>
             <div class="text-xs text-slate-300 mt-3 pt-2.5 border-t border-slate-800 leading-relaxed">${finishSummary}</div>
-          </div>
-          <div class="md:col-span-2 p-4 rounded-xl bg-gradient-to-br from-slate-900/90 to-indigo-950/40 border border-indigo-500/30">
-            <div class="text-xs font-bold text-indigo-300 mb-2 flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
-              <span>3. AI 推測原因與物理機制解析</span>
-            </div>
-            ${aiReasonsHTML}
           </div>
         `;
       }
@@ -3507,6 +3479,22 @@
       document.getElementById('ok-pwa-modal').addEventListener('click', closePwaModal);
 
       initPWA();
+      let lastSyncedDay = getLocalTodayStr();
+      function syncTodayIfNewDay() {
+        const nowDay = getLocalTodayStr();
+        TODAY_STR = nowDay;
+        if (nowDay !== lastSyncedDay) {
+          lastSyncedDay = nowDay;
+          state.selectedDate = nowDay;
+          const dateEl = document.getElementById('input-match-date');
+          if (dateEl) dateEl.value = nowDay;
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncTodayIfNewDay();
+      });
+      window.addEventListener('focus', syncTodayIfNewDay);
+
       loadState();
       renderAll();
       lucide.createIcons();
