@@ -114,13 +114,47 @@
           <label class="block text-slate-300 font-semibold mb-1">測試者（使用者）</label>
           <select id="batch-edit-tester" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></select>
         </div>
-        <div>
-          <label class="block text-slate-300 font-semibold mb-1">我方陀螺配置</label>
+        <div class="space-y-2">
+          <label class="block text-slate-300 font-semibold">我方陀螺配置</label>
           <select id="batch-edit-my" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></select>
+          <div id="batch-edit-my-custom" class="hidden rounded-xl bg-slate-900/80 border border-sky-500/30 p-2.5 space-y-2">
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="space-y-1">
+                <input id="batch-edit-my-blade-search" type="text" placeholder="搜上蓋 飛龍..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                <select id="batch-edit-my-blade" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-400"></select>
+              </div>
+              <div class="space-y-1">
+                <input id="batch-edit-my-ratchet-search" type="text" placeholder="搜固鎖 1-60..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                <select id="batch-edit-my-ratchet" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-400"></select>
+              </div>
+              <div class="space-y-1">
+                <input id="batch-edit-my-bit-search" type="text" placeholder="搜軸心 LR/J..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                <select id="batch-edit-my-bit" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-400"></select>
+              </div>
+            </div>
+            <input id="batch-edit-my-text" type="text" placeholder="或直接輸入任何我方配置名稱..." class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          </div>
         </div>
-        <div>
-          <label class="block text-slate-300 font-semibold mb-1">對手陀螺配置</label>
+        <div class="space-y-2">
+          <label class="block text-slate-300 font-semibold">對手陀螺配置</label>
           <select id="batch-edit-opp" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></select>
+          <div id="batch-edit-opp-custom" class="hidden rounded-xl bg-slate-900/80 border border-rose-500/30 p-2.5 space-y-2">
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="space-y-1">
+                <input id="batch-edit-opp-blade-search" type="text" placeholder="搜上蓋 神杖..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                <select id="batch-edit-opp-blade" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-rose-400"></select>
+              </div>
+              <div class="space-y-1">
+                <input id="batch-edit-opp-ratchet-search" type="text" placeholder="搜固鎖 4-55..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                <select id="batch-edit-opp-ratchet" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-rose-400"></select>
+              </div>
+              <div class="space-y-1">
+                <input id="batch-edit-opp-bit-search" type="text" placeholder="搜軸心 LO/B..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                <select id="batch-edit-opp-bit" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-rose-400"></select>
+              </div>
+            </div>
+            <input id="batch-edit-opp-text" type="text" placeholder="或直接輸入任何對手配置名稱..." class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -374,19 +408,6 @@
             </div>
           </div>
 
-          <!-- Launch Style Toggle (平射 vs 斜射) -->
-          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">發射手法（區分平射／斜射）</span>
-              <span class="text-[11px] text-slate-400">點選後會套用到接下來記錄的對局</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-launch="平射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">平射</button>
-              <button type="button" data-launch="斜射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">斜射</button>
-              <button type="button" data-launch="" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">不指定</button>
-            </div>
-          </div>
-
           <!-- Stadium Toggle (正版盤 vs 盜版盤) -->
           <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
@@ -430,6 +451,19 @@
           <div>
             <label for="input-note" class="block text-xs font-medium text-slate-400 mb-1">單局備註（選填）</label>
             <input id="input-note" type="text" placeholder="例如：高轉速場外刮回、X軌道加速進洞..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <!-- Launch Style Toggle (平射 vs 斜射) -->
+          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">發射手法（區分平射／斜射）</span>
+              <span class="text-[11px] text-slate-400">點選後會套用到接下來記錄的對局</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-launch="平射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">平射</button>
+              <button type="button" data-launch="斜射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">斜射</button>
+              <button type="button" data-launch="" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">不指定</button>
+            </div>
           </div>
 
           <!-- Finish Buttons -->
@@ -582,6 +616,21 @@
           <button type="button" data-filter-stadium="ALL" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">全部盤面</button>
           <button type="button" data-filter-stadium="正版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">正版盤</button>
           <button type="button" data-filter-stadium="盜版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
+        </div>
+      </div>
+
+      <!-- Report Perspective Switcher (我方 vs 對打陀螺) -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-cyan-500/30">
+        <div class="flex items-center gap-2">
+          <i data-lucide="repeat" class="w-4 h-4 text-cyan-400"></i>
+          <div>
+            <span class="text-xs sm:text-sm font-bold text-white">分析主體視角</span>
+            <span class="hidden sm:inline text-[11px] text-slate-400 ml-1.5">可把「對打陀螺」切換成我方視角來分析</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-perspective="my" class="perspective-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">我方紀錄視角</button>
+          <button type="button" data-perspective="opp" class="perspective-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">對打陀螺視角（當作我方）</button>
         </div>
       </div>
 
@@ -1145,6 +1194,7 @@
         filterOpp: 'ALL',
         filterLaunch: 'ALL',
         filterStadium: 'ALL',
+        reportPerspective: 'my',
         activeTab: 'record'
       };
 
@@ -1313,8 +1363,24 @@
         return ratio.toFixed(2);
       }
 
+      function normalizeRecordForPerspective(r) {
+        if ((state.reportPerspective || 'my') !== 'opp') return r;
+        return {
+          ...r,
+          myBey: r.oppBey,
+          oppBey: r.myBey,
+          wins: r.losses,
+          losses: r.wins,
+          ptsFor: r.ptsAgainst,
+          ptsAgainst: r.ptsFor,
+          winByFinish: r.lossByFinish ? { ...r.lossByFinish } : null,
+          lossByFinish: r.winByFinish ? { ...r.winByFinish } : null,
+          setResult: r.setResult === 'win' ? 'loss' : (r.setResult === 'loss' ? 'win' : r.setResult)
+        };
+      }
+
       function getFilteredRecords() {
-        return state.records.filter(r => {
+        return state.records.map(normalizeRecordForPerspective).filter(r => {
           const rTester = r.tester || DEFAULT_TESTER;
           if (state.filterTester !== 'ALL' && rTester !== state.filterTester) return false;
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
@@ -1379,17 +1445,24 @@
           dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}（單日）</option>`).join('');
         fDateSel.value = (state.filterDate === 'ALL' || dates.includes(state.filterDate)) ? state.filterDate : 'ALL';
 
-        const allMyNames = Array.from(new Set([...myCombos.map(c => c.name), ...state.records.map(r => r.myBey)]));
-        const allOppNames = Array.from(new Set([...oppCombos.map(c => c.name), ...state.records.map(r => r.oppBey)]));
+        const isOppView = (state.reportPerspective || 'my') === 'opp';
+        const perspRecords = state.records.map(normalizeRecordForPerspective);
+        const allMyNames = Array.from(new Set(isOppView ? perspRecords.map(r => r.myBey) : [...myCombos.map(c => c.name), ...perspRecords.map(r => r.myBey)]));
+        const allOppNames = Array.from(new Set(isOppView ? perspRecords.map(r => r.oppBey) : [...oppCombos.map(c => c.name), ...perspRecords.map(r => r.oppBey)]));
+
+        const fMyLabel = document.querySelector('label[for="filter-my-bey"]');
+        const fOppLabel = document.querySelector('label[for="filter-opp-bey"]');
+        if (fMyLabel) fMyLabel.textContent = isOppView ? '分析主體（原對打陀螺當我方）' : '我方陀螺（系列或單一配置）';
+        if (fOppLabel) fOppLabel.textContent = isOppView ? '對戰目標（原我方陀螺）' : '對打陀螺（篩選對手配置）';
 
         fMySel.innerHTML = `
-          <option value="ALL">全部我方配置</option>
-          <option value="SERIES_DRAGON">飛龍凌空（全系列）</option>
-          <option value="SERIES_SHARK">鮫鯊狂鱗（全系列）</option>
+          <option value="ALL">${isOppView ? '全部對打陀螺（當我方分析）' : '全部我方配置'}</option>
+          ${allMyNames.some(n => n.includes('飛龍凌空')) ? '<option value="SERIES_DRAGON">飛龍凌空（全系列）</option>' : ''}
+          ${allMyNames.some(n => n.includes('鮫鯊狂鱗')) ? '<option value="SERIES_SHARK">鮫鯊狂鱗（全系列）</option>' : ''}
         ` + allMyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         const oppCounts = {};
-        state.records.forEach(r => { oppCounts[r.oppBey] = (oppCounts[r.oppBey] || 0) + (r.wins + r.losses + r.draws); });
-        fOppSel.innerHTML = `<option value="ALL">全部對打陀螺</option>` +
+        perspRecords.forEach(r => { oppCounts[r.oppBey] = (oppCounts[r.oppBey] || 0) + (r.wins + r.losses + r.draws); });
+        fOppSel.innerHTML = `<option value="ALL">${isOppView ? '全部原我方配置' : '全部對打陀螺'}</option>` +
           allOppNames.map(n => {
             const cnt = oppCounts[n] || 0;
             return `<option value="${escapeHtml(n)}">${escapeHtml(n)}${cnt > 0 ? ` (${cnt}局)` : ''}</option>`;
@@ -1400,6 +1473,9 @@
         document.getElementById('filter-launch').value = state.filterLaunch;
         document.querySelectorAll('.stadium-filter-btn').forEach(b => {
           b.classList.toggle('launch-pill-active', b.dataset.filterStadium === state.filterStadium);
+        });
+        document.querySelectorAll('.perspective-btn').forEach(b => {
+          b.classList.toggle('launch-pill-active', b.dataset.perspective === (state.reportPerspective || 'my'));
         });
       }
 
@@ -2635,6 +2711,62 @@
       const batchNoteMode = document.getElementById('batch-edit-note-mode');
       const batchNoteInput = document.getElementById('batch-edit-note');
 
+      function renderBatchPartOptions(side, kind) {
+        const searchEl = document.getElementById(`batch-edit-${side}-${kind}-search`);
+        const selEl = document.getElementById(`batch-edit-${side}-${kind}`);
+        const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+        const prev = selEl.value;
+        let items = [];
+        if (kind === 'blade') {
+          items = PARTS_BLADES.filter(b => !q || b.name.toLowerCase().includes(q) || b.keys.toLowerCase().includes(q))
+            .map(b => ({ val: b.name, label: b.name }));
+        } else if (kind === 'ratchet') {
+          items = PARTS_RATCHETS.filter(r => !q || r.code.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q))
+            .map(r => ({ val: r.code, label: `${r.code} (${r.desc})` }));
+        } else {
+          items = PARTS_BITS.filter(t => !q || t.code.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+            .map(t => ({ val: t.code, label: `${t.code} (${t.desc})` }));
+        }
+        selEl.innerHTML = items.length
+          ? items.map(it => `<option value="${escapeHtml(it.val)}">${escapeHtml(it.label)}</option>`).join('')
+          : '<option value="">無符合項目</option>';
+        if (prev && items.some(it => it.val === prev)) selEl.value = prev;
+      }
+
+      function syncBatchCustomText(side) {
+        const b = document.getElementById(`batch-edit-${side}-blade`).value;
+        const r = document.getElementById(`batch-edit-${side}-ratchet`).value;
+        const t = document.getElementById(`batch-edit-${side}-bit`).value;
+        document.getElementById(`batch-edit-${side}-text`).value = [b, r, t].filter(Boolean).join(' ').trim();
+      }
+
+      const batchPickersBound = new Set();
+      function initBatchCustomSide(side) {
+        if (!batchPickersBound.has(side)) {
+          batchPickersBound.add(side);
+          ['blade', 'ratchet', 'bit'].forEach(kind => {
+            const sEl = document.getElementById(`batch-edit-${side}-${kind}-search`);
+            const pEl = document.getElementById(`batch-edit-${side}-${kind}`);
+            sEl.addEventListener('input', () => {
+              renderBatchPartOptions(side, kind);
+              syncBatchCustomText(side);
+            });
+            pEl.addEventListener('change', () => syncBatchCustomText(side));
+          });
+        }
+        ['blade', 'ratchet', 'bit'].forEach(kind => {
+          document.getElementById(`batch-edit-${side}-${kind}-search`).value = '';
+          renderBatchPartOptions(side, kind);
+        });
+        const sel = document.getElementById(`batch-edit-${side}`);
+        const box = document.getElementById(`batch-edit-${side}-custom`);
+        box.classList.add('hidden');
+        syncBatchCustomText(side);
+        sel.onchange = () => {
+          box.classList.toggle('hidden', sel.value !== '__custom__');
+        };
+      }
+
       batchDateMode.addEventListener('change', () => {
         batchDateInput.classList.toggle('hidden', batchDateMode.value !== 'set');
       });
@@ -2671,9 +2803,12 @@
           state.selectedOpp
         ].filter(Boolean)));
         const comboOpts = '<option value="__keep__">— 維持原狀 —</option>' +
-          comboNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          comboNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('') +
+          '<option value="__custom__">＋ 改為其他配置（3部件選單／手動輸入）</option>';
         document.getElementById('batch-edit-my').innerHTML = comboOpts;
         document.getElementById('batch-edit-opp').innerHTML = comboOpts;
+        initBatchCustomSide('my');
+        initBatchCustomSide('opp');
 
         document.getElementById('batch-edit-launch').value = '__keep__';
         document.getElementById('batch-edit-stadium').value = '__keep__';
@@ -2691,8 +2826,18 @@
 
         const newDate = batchDateMode.value === 'set' ? batchDateInput.value : null;
         const newTester = document.getElementById('batch-edit-tester').value;
-        const newMy = document.getElementById('batch-edit-my').value;
-        const newOpp = document.getElementById('batch-edit-opp').value;
+        const rawMy = document.getElementById('batch-edit-my').value;
+        const rawOpp = document.getElementById('batch-edit-opp').value;
+        const newMy = rawMy === '__custom__' ? document.getElementById('batch-edit-my-text').value.trim() : rawMy;
+        const newOpp = rawOpp === '__custom__' ? document.getElementById('batch-edit-opp-text').value.trim() : rawOpp;
+        if (rawMy === '__custom__' && !newMy) {
+          showToast('請輸入或選擇要變更的我方陀螺配置', 'info');
+          return;
+        }
+        if (rawOpp === '__custom__' && !newOpp) {
+          showToast('請輸入或選擇要變更的對手陀螺配置', 'info');
+          return;
+        }
         const newLaunch = document.getElementById('batch-edit-launch').value;
         const newStadium = document.getElementById('batch-edit-stadium').value;
         const noteMode = batchNoteMode.value;
@@ -2724,6 +2869,12 @@
           else if (noteMode === 'clear') r.note = '';
         });
 
+        if (newMy !== '__keep__' && newMy && !state.combos.some(c => c.name === newMy)) {
+          state.combos.push({ name: newMy, type: 'both' });
+        }
+        if (newOpp !== '__keep__' && newOpp && !state.combos.some(c => c.name === newOpp)) {
+          state.combos.push({ name: newOpp, type: 'both' });
+        }
         selectedLogIds.clear();
         saveState();
         renderAll();
@@ -2769,6 +2920,18 @@
 
       document.getElementById('filter-tester').addEventListener('change', (e) => { state.filterTester = e.target.value; renderReportView(); });
       document.getElementById('filter-date').addEventListener('change', (e) => { state.filterDate = e.target.value; renderReportView(); });
+      document.querySelectorAll('.perspective-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.perspective || 'my';
+          if ((state.reportPerspective || 'my') === next) return;
+          state.reportPerspective = next;
+          state.filterMy = 'ALL';
+          state.filterOpp = 'ALL';
+          populateSelects();
+          renderReportView();
+          showToast(next === 'opp' ? '已切換為「對打陀螺視角」（把對打陀螺當作我方分析）' : '已切回「我方紀錄視角」');
+        });
+      });
       document.getElementById('filter-my-bey').addEventListener('change', (e) => { state.filterMy = e.target.value; renderReportView(); });
       document.getElementById('filter-opp-bey').addEventListener('change', (e) => { state.filterOpp = e.target.value; renderReportView(); });
       document.getElementById('filter-launch').addEventListener('change', (e) => { state.filterLaunch = e.target.value; renderReportView(); });
