@@ -626,8 +626,8 @@
           <span class="text-xs sm:text-sm font-bold text-white">戰鬥盤切換（最上層區分）</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-filter-stadium="ALL" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">全部盤面</button>
-          <button type="button" data-filter-stadium="正版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">正版盤</button>
+          <button type="button" data-filter-stadium="ALL" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">全部盤面</button>
+          <button type="button" data-filter-stadium="正版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">正版盤</button>
           <button type="button" data-filter-stadium="盜版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
         </div>
       </div>
@@ -1213,7 +1213,7 @@
         filterMy: 'ALL',
         filterOpp: 'ALL',
         filterLaunch: 'ALL',
-        filterStadium: 'ALL',
+        filterStadium: '正版盤',
         reportPerspective: 'my',
         activeTab: 'record'
       };
@@ -1399,18 +1399,31 @@
         };
       }
 
+      function matchesFilterMy(myBey, filterMy) {
+        if (!filterMy || filterMy === 'ALL') return true;
+        if (filterMy === 'SERIES_DRAGON') return myBey.includes('飛龍凌空');
+        if (filterMy === 'SERIES_SHARK') return myBey.includes('鮫鯊狂鱗');
+        if (filterMy.startsWith('SERIES:')) {
+          const blade = filterMy.slice(7);
+          return myBey === blade || myBey.startsWith(blade + ' ') || myBey.includes(blade);
+        }
+        return myBey === filterMy;
+      }
+
+      function formatFilterMyLabel(filterMy) {
+        if (!filterMy || filterMy === 'ALL') return '全部配置';
+        if (filterMy === 'SERIES_DRAGON') return '飛龍凌空全系列';
+        if (filterMy === 'SERIES_SHARK') return '鮫鯊狂鱗全系列';
+        if (filterMy.startsWith('SERIES:')) return `${filterMy.slice(7)}全系列`;
+        return filterMy;
+      }
+
       function getFilteredRecords() {
         return state.records.map(normalizeRecordForPerspective).filter(r => {
           const rTester = r.tester || DEFAULT_TESTER;
           if (state.filterTester !== 'ALL' && rTester !== state.filterTester) return false;
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
-          if (state.filterMy === 'SERIES_DRAGON') {
-            if (!r.myBey.includes('飛龍凌空')) return false;
-          } else if (state.filterMy === 'SERIES_SHARK') {
-            if (!r.myBey.includes('鮫鯊狂鱗')) return false;
-          } else if (state.filterMy !== 'ALL' && r.myBey !== state.filterMy) {
-            return false;
-          }
+          if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
           if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
           if (state.filterLaunch === 'EMPTY') {
             if (r.launchStyle) return false;
@@ -1475,10 +1488,15 @@
         if (fMyLabel) fMyLabel.textContent = isOppView ? '分析主體（原對打陀螺當我方）' : '我方陀螺（系列或單一配置）';
         if (fOppLabel) fOppLabel.textContent = isOppView ? '對戰目標（原我方陀螺）' : '對打陀螺（篩選對手配置）';
 
+        const seriesBlades = Array.from(new Set(
+          allMyNames.map(n => (n || '').trim().split(/\s+/)[0]).filter(Boolean)
+        ));
+        const seriesOptsHtml = seriesBlades.map(b =>
+          `<option value="SERIES:${escapeHtml(b)}">${escapeHtml(b)}（全系列）</option>`
+        ).join('');
         fMySel.innerHTML = `
           <option value="ALL">${isOppView ? '全部對打陀螺（當我方分析）' : '全部我方配置'}</option>
-          ${allMyNames.some(n => n.includes('飛龍凌空')) ? '<option value="SERIES_DRAGON">飛龍凌空（全系列）</option>' : ''}
-          ${allMyNames.some(n => n.includes('鮫鯊狂鱗')) ? '<option value="SERIES_SHARK">鮫鯊狂鱗（全系列）</option>' : ''}
+          ${seriesOptsHtml}
         ` + allMyNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         const oppCounts = {};
         perspRecords.forEach(r => { oppCounts[r.oppBey] = (oppCounts[r.oppBey] || 0) + (r.wins + r.losses + r.draws); });
@@ -1834,9 +1852,7 @@
         // Chart 2: By-Date Comparison (respects Tester/My/Opp/Launch/Stadium filters, across all dates!)
         const dateScopeRecords = state.records.filter(r => {
           if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
-          if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
-          if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
-          if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
+          if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
           if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
@@ -2115,11 +2131,9 @@
       }
 
       function renderByDateTable() {
-        const scopeRecords = state.records.filter(r => {
+        const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterTester !== 'ALL' && (r.tester || DEFAULT_TESTER) !== state.filterTester) return false;
-          if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
-          if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
-          if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
+          if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
           if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
@@ -2245,9 +2259,7 @@
         const testerText = state.filterTester === 'ALL' ? '全部使用者' : `測試者: ${state.filterTester}`;
         const dateText = state.filterDate === 'ALL' ? 'Total 全部日期' : state.filterDate;
         const myText = state.filterMy === 'ALL' ? '全部配置'
-          : state.filterMy === 'SERIES_DRAGON' ? '飛龍凌空全系列'
-          : state.filterMy === 'SERIES_SHARK' ? '鮫鯊狂鱗全系列'
-          : state.filterMy;
+          : formatFilterMyLabel(state.filterMy);
         const oppText = state.filterOpp === 'ALL' ? '全部對手' : `vs ${state.filterOpp}`;
         const launchText = state.filterLaunch === 'ALL' ? '全部手法' : (state.filterLaunch === 'EMPTY' ? '未記錄手法' : state.filterLaunch);
         const stadiumText = state.filterStadium === 'ALL' ? '全部盤面' : (state.filterStadium === 'EMPTY' ? '未記錄盤面' : state.filterStadium);
@@ -2266,11 +2278,9 @@
       }
 
       function renderTesterChartAndTable() {
-        const scopeRecords = state.records.filter(r => {
+        const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
-          if (state.filterMy === 'SERIES_DRAGON' && !r.myBey.includes('飛龍凌空')) return false;
-          if (state.filterMy === 'SERIES_SHARK' && !r.myBey.includes('鮫鯊狂鱗')) return false;
-          if (state.filterMy !== 'ALL' && state.filterMy !== 'SERIES_DRAGON' && state.filterMy !== 'SERIES_SHARK' && r.myBey !== state.filterMy) return false;
+          if (!matchesFilterMy(r.myBey, state.filterMy)) return false;
           if (state.filterOpp !== 'ALL' && r.oppBey !== state.filterOpp) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
