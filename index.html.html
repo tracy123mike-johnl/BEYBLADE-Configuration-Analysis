@@ -3848,6 +3848,27 @@
       });
       window.addEventListener('focus', syncTodayIfNewDay);
 
+      // 點圖表以外的地方 / 捲動頁面 → 收起圖表的詳細資訊（tooltip）
+      function hideAllChartTooltips() {
+        Object.values(charts).forEach(c => {
+          try {
+            if (c && c.tooltip && c.tooltip.getActiveElements && c.tooltip.getActiveElements().length) {
+              c.tooltip.setActiveElements([], { x: 0, y: 0 });
+              c.setActiveElements([]);
+              c.update('none');
+            }
+          } catch (e) {}
+        });
+      }
+      document.addEventListener('pointerdown', (e) => {
+        if (!(e.target && e.target.closest && e.target.closest('canvas'))) hideAllChartTooltips();
+      }, true);
+      let _tipScrollT = null;
+      window.addEventListener('scroll', () => {
+        clearTimeout(_tipScrollT);
+        _tipScrollT = setTimeout(hideAllChartTooltips, 120);
+      }, { passive: true });
+
       loadState();
       renderAll();
       lucide.createIcons();
