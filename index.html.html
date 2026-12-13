@@ -566,9 +566,9 @@
                 <div id="live-net" class="text-[11px] text-slate-400 font-semibold">淨分 0</div>
               </div>
               <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
-                <div class="text-[11px] text-slate-400">輸贏分數比</div>
+                <div class="text-[11px] text-slate-400">每局淨分</div>
                 <div id="live-ratio" class="text-base font-extrabold text-amber-400 mt-0.5">0.00</div>
-                <div class="text-[11px] text-slate-400">得分 ÷ 失分</div>
+                <div class="text-[11px] text-slate-400">平均每局得失分差</div>
               </div>
             </div>
           </div>
@@ -701,6 +701,12 @@
         </div>
       </div>
 
+      <!-- 篩選提示條 + 最少局數門檻 -->
+      <div id="filter-banner" class="glass-card rounded-2xl p-3 sm:p-4 space-y-2 border-amber-500/30"></div>
+
+      <!-- 自動結論卡 -->
+      <div id="conclusion-card" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/30"></div>
+
       <!-- KPI Summary Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -724,7 +730,7 @@
 
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="text-xs font-medium text-slate-400 flex items-center justify-between">
-            <span>輸贏分數比（得÷失）</span>
+            <span>每局淨分（平均每局得失分差）</span>
             <i data-lucide="scale" class="w-4 h-4 text-amber-400"></i>
           </div>
           <div id="kpi-ratio" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-2">0.00</div>
@@ -746,18 +752,21 @@
         <!-- 圖 1 -->
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 1：各配置勝率 (%) 與分數比表現</h3>
-            <p class="text-xs text-slate-400 mt-0.5">比較不同零件搭配在目前篩選條件下的勝率與輸贏分數比</p>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 1：各配置勝率 (%) 與每局淨分（依勝率下限排序）</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同零件搭配在目前篩選條件下的勝率與每局淨分</p>
           </div>
-          <div class="relative h-72">
-            <canvas id="chart-combo-rank"></canvas>
+          <div class="overflow-x-auto pb-1">
+            <div id="chart-combo-inner" class="relative h-72 min-w-full">
+              <canvas id="chart-combo-rank"></canvas>
+            </div>
           </div>
+          <p id="combo-rank-note" class="text-[11px] text-slate-400"></p>
         </div>
 
-        <!-- 圖 2：上蓋（Blade）勝率與分數比 + 詳細數據 -->
+        <!-- 圖 2：上蓋（Blade）勝率與每局淨分 + 詳細數據 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 2：上蓋（Blade）勝率與分數比</h3>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 2：上蓋（Blade）勝率與每局淨分</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同上蓋（如飛龍凌空、鮫鯊狂鱗、魔導神杖）的實戰表現</p>
           </div>
           <div class="relative h-64 sm:h-72">
@@ -766,7 +775,7 @@
           <div class="pt-3 border-t border-slate-700/70 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs sm:text-sm font-bold text-emerald-300">上蓋（Blade）詳細數據</h4>
-              <span class="text-[11px] text-slate-400">依勝率排序</span>
+              <span class="text-[11px] text-slate-400">依勝率下限排序・灰色＝局數不足・含其他零件影響</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -775,8 +784,9 @@
                     <th class="py-2 px-2.5 font-semibold">上蓋</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 信賴區間下限：保守估計的真實勝率">下限</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                     <th class="py-2 px-2.5 font-semibold">主力贏法</th>
                   </tr>
                 </thead>
@@ -789,7 +799,7 @@
         <!-- 圖 3：固鎖輪盤 + 詳細數據 -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 3：固鎖輪盤（Ratchet）勝率與分數比</h3>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 3：固鎖輪盤（Ratchet）勝率與每局淨分</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同高度與配重固鎖（如 7-60、1-60、1-50、9-60）的實戰表現</p>
           </div>
           <div class="relative h-64 sm:h-72">
@@ -798,7 +808,7 @@
           <div class="pt-3 border-t border-slate-700/70 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs sm:text-sm font-bold text-sky-300">固鎖輪盤（Ratchet）詳細數據</h4>
-              <span class="text-[11px] text-slate-400">依勝率排序</span>
+              <span class="text-[11px] text-slate-400">依勝率下限排序・灰色＝局數不足・含其他零件影響</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -807,8 +817,9 @@
                     <th class="py-2 px-2.5 font-semibold">固鎖</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 信賴區間下限：保守估計的真實勝率">下限</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                     <th class="py-2 px-2.5 font-semibold">主力贏法</th>
                   </tr>
                 </thead>
@@ -821,8 +832,8 @@
         <!-- 圖 3 (原圖 6：軸心 + 詳細數據) -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 4：軸心（Bit）勝率與分數比</h3>
-            <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與輸贏分數比</p>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 4：軸心（Bit）勝率與每局淨分</h3>
+            <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與每局淨分</p>
           </div>
           <div class="relative h-64 sm:h-72">
             <canvas id="chart-bit"></canvas>
@@ -830,7 +841,7 @@
           <div class="pt-3 border-t border-slate-700/70 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs sm:text-sm font-bold text-purple-300">軸心（Bit）詳細數據</h4>
-              <span class="text-[11px] text-slate-400">依勝率排序</span>
+              <span class="text-[11px] text-slate-400">依勝率下限排序・灰色＝局數不足・含其他零件影響</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -839,8 +850,9 @@
                     <th class="py-2 px-2.5 font-semibold">軸心</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
+                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 信賴區間下限：保守估計的真實勝率">下限</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                     <th class="py-2 px-2.5 font-semibold">主力贏法</th>
                   </tr>
                 </thead>
@@ -853,7 +865,7 @@
         <!-- 圖 4 (原圖 2：By 日期走勢 + 每日計算分析) -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">圖 5：By 日期 每日勝率與輸贏分數比走勢</h3>
+            <h3 class="text-sm sm:text-base font-bold text-white">圖 5：By 日期 每日勝率與每局淨分走勢</h3>
             <p class="text-xs text-slate-400 mt-0.5">追蹤不同日期練習的勝率（%）與得失分比變化（天數多時可往右滑動）</p>
           </div>
           <div class="overflow-x-auto pb-1">
@@ -876,7 +888,7 @@
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
                     <th class="py-2 px-2.5 font-semibold text-center">淨勝分</th>
-                    <th class="py-2 px-2.5 font-semibold text-center">分數比</th>
+                    <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                   </tr>
                 </thead>
                 <tbody id="by-date-table-body" class="divide-y divide-slate-800/80"></tbody>
@@ -889,7 +901,7 @@
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 6：發射手法對比（平射 vs 斜射）</h3>
-            <p class="text-xs text-slate-400 mt-0.5">比較平射與斜射的勝率（%）及輸贏分數比</p>
+            <p class="text-xs text-slate-400 mt-0.5">比較平射與斜射的勝率（%）及每局淨分</p>
           </div>
           <div class="relative h-64 sm:h-72">
             <canvas id="chart-launch-style"></canvas>
@@ -911,6 +923,24 @@
         </div>
       </div>
 
+      <!-- 單一零件對照：只換一個零件，其他完全相同 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-purple-300">換軸心對照（同上蓋＋同固鎖，只換軸心）</h3>
+            <p class="text-xs text-slate-400 mt-0.5">這裡的差異才是軸心本身造成的；每個變體需 5 局以上，依目前篩選條件計算</p>
+          </div>
+          <div id="compare-bit-body" class="space-y-3"></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-sky-300">換固鎖對照（同上蓋＋同軸心，只換固鎖）</h3>
+            <p class="text-xs text-slate-400 mt-0.5">這裡的差異才是固鎖本身造成的；每個變體需 5 局以上，依目前篩選條件計算</p>
+          </div>
+          <div id="compare-ratchet-body" class="space-y-3"></div>
+        </div>
+      </div>
+
       <!-- Written Analytical Report -->
       <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
@@ -924,9 +954,9 @@
       </div>
 
       <!-- Chart 7: Tester Comparison Chart -->
-      <div class="glass-card rounded-2xl p-5 space-y-3">
+      <div id="card-testers" class="glass-card rounded-2xl p-5 space-y-3">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-white">圖 8：各測試者（使用者）勝率與分數比</h3>
+          <h3 class="text-sm sm:text-base font-bold text-white">圖 8：各測試者（使用者）勝率與每局淨分</h3>
           <p class="text-xs text-slate-400 mt-0.5">比較不同測試者使用相同條件的實戰表現（點擊直條看明細）</p>
         </div>
         <div class="relative h-64 sm:h-72">
@@ -949,7 +979,7 @@
                 <th class="py-2.5 px-3 font-semibold text-center">勝 - 敗 - 平</th>
                 <th class="py-2.5 px-3 font-semibold text-center">勝率</th>
                 <th class="py-2.5 px-3 font-semibold text-center">得分 : 失分</th>
-                <th class="py-2.5 px-3 font-semibold text-center">輸贏分數比</th>
+                <th class="py-2.5 px-3 font-semibold text-center">每局淨分</th>
                 <th class="py-2.5 px-3 font-semibold">備註</th>
               </tr>
             </thead>
@@ -960,6 +990,18 @@
     </section>
   </main>
 
+  <script>
+    // CDN 失效保護：圖表／圖示函式庫載入失敗時，記錄與表格功能仍可使用
+    (function () {
+      if (typeof window.Chart === 'undefined') {
+        window.__noChart = true;
+        window.Chart = function () { this.destroy = function () {}; this.update = function () {}; };
+      }
+      if (typeof window.lucide === 'undefined') {
+        window.lucide = { createIcons: function () {} };
+      }
+    })();
+  </script>
   <script>
     (function () {
       const STORAGE_KEY = 'beyblade_x_practice_v4';
@@ -1326,6 +1368,20 @@
         modalCallback = null;
       }
 
+      // ---- 統計輔助：Wilson 95% 信賴區間、每局淨分、最少局數門檻 ----
+      function wilsonCI(w, n) {
+        if (!n) return { lo: 0, hi: 0 };
+        const z = 1.96, p = w / n, z2 = z * z;
+        const denom = 1 + z2 / n;
+        const centre = p + z2 / (2 * n);
+        const adj = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n));
+        return { lo: Math.max(0, (centre - adj) / denom * 100), hi: Math.min(100, (centre + adj) / denom * 100) };
+      }
+      function rankCmp(a, b) { return (b.lo - a.lo) || (b.decided - a.decided) || (b.perRound - a.perRound); }
+      function fmtNet(st) { const v = st.perRound || 0; return (v >= 0 ? '+' : '') + v.toFixed(2); }
+      let minN = 10;
+      try { const v = localStorage.getItem('beyblade_x_minn'); if (v !== null && !isNaN(Number(v))) minN = Number(v); } catch (e) {}
+
       function computeStats(records) {
         let wins = 0, losses = 0, draws = 0;
         let ptsFor = 0, ptsAgainst = 0;
@@ -1371,6 +1427,8 @@
         const winRate = decided > 0 ? (wins / decided) * 100 : 0;
         const netPts = ptsFor - ptsAgainst;
         const ratio = ptsAgainst > 0 ? (ptsFor / ptsAgainst) : (ptsFor > 0 ? Infinity : 0);
+        const perRound = totalRounds > 0 ? netPts / totalRounds : 0;
+        const ci = wilsonCI(wins, decided);
 
         let setWins = 0, setLosses = 0;
         records.forEach(r => {
@@ -1382,7 +1440,7 @@
 
         return {
           wins, losses, draws, decided, totalRounds, winRate,
-          ptsFor, ptsAgainst, netPts, ratio,
+          ptsFor, ptsAgainst, netPts, ratio, perRound, lo: ci.lo, hi: ci.hi,
           finishRoundsCount, winByFinish, lossByFinish,
           setWins, setLosses, totalSets, setWinRate
         };
@@ -1565,7 +1623,7 @@
         document.getElementById('live-wr').textContent = `勝率 ${s.winRate.toFixed(1)}%`;
         document.getElementById('live-pts').textContent = `${s.ptsFor} : ${s.ptsAgainst}`;
         document.getElementById('live-net').textContent = `淨分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}`;
-        document.getElementById('live-ratio').textContent = formatRatio(s.ratio);
+        document.getElementById('live-ratio').textContent = fmtNet(s);
       }
 
       const selectedLogIds = new Set();
@@ -1737,7 +1795,7 @@
             const topWLabel = topW ? `${topW} (${st.winByFinish[topW]})` : '--';
             return { part, st, topWLabel };
           })
-          .sort((a, b) => b.st.winRate - a.st.winRate || b.st.ratio - a.st.ratio);
+          .sort((a, b) => ((b.st.decided >= minN) - (a.st.decided >= minN)) || rankCmp(a.st, b.st));
       }
 
       function renderPartChartAndTable(filtered, partKey, canvasId, chartProp, tbodyId, barColor) {
@@ -1751,13 +1809,13 @@
               {
                 label: '勝率 (%)',
                 data: list.map(x => Number(x.st.winRate.toFixed(1))),
-                backgroundColor: barColor,
+                backgroundColor: list.map(x => x.st.decided < minN ? 'rgba(100, 116, 139, 0.55)' : barColor),
                 borderRadius: 6,
                 yAxisID: 'y'
               },
               {
-                label: '輸贏分數比',
-                data: list.map(x => x.st.ratio === Infinity ? 5 : Number(x.st.ratio.toFixed(2))),
+                label: '每局淨分',
+                data: list.map(x => Number(x.st.perRound.toFixed(2))),
                 type: 'line',
                 borderColor: '#f59e0b',
                 backgroundColor: '#f59e0b',
@@ -1778,13 +1836,13 @@
                   label: (ctx) => {
                     const item = list[ctx.dataIndex];
                     if (ctx.datasetIndex === 0) return `勝率: ${item.st.winRate.toFixed(1)}%`;
-                    return `輸贏分數比: ${formatRatio(item.st.ratio)}`;
+                    return `每局淨分: ${fmtNet(item.st)}`;
                   },
                   afterBody: (items) => {
                     if (!items.length) return '';
                     const s = list[items[0].dataIndex].st;
                     const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
-                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`, `勝率 95% 區間: ${s.lo.toFixed(0)}–${s.hi.toFixed(0)}%`];
                   }
                 }
               }
@@ -1799,19 +1857,20 @@
 
         const tbody = document.getElementById(tbodyId);
         if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-slate-500">尚無資料</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-slate-500">尚無資料</td></tr>`;
           return;
         }
         tbody.innerHTML = list.map(x => {
           const s = x.st;
-          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          const ratioCls = s.perRound >= 0 ? 'text-emerald-400' : 'text-rose-400';
           return `
-            <tr class="hover:bg-slate-800/60 transition">
-              <td class="py-2 px-2.5 font-bold text-white">${escapeHtml(x.part)}</td>
+            <tr class="hover:bg-slate-800/60 transition ${s.decided < minN ? 'opacity-50' : ''}" ${s.decided < minN ? `title="局數不足 ${minN} 局，僅供參考"` : ''}>
+              <td class="py-2 px-2.5 font-bold text-white whitespace-nowrap">${escapeHtml(x.part)} <span class="text-slate-500 font-normal">${s.totalRounds}局</span></td>
               <td class="py-2 px-2.5 text-center text-slate-200 whitespace-nowrap">${s.wins}-${s.losses}${s.draws > 0 ? '-' + s.draws : ''}</td>
               <td class="py-2 px-2.5 text-center font-semibold text-cyan-300">${s.winRate.toFixed(1)}%</td>
+              <td class="py-2 px-2.5 text-center text-slate-300">${s.lo.toFixed(0)}%</td>
               <td class="py-2 px-2.5 text-center text-slate-200 whitespace-nowrap">${s.ptsFor}:${s.ptsAgainst}</td>
-              <td class="py-2 px-2.5 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+              <td class="py-2 px-2.5 text-center font-bold ${ratioCls}">${fmtNet(s)}</td>
               <td class="py-2 px-2.5 text-slate-300 whitespace-nowrap">${escapeHtml(x.topWLabel)}</td>
             </tr>
           `;
@@ -1825,10 +1884,20 @@
           if (!comboMap[r.myBey]) comboMap[r.myBey] = [];
           comboMap[r.myBey].push(r);
         });
-        const comboList = Object.entries(comboMap)
+        const allCombos = Object.entries(comboMap)
           .map(([name, list]) => ({ name, stats: computeStats(list) }))
-          .sort((a, b) => b.stats.winRate - a.stats.winRate || b.stats.ratio - a.stats.ratio)
-          .slice(0, 12);
+          .sort((a, b) => rankCmp(a.stats, b.stats));
+        const passing = allCombos.filter(c => c.stats.decided >= minN);
+        const comboList = passing.length ? passing : allCombos.slice(0, 12);
+        const comboInner = document.getElementById('chart-combo-inner');
+        if (comboInner) comboInner.style.width = comboList.length > 7 ? `${comboList.length * 64}px` : '100%';
+        const comboNote = document.getElementById('combo-rank-note');
+        if (comboNote) {
+          const hiddenN = allCombos.length - comboList.length;
+          comboNote.textContent = (!passing.length && allCombos.length)
+            ? `目前沒有配置達到 ${minN} 局，先顯示局數最多的前 12 組（僅供參考）`
+            : (hiddenN > 0 ? `已排除 ${hiddenN} 組局數不足 ${minN} 局的配置（避免「2 戰 2 勝＝100%」誤導）；可在上方調整門檻` : (comboList.length > 7 ? '配置較多，可左右滑動' : ''));
+        }
 
         if (charts.comboRank) charts.comboRank.destroy();
         charts.comboRank = new Chart(document.getElementById('chart-combo-rank'), {
@@ -1844,8 +1913,8 @@
                 yAxisID: 'y'
               },
               {
-                label: '輸贏分數比',
-                data: comboList.map(c => c.stats.ratio === Infinity ? 5 : Number(c.stats.ratio.toFixed(2))),
+                label: '每局淨分',
+                data: comboList.map(c => Number(c.stats.perRound.toFixed(2))),
                 type: 'line',
                 borderColor: '#f59e0b',
                 backgroundColor: '#f59e0b',
@@ -1866,13 +1935,13 @@
                   label: (ctx) => {
                     const item = comboList[ctx.dataIndex];
                     if (ctx.datasetIndex === 0) return `勝率: ${item.stats.winRate.toFixed(1)}%`;
-                    return `輸贏分數比: ${formatRatio(item.stats.ratio)}`;
+                    return `每局淨分: ${fmtNet(item.stats)}`;
                   },
                   afterBody: (items) => {
                     if (!items.length) return '';
                     const s = comboList[items[0].dataIndex].stats;
                     const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
-                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`, `勝率 95% 區間: ${s.lo.toFixed(0)}–${s.hi.toFixed(0)}%`];
                   }
                 }
               }
@@ -1923,8 +1992,8 @@
                 yAxisID: 'y'
               },
               {
-                label: '單日分數比',
-                data: dateEntries.map(e => e.stats.ratio === Infinity ? 5 : Number(e.stats.ratio.toFixed(2))),
+                label: '單日每局淨分',
+                data: dateEntries.map(e => Number(e.stats.perRound.toFixed(2))),
                 type: 'line',
                 borderColor: '#f59e0b',
                 backgroundColor: '#f59e0b',
@@ -1946,13 +2015,13 @@
                   label: (ctx) => {
                     const item = dateEntries[ctx.dataIndex];
                     if (ctx.datasetIndex === 0) return `單日勝率: ${item.stats.winRate.toFixed(1)}%`;
-                    return `單日分數比: ${formatRatio(item.stats.ratio)}`;
+                    return `單日每局淨分: ${fmtNet(item.stats)}`;
                   },
                   afterBody: (items) => {
                     if (!items.length) return '';
                     const s = dateEntries[items[0].dataIndex].stats;
                     const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
-                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`, `勝率 95% 區間: ${s.lo.toFixed(0)}–${s.hi.toFixed(0)}%`];
                   }
                 }
               }
@@ -1985,8 +2054,8 @@
                 yAxisID: 'y'
               },
               {
-                label: '輸贏分數比',
-                data: launchGroups.map(g => g.stats.ratio === Infinity ? 5 : Number(g.stats.ratio.toFixed(2))),
+                label: '每局淨分',
+                data: launchGroups.map(g => Number(g.stats.perRound.toFixed(2))),
                 backgroundColor: 'rgba(251, 191, 36, 0.82)',
                 borderRadius: 6,
                 yAxisID: 'y1'
@@ -2093,9 +2162,12 @@
         });
         const rankedCombos = Object.entries(byCombo)
           .map(([name, list]) => ({ name, s: computeStats(list) }))
-          .sort((a, b) => b.s.winRate - a.s.winRate || b.s.ratio - a.s.ratio);
-        const bestCombo = rankedCombos[0];
-        const worstCombo = rankedCombos[rankedCombos.length - 1];
+          .sort((a, b) => rankCmp(a.s, b.s));
+        rankedCombos.sort((a, b) => ((b.s.decided >= minN) - (a.s.decided >= minN)) || rankCmp(a.s, b.s));
+        const eligCombos = rankedCombos.filter(c => c.s.decided >= minN);
+        const poolCombos = eligCombos.length ? eligCombos : rankedCombos;
+        const bestCombo = poolCombos[0];
+        const worstCombo = poolCombos[poolCombos.length - 1];
 
         // 1. 斜射怎麼贏 / 平射怎麼贏
         const tiltRecs = filtered.filter(r => r.launchStyle === '斜射');
@@ -2118,7 +2190,7 @@
           launchWinHTML += `
             <div class="rounded-lg bg-slate-950/50 p-3 border border-rose-500/20">
               <div class="font-bold text-rose-300 mb-1">【斜射怎麼贏】</div>
-              <div class="text-xs text-slate-300 leading-relaxed">戰績：${tiltStats.wins} 勝 ${tiltStats.losses} 敗｜勝率 ${tiltStats.winRate.toFixed(1)}%｜分數比 ${formatRatio(tiltStats.ratio)}</div>
+              <div class="text-xs text-slate-300 leading-relaxed">戰績：${tiltStats.wins} 勝 ${tiltStats.losses} 敗｜勝率 ${tiltStats.winRate.toFixed(1)}%｜每局淨分 ${fmtNet(tiltStats)}</div>
               ${summarizeWinsList(tiltStats)}
             </div>`;
         } else {
@@ -2128,7 +2200,7 @@
           launchWinHTML += `
             <div class="rounded-lg bg-slate-950/50 p-3 border border-sky-500/20">
               <div class="font-bold text-sky-300 mb-1">【平射怎麼贏】</div>
-              <div class="text-xs text-slate-300 leading-relaxed">戰績：${flatStats.wins} 勝 ${flatStats.losses} 敗｜勝率 ${flatStats.winRate.toFixed(1)}%｜分數比 ${formatRatio(flatStats.ratio)}</div>
+              <div class="text-xs text-slate-300 leading-relaxed">戰績：${flatStats.wins} 勝 ${flatStats.losses} 敗｜勝率 ${flatStats.winRate.toFixed(1)}%｜每局淨分 ${fmtNet(flatStats)}</div>
               ${summarizeWinsList(flatStats)}
             </div>`;
         } else {
@@ -2143,12 +2215,12 @@
         // 2. 綜合結論 (隔行條列更清楚)
         let conclusionHTML = '<div class="space-y-2.5 leading-relaxed">';
         if (rankedCombos.length > 1) {
-          conclusionHTML += `<div>• <strong>總計戰績</strong>：${stats.totalRounds} 局（${stats.wins}勝 ${stats.losses}敗${stats.draws > 0 ? ' ' + stats.draws + '平' : ''}）<br><span class="text-xs text-slate-300 pl-3">勝率 ${stats.winRate.toFixed(1)}%｜得失分 ${stats.ptsFor}:${stats.ptsAgainst}｜分數比 <strong>${formatRatio(stats.ratio)}</strong></span></div>`;
-          conclusionHTML += `<div>• <span class="text-emerald-400 font-bold">表現最佳</span>：<strong>${escapeHtml(bestCombo.name)}</strong><br><span class="text-xs text-slate-300 pl-3">勝率 ${bestCombo.s.winRate.toFixed(1)}%｜分數比 ${formatRatio(bestCombo.s.ratio)}</span></div>`;
-          conclusionHTML += `<div>• <span class="text-rose-400 font-bold">相對弱勢</span>：<strong>${escapeHtml(worstCombo.name)}</strong><br><span class="text-xs text-slate-300 pl-3">勝率 ${worstCombo.s.winRate.toFixed(1)}%｜分數比 ${formatRatio(worstCombo.s.ratio)}</span></div>`;
+          conclusionHTML += `<div>• <strong>總計戰績</strong>：${stats.totalRounds} 局（${stats.wins}勝 ${stats.losses}敗${stats.draws > 0 ? ' ' + stats.draws + '平' : ''}）<br><span class="text-xs text-slate-300 pl-3">勝率 ${stats.winRate.toFixed(1)}%｜得失分 ${stats.ptsFor}:${stats.ptsAgainst}｜每局淨分 <strong>${fmtNet(stats)}</strong></span></div>`;
+          conclusionHTML += `<div>• <span class="text-emerald-400 font-bold">表現最佳</span>：<strong>${escapeHtml(bestCombo.name)}</strong><br><span class="text-xs text-slate-300 pl-3">勝率 ${bestCombo.s.winRate.toFixed(1)}%｜每局淨分 ${fmtNet(bestCombo.s)}</span></div>`;
+          conclusionHTML += `<div>• <span class="text-rose-400 font-bold">相對弱勢</span>：<strong>${escapeHtml(worstCombo.name)}</strong><br><span class="text-xs text-slate-300 pl-3">勝率 ${worstCombo.s.winRate.toFixed(1)}%｜每局淨分 ${fmtNet(worstCombo.s)}</span></div>`;
         } else if (bestCombo) {
           conclusionHTML += `<div>• <strong>${escapeHtml(bestCombo.name)}</strong>：${bestCombo.s.wins}勝 ${bestCombo.s.losses}敗（勝率 ${bestCombo.s.winRate.toFixed(1)}%）</div>`;
-          conclusionHTML += `<div>• <strong>得失分效率</strong>：${bestCombo.s.ptsFor} : ${bestCombo.s.ptsAgainst}（分數比 <strong>${formatRatio(bestCombo.s.ratio)}</strong>）</div>`;
+          conclusionHTML += `<div>• <strong>得失分效率</strong>：${bestCombo.s.ptsFor} : ${bestCombo.s.ptsAgainst}（每局淨分 <strong>${fmtNet(bestCombo.s)}</strong>）</div>`;
         }
         const ratchetRank = groupPartStats(filtered, 'ratchet').filter(x => x.part !== '未標註');
         const bitRank = groupPartStats(filtered, 'bit').filter(x => x.part !== '未標註');
@@ -2164,7 +2236,7 @@
           byTester[tn].push(r);
         });
         const testerList = Object.entries(byTester).map(([t, l]) => ({ t, s: computeStats(l) }))
-          .sort((a, b) => b.s.winRate - a.s.winRate || b.s.ratio - a.s.ratio);
+          .sort((a, b) => rankCmp(a.s, b.s));
         if (testerList.length > 1) {
           const summaryStr = testerList.map(x => `${escapeHtml(x.t)} ${x.s.winRate.toFixed(1)}% (${x.s.totalRounds}局)`).join(' vs ');
           conclusionHTML += `<div>• <span class="text-indigo-300 font-bold">測試者對比</span>：${summaryStr}</div>`;
@@ -2220,7 +2292,7 @@
         const rowsHtml = dates.map(d => {
           const s = computeStats(dateMap[d]);
           const isSel = state.filterDate === d;
-          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          const ratioCls = s.perRound >= 0 ? 'text-emerald-400' : 'text-rose-400';
           return `
             <tr data-pick-date="${escapeHtml(d)}" class="${isSel ? 'bg-amber-500/15' : 'hover:bg-slate-800/60'} cursor-pointer transition">
               <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(d)}</td>
@@ -2229,13 +2301,13 @@
               <td class="py-2.5 px-3 text-center font-semibold text-cyan-300">${s.winRate.toFixed(1)}%</td>
               <td class="py-2.5 px-3 text-center text-slate-200">${s.ptsFor} : ${s.ptsAgainst}</td>
               <td class="py-2.5 px-3 text-center ${s.netPts >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${s.netPts >= 0 ? '+' + s.netPts : s.netPts}</td>
-              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${fmtNet(s)}</td>
             </tr>
           `;
         }).join('');
 
         const tot = computeStats(scopeRecords);
-        const totRatioCls = tot.ratio >= 1 ? 'text-emerald-300' : 'text-rose-300';
+        const totRatioCls = tot.perRound >= 0 ? 'text-emerald-300' : 'text-rose-300';
         const totalRow = `
           <tr data-pick-date="ALL" class="bg-slate-800/90 border-t-2 border-cyan-500/40 font-bold cursor-pointer hover:bg-slate-800">
             <td class="py-3 px-3 text-cyan-300">Total（全部日期合計）</td>
@@ -2244,7 +2316,7 @@
             <td class="py-3 px-3 text-center text-cyan-300">${tot.winRate.toFixed(1)}%</td>
             <td class="py-3 px-3 text-center text-white">${tot.ptsFor} : ${tot.ptsAgainst}</td>
             <td class="py-3 px-3 text-center ${tot.netPts >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${tot.netPts >= 0 ? '+' + tot.netPts : tot.netPts}</td>
-            <td class="py-3 px-3 text-center ${totRatioCls}">${formatRatio(tot.ratio)}</td>
+            <td class="py-3 px-3 text-center ${totRatioCls}">${fmtNet(tot)}</td>
           </tr>
         `;
 
@@ -2262,7 +2334,7 @@
 
         const tbody = document.getElementById('matchup-table-body');
         const entries = Object.values(groups).map(g => ({ ...g, s: computeStats(g.list) }))
-          .sort((a, b) => b.s.winRate - a.s.winRate || b.s.ratio - a.s.ratio);
+          .sort((a, b) => rankCmp(a.s, b.s));
 
         if (entries.length === 0) {
           tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">尚無對戰組合資料</td></tr>`;
@@ -2272,7 +2344,7 @@
         tbody.innerHTML = entries.map(g => {
           const s = g.s;
           const isSel = state.filterMy === g.my && state.filterOpp === g.opp;
-          const ratioCls = s.ratio >= 1 ? 'text-emerald-400' : 'text-rose-400';
+          const ratioCls = s.perRound >= 0 ? 'text-emerald-400' : 'text-rose-400';
           return `
             <tr data-pair-my="${escapeHtml(g.my)}" data-pair-opp="${escapeHtml(g.opp)}" class="${isSel ? 'bg-cyan-500/15' : 'hover:bg-slate-800/60'} cursor-pointer transition">
               <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(g.my)}</td>
@@ -2280,7 +2352,7 @@
               <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.wins}-${s.losses}${s.draws > 0 ? '-' + s.draws : ''}</td>
               <td class="py-2.5 px-3 text-center font-semibold text-cyan-300">${s.winRate.toFixed(1)}%</td>
               <td class="py-2.5 px-3 text-center text-slate-200 whitespace-nowrap">${s.ptsFor} : ${s.ptsAgainst}</td>
-              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${formatRatio(s.ratio)}</td>
+              <td class="py-2.5 px-3 text-center font-bold ${ratioCls}">${fmtNet(s)}</td>
               <td class="py-2.5 px-3 text-xs text-slate-400 max-w-xs truncate">${escapeHtml(g.notes[0] || '')}</td>
             </tr>
           `;
@@ -2300,10 +2372,10 @@
           : '';
         document.getElementById('kpi-points').textContent = `${stats.ptsFor} : ${stats.ptsAgainst}`;
         document.getElementById('kpi-netpts').textContent = `淨勝分 ${stats.netPts >= 0 ? '+' + stats.netPts : stats.netPts}`;
-        document.getElementById('kpi-ratio').textContent = formatRatio(stats.ratio);
-        document.getElementById('kpi-ratio-desc').textContent = stats.ptsAgainst > 0
-          ? `每失 1 分可拿回 ${formatRatio(stats.ratio)} 分`
-          : (stats.ptsFor > 0 ? '目前對手尚未得分' : '尚無得分紀錄');
+        document.getElementById('kpi-ratio').textContent = fmtNet(stats);
+        document.getElementById('kpi-ratio-desc').textContent = stats.totalRounds > 0
+          ? `平均每局${stats.perRound >= 0 ? '多拿' : '少拿'} ${Math.abs(stats.perRound).toFixed(2)} 分`
+          : '尚無得分紀錄';
 
         if (stats.finishRoundsCount > 0) {
           const topW = FINISH_TYPES.slice().sort((a, b) => stats.winByFinish[b] - stats.winByFinish[a])[0];
@@ -2313,7 +2385,7 @@
         } else {
           const byCombo = {};
           filtered.forEach(r => { if (!byCombo[r.myBey]) byCombo[r.myBey] = []; byCombo[r.myBey].push(r); });
-          const ranked = Object.entries(byCombo).map(([n, l]) => ({ n, s: computeStats(l) })).sort((a, b) => b.s.winRate - a.s.winRate);
+          const ranked = Object.entries(byCombo).map(([n, l]) => ({ n, s: computeStats(l) })).sort((a, b) => ((b.s.decided >= minN) - (a.s.decided >= minN)) || rankCmp(a.s, b.s));
           document.getElementById('kpi-top-win').textContent = ranked[0] ? `最佳：${ranked[0].n} (${ranked[0].s.winRate.toFixed(0)}%)` : '--';
           document.getElementById('kpi-top-loss').textContent = 'Finish 明細：12/10 未細分';
         }
@@ -2338,7 +2410,162 @@
         renderTesterChartAndTable();
         renderByDateTable();
         renderMatchupTable(filtered);
+        renderInsights(filtered, stats);
+        lucide.createIcons();
       }
+
+
+      // ===== 新增：篩選提示條 / 自動結論 / 單一零件對照 =====
+      function renderFilterBanner(filtered, stats) {
+        const el = document.getElementById('filter-banner');
+        if (!el) return;
+        let total = 0;
+        state.records.forEach(r => { total += (Number(r.wins) || 0) + (Number(r.losses) || 0) + (Number(r.draws) || 0); });
+        const hidden = Math.max(0, total - stats.totalRounds);
+        const act = [];
+        if (state.filterTester !== 'ALL') act.push(`測試者：${state.filterTester}`);
+        if (state.filterDate !== 'ALL') act.push(`日期：${state.filterDate}`);
+        if (state.filterMy !== 'ALL') act.push(`我方：${formatFilterMyLabel(state.filterMy)}`);
+        if (state.filterOpp !== 'ALL') act.push(`對手：${formatFilterMyLabel(state.filterOpp)}`);
+        if (state.filterLaunch !== 'ALL') act.push(`手法：${state.filterLaunch === 'EMPTY' ? '未記錄' : state.filterLaunch}`);
+        if (state.filterStadium !== 'ALL') act.push(`盤面：${state.filterStadium === 'EMPTY' ? '未記錄' : state.filterStadium}`);
+        if ((state.reportPerspective || 'my') === 'opp') act.push('視角：對打陀螺');
+        const optHtml = [0, 5, 10, 20, 30].map(v => `<option value="${v}" ${v === minN ? 'selected' : ''}>${v === 0 ? '不限' : v + ' 局'}</option>`).join('');
+        const stadBtn = state.filterStadium !== 'ALL'
+          ? `<button type="button" data-banner-act="all-stadium" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 transition">顯示全部盤面</button>` : '';
+        const clearBtn = act.length
+          ? `<button type="button" data-banner-act="clear" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">清除所有篩選</button>` : '';
+        const noChart = window.__noChart ? `<div class="text-xs text-rose-300">⚠ 圖表程式庫未載入（可能離線或網路擋住），圖表暫不顯示；表格與記錄功能不受影響。</div>` : '';
+        el.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm text-slate-200">
+              ${act.length ? `<span class="font-bold text-amber-300">已套用篩選</span>：${act.map(escapeHtml).join('・')}` : '<span class="font-bold text-emerald-300">未套用任何篩選</span>'}
+              <span class="text-slate-400">｜顯示 ${stats.totalRounds} 局／全部 ${total} 局${hidden > 0 ? `（<strong class="text-amber-300">隱藏 ${hidden} 局</strong>）` : ''}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${stadBtn}${clearBtn}
+              <label class="text-xs text-slate-400 flex items-center gap-1.5">最少局數門檻
+                <select id="select-minn" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white">${optHtml}</select>
+              </label>
+            </div>
+          </div>
+          ${noChart}`;
+      }
+
+      function renderConclusionCard(filtered) {
+        const el = document.getElementById('conclusion-card');
+        if (!el) return;
+        if (!filtered.length) { el.innerHTML = '<div class="text-sm text-slate-400">目前篩選條件下沒有紀錄，無法產生結論。</div>'; return; }
+        const map = {};
+        filtered.forEach(r => { (map[r.myBey] = map[r.myBey] || []).push(r); });
+        const all = Object.entries(map).map(([name, list]) => ({ name, list, s: computeStats(list) })).sort((a, b) => rankCmp(a.s, b.s));
+        let pool = all.filter(c => c.s.decided >= minN);
+        let note = '';
+        if (!pool.length) { pool = all.filter(c => c.s.decided >= 5); note = `沒有配置達到 ${minN} 局門檻，改用 5 局以上的配置比較。`; }
+        if (!pool.length) { pool = all; note = '所有配置都不到 5 局，以下僅供參考。'; }
+        const best = pool[0], second = pool[1];
+        const bs = best.s;
+        const lines = [];
+        lines.push(`<div class="text-base sm:text-lg font-extrabold text-white">目前最強：<span class="text-emerald-300">${escapeHtml(best.name)}</span></div>`);
+        lines.push(`<div class="text-sm text-slate-200">${bs.wins} 勝 ${bs.losses} 敗${bs.draws ? ' ' + bs.draws + ' 平' : ''}｜勝率 ${bs.winRate.toFixed(1)}%｜保守估計（95% 下限）<strong class="text-cyan-300">${bs.lo.toFixed(0)}%</strong>｜每局淨分 ${fmtNet(bs)}</div>`);
+        if (second) {
+          const ss = second.s;
+          if (bs.lo > ss.hi) lines.push(`<div class="text-sm text-emerald-300">✔ 明顯領先第 2 名「${escapeHtml(second.name)}」（${ss.wins}勝${ss.losses}敗，區間 ${ss.lo.toFixed(0)}–${ss.hi.toFixed(0)}%，兩者區間不重疊）。</div>`);
+          else lines.push(`<div class="text-sm text-amber-300">△ 與第 2 名「${escapeHtml(second.name)}」（${ss.wins}勝${ss.losses}敗，區間 ${ss.lo.toFixed(0)}–${ss.hi.toFixed(0)}%）的區間重疊，目前還不能斷定誰比較強。</div>`);
+        } else {
+          lines.push('<div class="text-sm text-slate-400">只有一組配置有足夠資料，尚無法比較。</div>');
+        }
+        if (bs.decided < 30) lines.push(`<div class="text-sm text-amber-300">⚠ 樣本只有 ${bs.decided} 局，建議累積到 30 局以上再下定論。</div>`);
+        const oppCnt = {};
+        best.list.forEach(r => { oppCnt[r.oppBey] = (oppCnt[r.oppBey] || 0) + (Number(r.wins) || 0) + (Number(r.losses) || 0) + (Number(r.draws) || 0); });
+        const solid = Object.values(oppCnt).filter(v => v >= 5).length;
+        lines.push(`<div class="text-sm text-slate-300">對手覆蓋：已對 ${Object.keys(oppCnt).length} 種對手出賽，其中 ${solid} 種達 5 局以上。</div>`);
+        const totalOpp = {};
+        filtered.forEach(r => { totalOpp[r.oppBey] = (totalOpp[r.oppBey] || 0) + (Number(r.wins) || 0) + (Number(r.losses) || 0) + (Number(r.draws) || 0); });
+        const todo = Object.entries(totalOpp).filter(([o]) => (oppCnt[o] || 0) < 5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([o]) => `${escapeHtml(o)}（目前 ${oppCnt[o] || 0} 局）`);
+        if (todo.length) lines.push(`<div class="text-sm text-sky-300">建議下一步：用「${escapeHtml(best.name)}」多打 ${todo.join('、')}，確認它不是只贏特定對手。</div>`);
+        if (note) lines.push(`<div class="text-xs text-slate-400">${escapeHtml(note)}</div>`);
+        el.innerHTML = `<div class="flex items-center gap-2 mb-2"><i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i><span class="text-xs font-bold text-emerald-300">自動結論（依目前篩選條件，以勝率下限排序）</span></div><div class="space-y-1.5">${lines.join('')}</div>`;
+      }
+
+      function renderOnePartCompare(filtered, varyKey, fixedKeys, containerId, varyLabel) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const groups = {};
+        filtered.forEach(r => {
+          const p = parseComboParts(r.myBey);
+          if (p[varyKey] === '未標註' || fixedKeys.some(k => p[k] === '未標註')) return;
+          const gk = fixedKeys.map(k => p[k]).join(' ');
+          const g = (groups[gk] = groups[gk] || {});
+          (g[p[varyKey]] = g[p[varyKey]] || []).push(r);
+        });
+        const out = [];
+        Object.entries(groups).forEach(([gk, g]) => {
+          const vars = Object.entries(g).map(([part, list]) => ({ part, s: computeStats(list) })).filter(v => v.s.decided >= 5);
+          if (vars.length < 2) return;
+          vars.sort((a, b) => rankCmp(a.s, b.s));
+          out.push({ gk, fixed: gk.split(' '), vars, total: vars.reduce((a, v) => a + v.s.decided, 0) });
+        });
+        out.sort((a, b) => b.total - a.total);
+        if (!out.length) { el.innerHTML = `<div class="text-sm text-slate-500">目前篩選條件下，沒有「其他零件相同、只換${varyLabel}且每種 5 局以上」的組合。多測幾組同款換${varyLabel}的對戰就會出現。</div>`; return; }
+        el.innerHTML = out.slice(0, 6).map(g => {
+          const top = g.vars[0], sec = g.vars[1];
+          const clear = top.s.lo > sec.s.hi;
+          const verdict = clear
+            ? `<span class="text-emerald-300">${escapeHtml(top.part)} 明顯較好</span>`
+            : `<span class="text-amber-300">差距還在誤差內，暫不能斷定</span>`;
+          const rows = g.vars.map((v, i) => `
+            <tr class="${i === 0 ? 'bg-emerald-500/10' : ''}">
+              <td class="py-1.5 px-2 font-bold text-white">${escapeHtml(v.part)}</td>
+              <td class="py-1.5 px-2 text-center text-slate-200 whitespace-nowrap">${v.s.wins}-${v.s.losses}</td>
+              <td class="py-1.5 px-2 text-center font-semibold text-cyan-300">${v.s.winRate.toFixed(0)}%</td>
+              <td class="py-1.5 px-2 text-center text-slate-300 whitespace-nowrap">${v.s.lo.toFixed(0)}–${v.s.hi.toFixed(0)}%</td>
+              <td class="py-1.5 px-2 text-center ${v.s.perRound >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtNet(v.s)}</td>
+            </tr>`).join('');
+          return `
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                <span class="text-xs font-bold text-white">${escapeHtml(varyKey === 'bit' ? g.fixed.join(' ') + ' ＋ 軸心?' : g.fixed[0] + ' ＋ 固鎖? ＋ ' + g.fixed[1])}</span>
+                <span class="text-[11px]">${verdict}</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead><tr class="text-slate-400 border-b border-slate-700">
+                    <th class="py-1 px-2 font-semibold">${varyLabel}</th><th class="py-1 px-2 font-semibold text-center">勝-敗</th>
+                    <th class="py-1 px-2 font-semibold text-center">勝率</th><th class="py-1 px-2 font-semibold text-center">95%區間</th>
+                    <th class="py-1 px-2 font-semibold text-center">每局淨分</th>
+                  </tr></thead>
+                  <tbody class="divide-y divide-slate-800/80">${rows}</tbody>
+                </table>
+              </div>
+            </div>`;
+        }).join('') + (out.length > 6 ? `<div class="text-[11px] text-slate-500">另有 ${out.length - 6} 組較少局數的對照未列出</div>` : '');
+      }
+
+      function renderInsights(filtered, stats) {
+        renderFilterBanner(filtered, stats);
+        renderConclusionCard(filtered);
+        renderOnePartCompare(filtered, 'bit', ['blade', 'ratchet'], 'compare-bit-body', '軸心');
+        renderOnePartCompare(filtered, 'ratchet', ['blade', 'bit'], 'compare-ratchet-body', '固鎖');
+      }
+
+      (function bindBanner() {
+        const el = document.getElementById('filter-banner');
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-banner-act]');
+          if (!b) return;
+          if (b.dataset.bannerAct === 'all-stadium') { state.filterStadium = 'ALL'; populateSelects(); renderReportView(); }
+          else if (b.dataset.bannerAct === 'clear') { document.getElementById('btn-reset-filter').click(); }
+        });
+        el.addEventListener('change', (e) => {
+          if (e.target && e.target.id === 'select-minn') {
+            minN = Number(e.target.value) || 0;
+            try { localStorage.setItem('beyblade_x_minn', String(minN)); } catch (err) {}
+            renderReportView();
+          }
+        });
+      })();
 
       function renderTesterChartAndTable() {
         const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
@@ -2365,9 +2592,12 @@
           list.forEach(r => { beyCount[r.myBey] = (beyCount[r.myBey] || 0) + (r.wins + r.losses + r.draws); });
           const topBey = Object.entries(beyCount).sort((a, b) => b[1] - a[1])[0];
           return { tester, st, topBey: topBey ? topBey[0] : '--' };
-        }).sort((a, b) => b.st.winRate - a.st.winRate || b.st.ratio - a.st.ratio);
+        }).sort((a, b) => rankCmp(a.st, b.st));
 
-        if (charts.testers) charts.testers.destroy();
+        const testerCard = document.getElementById('card-testers');
+        if (testerCard) testerCard.classList.toggle('hidden', entries.length < 2);
+        if (charts.testers) { charts.testers.destroy(); charts.testers = null; }
+        if (entries.length < 2) return;
         charts.testers = new Chart(document.getElementById('chart-testers'), {
           type: 'bar',
           data: {
@@ -2381,8 +2611,8 @@
                 yAxisID: 'y'
               },
               {
-                label: '輸贏分數比',
-                data: entries.map(e => e.st.ratio === Infinity ? 5 : Number(e.st.ratio.toFixed(2))),
+                label: '每局淨分',
+                data: entries.map(e => Number(e.st.perRound.toFixed(2))),
                 type: 'line',
                 borderColor: '#f59e0b',
                 backgroundColor: '#f59e0b',
@@ -2403,13 +2633,13 @@
                   label: (ctx) => {
                     const item = entries[ctx.dataIndex];
                     if (ctx.datasetIndex === 0) return `勝率: ${item.st.winRate.toFixed(1)}%`;
-                    return `輸贏分數比: ${formatRatio(item.st.ratio)}`;
+                    return `每局淨分: ${fmtNet(item.st)}`;
                   },
                   afterBody: (items) => {
                     if (!items.length) return '';
                     const s = entries[items[0].dataIndex].st;
                     const rec = `${s.wins}勝 ${s.losses}敗${s.draws > 0 ? ' ' + s.draws + '平' : ''}`;
-                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`];
+                    return [`戰績: ${rec} (${s.ptsFor}:${s.ptsAgainst}分)`, `勝率 95% 區間: ${s.lo.toFixed(0)}–${s.hi.toFixed(0)}%`];
                   }
                 }
               }
@@ -3269,7 +3499,7 @@
           `【Beyblade X 練習分析報告】${scope}`,
           `輸贏局數：${s.wins}勝 ${s.losses}敗 ${s.draws}平（勝率 ${s.winRate.toFixed(1)}%）`,
           `輸贏分數：${s.ptsFor} : ${s.ptsAgainst}（淨勝分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}）`,
-          `輸贏分數比：${formatRatio(s.ratio)}`,
+          `每局淨分：${fmtNet(s)}`,
           '',
           bodyText
         ].join('\n');
@@ -3366,7 +3596,7 @@
         const kpis = [
           { label: '輸贏局數 & 勝率', val: `${s.wins}勝 ${s.losses}敗`, sub: `勝率 ${s.winRate.toFixed(1)}%（共 ${s.totalRounds} 局）`, color: '#22d3ee' },
           { label: '輸贏分數（得 / 失）', val: `${s.ptsFor} : ${s.ptsAgainst}`, sub: `淨勝分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}`, color: '#34d399' },
-          { label: '輸贏分數比', val: formatRatio(s.ratio), sub: s.ptsAgainst > 0 ? `每失1分拿回 ${formatRatio(s.ratio)} 分` : '對手尚未得分', color: '#fbbf24' },
+          { label: '每局淨分', val: fmtNet(s), sub: '平均每局得失分差', color: '#fbbf24' },
           { label: s.totalSets > 0 ? '搶分賽制 Set 戰績' : '主力勝利方式', val: s.totalSets > 0 ? `${s.setWins}勝 ${s.setLosses}敗` : (FINISH_TYPES.slice().sort((a,b)=>s.winByFinish[b]-s.winByFinish[a])[0]), sub: s.totalSets > 0 ? `Set 勝率 ${s.setWinRate.toFixed(1)}%` : `共 ${s.finishRoundsCount} 局明細`, color: '#f472b6' }
         ];
         kpis.forEach((k, idx) => {
@@ -3444,7 +3674,7 @@
         filtered.forEach(r => { if (!byCombo[r.myBey]) byCombo[r.myBey] = []; byCombo[r.myBey].push(r); });
         const topCombos = Object.entries(byCombo)
           .map(([n, l]) => ({ n, st: computeStats(l) }))
-          .sort((a, b) => b.st.winRate - a.st.winRate || b.st.ratio - a.st.ratio)
+          .sort((a, b) => rankCmp(a.st, b.st))
           .slice(0, 3);
 
         if (topCombos.length === 0) {
@@ -3467,7 +3697,7 @@
             ctx.fillText(`勝率 ${item.st.winRate.toFixed(1)}%`, 500, y);
 
             ctx.fillStyle = '#fbbf24';
-            ctx.fillText(`分數比 ${formatRatio(item.st.ratio)}`, 680, y);
+            ctx.fillText(`每局淨分 ${fmtNet(item.st)}`, 680, y);
           });
         }
 
@@ -3609,6 +3839,10 @@
       loadState();
       renderAll();
       lucide.createIcons();
+
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+      }
     })();
   </script>
 </body>
