@@ -707,6 +707,17 @@
       <!-- 自動結論卡 -->
       <div id="conclusion-card" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/30"></div>
 
+      <!-- 名詞說明 -->
+      <details class="glass-card rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-300">
+        <summary class="cursor-pointer font-bold text-slate-200">📖 名詞說明：勝率下限、95% 區間、每局淨分（點開）</summary>
+        <div class="mt-3 space-y-2.5 leading-relaxed">
+          <div><span class="font-bold text-cyan-300">勝率 95% 區間</span>：局數有限，算出的勝率會受運氣影響。區間表示「真實勝率很可能落在這個範圍」。例如 16 勝 0 敗是 81–100%，57 勝 65 敗是 38–56%。打得越多，區間越窄；兩個配置的區間重疊，代表目前分不出誰強。</div>
+          <div><span class="font-bold text-cyan-300">勝率下限（表格的「下限」欄）</span>：就是區間左邊的數字，意思是「保守估計，真實勝率至少大約這麼高」。排名用它排，打很少場剛好全贏的配置就不會排第一。</div>
+          <div><span class="font-bold text-amber-300">每局淨分</span>：平均每打一局，你比對手多拿（＋）或少拿（−）幾分。＝（你得的總分 − 對手得的總分）÷ 總局數。+1.00 代表每局平均多拿 1 分；−0.30 代表每局平均少拿 0.3 分。</div>
+          <div><span class="font-bold text-emerald-300">大約要幾局</span>：勝率在 50% 附近時，區間約為 ±18%（30 局）、±14%（50 局）、±10%（100 局）、±7%（200 局）。想把兩個配置分出高下，建議每個至少 50 局以上。</div>
+        </div>
+      </details>
+
       <!-- KPI Summary Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -734,7 +745,8 @@
             <i data-lucide="scale" class="w-4 h-4 text-amber-400"></i>
           </div>
           <div id="kpi-ratio" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-2">0.00</div>
-          <div id="kpi-ratio-desc" class="text-xs text-slate-400 mt-1">每失 1 分可拿回 0.00 分</div>
+          <div id="kpi-ratio-desc" class="text-xs text-slate-400 mt-1">平均每局多拿 0.00 分</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">＝（你得分 − 對手得分）÷ 局數</div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -784,7 +796,7 @@
                     <th class="py-2 px-2.5 font-semibold">上蓋</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 信賴區間下限：保守估計的真實勝率">下限</th>
+                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 區間下限：保守估計，真實勝率至少大約這麼高">下限(保守)</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
                     <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                     <th class="py-2 px-2.5 font-semibold">主力贏法</th>
@@ -817,7 +829,7 @@
                     <th class="py-2 px-2.5 font-semibold">固鎖</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 信賴區間下限：保守估計的真實勝率">下限</th>
+                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 區間下限：保守估計，真實勝率至少大約這麼高">下限(保守)</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
                     <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                     <th class="py-2 px-2.5 font-semibold">主力贏法</th>
@@ -850,7 +862,7 @@
                     <th class="py-2 px-2.5 font-semibold">軸心</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝-敗-平</th>
                     <th class="py-2 px-2.5 font-semibold text-center">勝率</th>
-                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 信賴區間下限：保守估計的真實勝率">下限</th>
+                    <th class="py-2 px-2.5 font-semibold text-center" title="95% 區間下限：保守估計，真實勝率至少大約這麼高">下限(保守)</th>
                     <th class="py-2 px-2.5 font-semibold text-center">得:失</th>
                     <th class="py-2 px-2.5 font-semibold text-center">每局淨分</th>
                     <th class="py-2 px-2.5 font-semibold">主力贏法</th>
