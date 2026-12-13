@@ -29,6 +29,16 @@
       border: 1px solid rgba(148, 163, 184, 0.16);
       backdrop-filter: blur(10px);
     }
+    /* 舒適度：報告頁字級與間距 */
+    #view-report .text-xs { font-size: 0.8125rem; line-height: 1.35rem; }
+    #view-report .text-\[11px\] { font-size: 0.75rem; line-height: 1.2rem; }
+    #view-report table td, #view-report table th { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    #view-report.space-y-6 > * + * { margin-top: 1.75rem; }
+    .rtab-hidden { display: none !important; }
+    .rtab-btn { white-space: nowrap; }
+    .lb-row { cursor: pointer; border-radius: 0.9rem; padding: 0.7rem 0.8rem; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.12); }
+    .lb-row:active { background: rgba(30, 41, 59, 0.9); }
+    .hm-cell { min-width: 3.4rem; text-align: center; line-height: 1.15; border-radius: 0.5rem; padding: 0.35rem 0.25rem; cursor: pointer; }
     .tab-active {
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
       color: #ffffff;
@@ -571,6 +581,7 @@
                 <div class="text-[11px] text-slate-400">平均每局得失分差</div>
               </div>
             </div>
+            <div id="live-cum-line" class="text-xs text-slate-300 leading-relaxed pt-3 border-t border-slate-800"></div>
           </div>
 
           <!-- Recent History List -->
@@ -704,11 +715,22 @@
       <!-- 篩選提示條 + 最少局數門檻 -->
       <div id="filter-banner" class="glass-card rounded-2xl p-3 sm:p-4 space-y-2 border-amber-500/30"></div>
 
+      <!-- 報告分頁籤 -->
+      <div id="report-tabs" class="flex gap-1.5 overflow-x-auto pb-1">
+        <button type="button" data-rtab-btn="overview" class="rtab-btn px-4 py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300">總覽</button>
+        <button type="button" data-rtab-btn="parts" class="rtab-btn px-4 py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300">零件對照</button>
+        <button type="button" data-rtab-btn="opp" class="rtab-btn px-4 py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300">對手分析</button>
+        <button type="button" data-rtab-btn="trend" class="rtab-btn px-4 py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300">趨勢與報告</button>
+      </div>
+
       <!-- 自動結論卡 -->
-      <div id="conclusion-card" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/30"></div>
+      <div id="conclusion-card" data-rtab="overview" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/30"></div>
+
+      <!-- 配置排行榜（含勝率區間橫線） -->
+      <div id="leaderboard-card" data-rtab="overview" class="glass-card rounded-2xl p-4 sm:p-5 space-y-3"></div>
 
       <!-- 名詞說明 -->
-      <details class="glass-card rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-300">
+      <details data-rtab="overview" class="glass-card rounded-2xl p-3 sm:p-4 text-xs sm:text-sm text-slate-300">
         <summary class="cursor-pointer font-bold text-slate-200">📖 名詞說明：勝率下限、95% 區間、每局淨分（點開）</summary>
         <div class="mt-3 space-y-2.5 leading-relaxed">
           <div><span class="font-bold text-cyan-300">勝率 95% 區間</span>：局數有限，算出的勝率會受運氣影響。區間表示「真實勝率很可能落在這個範圍」。例如 16 勝 0 敗是 81–100%，57 勝 65 敗是 38–56%。打得越多，區間越窄；兩個配置的區間重疊，代表目前分不出誰強。</div>
@@ -719,7 +741,7 @@
       </details>
 
       <!-- KPI Summary Row -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div data-rtab="overview" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="text-xs font-medium text-slate-400 flex items-center justify-between">
             <span>輸贏局數 & 勝率</span>
@@ -760,9 +782,9 @@
       </div>
 
       <!-- Charts Grid: 圖1 各配置, 圖2 固鎖, 圖3 軸心, 圖4 By日期, 圖5 發射手法, 圖6 怎麼贏怎麼輸 -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-rtab-group="1" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 圖 1 -->
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div data-rtab="parts" class="glass-card rounded-2xl p-5 space-y-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 1：各配置勝率 (%) 與每局淨分（依勝率下限排序）</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同零件搭配在目前篩選條件下的勝率與每局淨分</p>
@@ -776,7 +798,7 @@
         </div>
 
         <!-- 圖 2：上蓋（Blade）勝率與每局淨分 + 詳細數據 -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div data-rtab="parts" class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 2：上蓋（Blade）勝率與每局淨分</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同上蓋（如飛龍凌空、鮫鯊狂鱗、魔導神杖）的實戰表現</p>
@@ -809,7 +831,7 @@
         </div>
 
         <!-- 圖 3：固鎖輪盤 + 詳細數據 -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div data-rtab="parts" class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 3：固鎖輪盤（Ratchet）勝率與每局淨分</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同高度與配重固鎖（如 7-60、1-60、1-50、9-60）的實戰表現</p>
@@ -842,7 +864,7 @@
         </div>
 
         <!-- 圖 3 (原圖 6：軸心 + 詳細數據) -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div data-rtab="parts" class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 4：軸心（Bit）勝率與每局淨分</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較不同軸心（如 MT、J、LR、K、R）的勝率與每局淨分</p>
@@ -875,7 +897,7 @@
         </div>
 
         <!-- 圖 4 (原圖 2：By 日期走勢 + 每日計算分析) -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div data-rtab="trend" class="glass-card rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 5：By 日期 每日勝率與每局淨分走勢</h3>
             <p class="text-xs text-slate-400 mt-0.5">追蹤不同日期練習的勝率（%）與得失分比變化（天數多時可往右滑動）</p>
@@ -910,7 +932,7 @@
         </div>
 
         <!-- 圖 5 (原圖 3：發射手法對比) -->
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div data-rtab="trend" class="glass-card rounded-2xl p-5 space-y-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">圖 6：發射手法對比（平射 vs 斜射）</h3>
             <p class="text-xs text-slate-400 mt-0.5">比較平射與斜射的勝率（%）及每局淨分</p>
@@ -921,7 +943,7 @@
         </div>
 
         <!-- 圖 6 (原圖 4：怎麼贏、怎麼輸) -->
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div data-rtab="trend" class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-white">圖 7：怎麼贏、怎麼輸（勝利方式機率 vs 落敗方式機率）</h3>
@@ -936,7 +958,7 @@
       </div>
 
       <!-- 單一零件對照：只換一個零件，其他完全相同 -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-rtab="parts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-purple-300">換軸心對照（同上蓋＋同固鎖，只換軸心）</h3>
@@ -954,7 +976,7 @@
       </div>
 
       <!-- Written Analytical Report -->
-      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div data-rtab="trend" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
           <div class="flex items-center gap-2">
             <i data-lucide="file-text" class="w-5 h-5 text-cyan-400"></i>
@@ -966,7 +988,7 @@
       </div>
 
       <!-- Chart 7: Tester Comparison Chart -->
-      <div id="card-testers" class="glass-card rounded-2xl p-5 space-y-3">
+      <div id="card-testers" data-rtab="trend" class="glass-card rounded-2xl p-5 space-y-3">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-white">圖 8：各測試者（使用者）勝率與每局淨分</h3>
           <p class="text-xs text-slate-400 mt-0.5">比較不同測試者使用相同條件的實戰表現（點擊直條看明細）</p>
@@ -976,8 +998,11 @@
         </div>
       </div>
 
+      <!-- 配置 × 對手 熱度表 -->
+      <div id="heatmap-card" data-rtab="opp" class="glass-card rounded-2xl p-4 sm:p-5 space-y-3"></div>
+
       <!-- Matchup Matrix Summary Table -->
-      <div class="glass-card rounded-2xl p-5 space-y-3">
+      <div data-rtab="opp" class="glass-card rounded-2xl p-5 space-y-3">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-white">各配置詳細戰績總覽（點擊任一列可鎖定該配置）</h3>
           <p class="text-xs text-slate-400 mt-0.5">依目前所選日期範圍（單日或 Total）與發射手法統計</p>
@@ -1636,6 +1661,20 @@
         document.getElementById('live-pts').textContent = `${s.ptsFor} : ${s.ptsAgainst}`;
         document.getElementById('live-net').textContent = `淨分 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}`;
         document.getElementById('live-ratio').textContent = fmtNet(s);
+
+        // 此配置（對所有對手）累計戰績與樣本提醒
+        const cumEl = document.getElementById('live-cum-line');
+        if (cumEl) {
+          const stad = state.selectedStadium;
+          const cumList = state.records.filter(r => r.myBey === my && (r.tester || DEFAULT_TESTER) === tName && (!stad || r.stadium === stad));
+          const c = computeStats(cumList);
+          if (c.decided === 0) {
+            cumEl.textContent = `「${my}」${stad ? '（' + stad + '）' : ''}尚無累計紀錄`;
+          } else {
+            const need = c.decided < 30 ? `，再 ${30 - c.decided} 局到 30 局` : '，樣本已達 30 局 ✔';
+            cumEl.innerHTML = `<span class="font-bold text-white">「${escapeHtml(my)}」累計</span>${stad ? '（' + escapeHtml(stad) + '）' : ''}（對所有對手）：<strong class="text-emerald-300">${c.wins}勝 ${c.losses}敗</strong>，勝率 ${c.winRate.toFixed(0)}%，保守估計 ${c.lo.toFixed(0)}%，共 ${c.decided} 局${need}`;
+          }
+        }
       }
 
       const selectedLogIds = new Set();
@@ -2423,6 +2462,9 @@
         renderByDateTable();
         renderMatchupTable(filtered);
         renderInsights(filtered, stats);
+        renderLeaderboard(filtered);
+        renderHeatmap(filtered);
+        applyReportTab();
         lucide.createIcons();
       }
 
@@ -2576,6 +2618,151 @@
             try { localStorage.setItem('beyblade_x_minn', String(minN)); } catch (err) {}
             renderReportView();
           }
+        });
+      })();
+
+
+      // ===== 排行榜 / 熱度表 / 分頁籤 =====
+      let leaderboardShowAll = false;
+      let reportTab = 'overview';
+      try { const v = localStorage.getItem('beyblade_x_rtab'); if (['overview', 'parts', 'opp', 'trend'].includes(v)) reportTab = v; } catch (e) {}
+
+      function lbStatus(st, eligible) {
+        if (!eligible) return { key: 'gray', color: '#64748b', label: '局數不足' };
+        if (st.lo > 50) return { key: 'green', color: '#34d399', label: '明顯高於五成' };
+        if (st.hi < 50) return { key: 'red', color: '#fb7185', label: '偏弱' };
+        return { key: 'amber', color: '#fbbf24', label: '還不確定' };
+      }
+
+      function renderLeaderboard(filtered) {
+        const el = document.getElementById('leaderboard-card');
+        if (!el) return;
+        if (!filtered.length) { el.innerHTML = '<div class="text-sm text-slate-400">目前篩選條件下沒有紀錄。</div>'; return; }
+        const map = {};
+        filtered.forEach(r => { (map[r.myBey] = map[r.myBey] || []).push(r); });
+        const all = Object.entries(map).map(([name, list]) => ({ name, list, s: computeStats(list) })).sort((a, b) => rankCmp(a.s, b.s));
+        const elig = all.filter(c => c.s.decided >= minN);
+        const rest = all.filter(c => c.s.decided < minN);
+        const top = elig[0];
+        const rowHtml = (c, idx, isElig) => {
+          const st = lbStatus(c.s, isElig);
+          const s = c.s;
+          const unclear = isElig && top && c !== top && s.hi >= top.s.lo;
+          const badge = isElig && c === top ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">第 1</span>'
+            : (unclear ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">與第 1 差距不明顯</span>' : '');
+          const oppMap = {};
+          c.list.forEach(r => { (oppMap[r.oppBey] = oppMap[r.oppBey] || []).push(r); });
+          const oppRows = Object.entries(oppMap).map(([o, l]) => ({ o, s: computeStats(l) })).sort((a, b) => b.s.totalRounds - a.s.totalRounds).slice(0, 5)
+            .map(x => `<div class="flex justify-between gap-2"><span class="truncate">對 ${escapeHtml(x.o)}</span><span class="whitespace-nowrap">${x.s.wins}勝${x.s.losses}敗（${x.s.winRate.toFixed(0)}%）</span></div>`).join('');
+          const totalW = FINISH_TYPES.reduce((a, t) => a + s.winByFinish[t], 0);
+          const topW = totalW > 0 ? FINISH_TYPES.slice().sort((a, b) => s.winByFinish[b] - s.winByFinish[a])[0] : '';
+          return `
+            <div class="lb-row" data-lb-row style="border-left:4px solid ${st.color}">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400 w-5">${isElig ? idx + 1 : '–'}</span>
+                <span class="font-bold text-white text-sm truncate">${escapeHtml(c.name)}</span>
+                ${badge}
+                <span class="ml-auto font-extrabold text-base" style="color:${st.color}">${s.winRate.toFixed(0)}%</span>
+              </div>
+              <div class="relative h-3 rounded-full bg-slate-800 mt-2">
+                <div class="absolute top-0 bottom-0" style="left:50%;width:1px;background:rgba(148,163,184,.45)"></div>
+                <div class="absolute top-1 bottom-1 rounded-full" style="left:${s.lo.toFixed(1)}%;width:${Math.max(1, s.hi - s.lo).toFixed(1)}%;background:${st.color};opacity:.35"></div>
+                <div class="absolute rounded-full" style="top:-1px;width:14px;height:14px;left:calc(${s.winRate.toFixed(1)}% - 7px);background:${st.color};border:2px solid #0f172a"></div>
+              </div>
+              <div class="flex flex-wrap justify-between gap-x-3 text-[11px] text-slate-400 mt-1.5">
+                <span>${s.wins}勝${s.losses}敗・${s.totalRounds} 局</span>
+                <span>區間 ${s.lo.toFixed(0)}–${s.hi.toFixed(0)}%</span>
+                <span>每局淨分 ${fmtNet(s)}</span>
+                <span style="color:${st.color}">${st.label}</span>
+              </div>
+              <div class="hidden mt-2 pt-2 border-t border-slate-700/70 text-xs text-slate-300 space-y-1" data-lb-detail>
+                <div>得 ${s.ptsFor}：失 ${s.ptsAgainst}（淨 ${s.netPts >= 0 ? '+' + s.netPts : s.netPts}）${topW ? '｜主要贏法：' + escapeHtml(topW) + '（' + s.winByFinish[topW] + '）' : ''}</div>
+                ${oppRows}
+              </div>
+            </div>`;
+        };
+        const legend = `<div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400">
+          <span><span style="color:#34d399">●</span> 明顯高於五成</span><span><span style="color:#fbbf24">●</span> 還不確定</span><span><span style="color:#fb7185">●</span> 偏弱</span><span><span style="color:#64748b">●</span> 局數不足</span>
+          <span>｜圓點＝勝率，淡色線段＝95% 區間，豎線＝50%</span></div>`;
+        el.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-white">配置排行榜（依勝率下限）</h3>
+            <span class="text-[11px] text-slate-400">點一列看細節</span>
+          </div>
+          ${legend}
+          <div class="space-y-2">${elig.length ? elig.map((c, i) => rowHtml(c, i, true)).join('') : '<div class="text-sm text-slate-400">沒有配置達到最少局數門檻，可在上方調低門檻。</div>'}</div>
+          ${rest.length ? `<button type="button" data-lb-more class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">${leaderboardShowAll ? '收起' : '顯示'}局數不足的 ${rest.length} 組</button>
+            <div class="space-y-2 ${leaderboardShowAll ? '' : 'hidden'}" data-lb-rest style="opacity:.8">${rest.map((c, i) => rowHtml(c, i, false)).join('')}</div>` : ''}`;
+      }
+
+      function renderHeatmap(filtered) {
+        const el = document.getElementById('heatmap-card');
+        if (!el) return;
+        if (!filtered.length) { el.innerHTML = '<div class="text-sm text-slate-400">目前篩選條件下沒有紀錄。</div>'; return; }
+        const cell = {}, myN = {}, oppN = {};
+        filtered.forEach(r => {
+          const n = (Number(r.wins) || 0) + (Number(r.losses) || 0) + (Number(r.draws) || 0);
+          myN[r.myBey] = (myN[r.myBey] || 0) + n;
+          oppN[r.oppBey] = (oppN[r.oppBey] || 0) + n;
+          const k = r.myBey + '|||' + r.oppBey;
+          (cell[k] = cell[k] || []).push(r);
+        });
+        const mys = Object.keys(myN).sort((a, b) => myN[b] - myN[a]).slice(0, 10);
+        const opps = Object.keys(oppN).sort((a, b) => oppN[b] - oppN[a]).slice(0, 10);
+        const head = opps.map(o => `<th class="px-1 pb-2 text-[11px] font-semibold text-slate-400 align-bottom" style="min-width:3.6rem"><div style="max-width:4.6rem;margin:auto;word-break:break-all">${escapeHtml(o)}</div></th>`).join('');
+        const body = mys.map(m => {
+          const tds = opps.map(o => {
+            const l = cell[m + '|||' + o];
+            if (!l) return '<td class="p-0.5"><div class="hm-cell text-slate-600">·</div></td>';
+            const s = computeStats(l);
+            if (s.decided === 0) return '<td class="p-0.5"><div class="hm-cell text-slate-500">平</div></td>';
+            const hue = Math.round(s.winRate * 1.2);
+            const op = s.decided < 3 ? 0.4 : (s.decided < 5 ? 0.7 : 1);
+            return `<td class="p-0.5"><div class="hm-cell" data-hm-my="${escapeHtml(m)}" data-hm-opp="${escapeHtml(o)}" style="background:hsla(${hue},55%,32%,${op})"><div class="text-sm font-bold text-white">${s.winRate.toFixed(0)}%</div><div style="font-size:10px;color:#cbd5e1">${s.wins}-${s.losses}</div></div></td>`;
+          }).join('');
+          return `<tr><th class="pr-2 py-0.5 text-left text-[11px] font-semibold text-slate-300 whitespace-nowrap sticky left-0" style="background:#1e293b">${escapeHtml(m)}</th>${tds}</tr>`;
+        }).join('');
+        el.innerHTML = `
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">配置 × 對手 勝率表</h3>
+            <p class="text-xs text-slate-400 mt-0.5">格子＝勝率（下方為勝-敗）；偏紅＝常輸、偏綠＝常贏；顏色淡＝局數少於 5 局；「·」＝還沒打過。點格子可鎖定該對位。</p>
+          </div>
+          <div class="overflow-x-auto"><table class="border-collapse"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table></div>
+          <p class="text-[11px] text-slate-500">只顯示局數最多的前 ${mys.length} 個配置 × 前 ${opps.length} 個對手</p>`;
+      }
+
+      function applyReportTab() {
+        document.querySelectorAll('[data-rtab]').forEach(n => n.classList.toggle('rtab-hidden', n.dataset.rtab !== reportTab));
+        document.querySelectorAll('[data-rtab-group]').forEach(g => {
+          const any = Array.from(g.children).some(c => !c.classList.contains('rtab-hidden'));
+          g.classList.toggle('rtab-hidden', !any);
+        });
+        document.querySelectorAll('[data-rtab-btn]').forEach(b => b.classList.toggle('launch-pill-active', b.dataset.rtabBtn === reportTab));
+        setTimeout(() => { Object.values(charts).forEach(c => { try { c && c.resize && c.resize(); } catch (e) {} }); }, 60);
+      }
+
+      (function bindReportTabs() {
+        const bar = document.getElementById('report-tabs');
+        if (bar) bar.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-rtab-btn]');
+          if (!b) return;
+          reportTab = b.dataset.rtabBtn;
+          try { localStorage.setItem('beyblade_x_rtab', reportTab); } catch (err) {}
+          applyReportTab();
+        });
+        const lb = document.getElementById('leaderboard-card');
+        if (lb) lb.addEventListener('click', (e) => {
+          if (e.target.closest('[data-lb-more]')) { leaderboardShowAll = !leaderboardShowAll; renderLeaderboard(getFilteredRecords()); return; }
+          const row = e.target.closest('[data-lb-row]');
+          if (row) { const d = row.querySelector('[data-lb-detail]'); if (d) d.classList.toggle('hidden'); }
+        });
+        const hm = document.getElementById('heatmap-card');
+        if (hm) hm.addEventListener('click', (e) => {
+          const c = e.target.closest('[data-hm-my]');
+          if (!c) return;
+          state.filterMy = c.dataset.hmMy; state.filterOpp = c.dataset.hmOpp;
+          populateSelects(); renderReportView();
+          showToast('已鎖定該對位（要取消請按上方「清除所有篩選」或把我方／對手改回全部）');
         });
       })();
 
@@ -2992,6 +3179,13 @@
         saveState();
         renderAll();
         showResultFlash(side, finish, pts, setResult, setScore, state.setTarget);
+        try {
+          const stadNow = state.selectedStadium;
+          const cumNow = computeStats(state.records.filter(r => r.myBey === state.selectedMy && (r.tester || DEFAULT_TESTER) === (state.selectedTester || DEFAULT_TESTER) && (!stadNow || r.stadium === stadNow)));
+          if (side !== 'draw' && [30, 50, 100, 200].includes(cumNow.decided)) {
+            setTimeout(() => showToast(`🎯「${state.selectedMy}」已累積 ${cumNow.decided} 局：${cumNow.wins}勝${cumNow.losses}敗，保守估計勝率 ${cumNow.lo.toFixed(0)}%`), 600);
+          }
+        } catch (e) {}
         if (setToast) {
           showToast(setToast, setResult);
         } else {
