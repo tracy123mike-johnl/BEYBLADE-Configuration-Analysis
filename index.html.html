@@ -39,6 +39,43 @@
     .lb-row { cursor: pointer; border-radius: 0.9rem; padding: 0.7rem 0.8rem; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.12); }
     .lb-row:active { background: rgba(30, 41, 59, 0.9); }
     .hm-cell { min-width: 3.4rem; text-align: center; line-height: 1.15; border-radius: 0.5rem; padding: 0.35rem 0.25rem; cursor: pointer; }
+    /* ===== 記錄頁新版面 ===== */
+    .vs-card { display: flex; width: 100%; position: relative; border-radius: 1.6rem; overflow: hidden; border: 0; padding: 0; text-align: left; min-height: 9.5rem; background: #0b1230; }
+    .vs-side { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; padding: 1.1rem 1.2rem; min-width: 0; }
+    .vs-side small { font-size: 0.78rem; font-weight: 700; opacity: 0.85; }
+    .vs-side b { font-size: 1.15rem; font-weight: 800; color: #fff; line-height: 1.35; word-break: break-all; }
+    .vs-side i { font-size: 1.75rem; font-weight: 900; color: #fff; line-height: 1.2; font-style: italic; word-break: break-all; }
+    .vs-my { background: linear-gradient(135deg, #2b4fa8, #1b2a63); border-top: 4px solid #4f7cf0; color: #aebdf5; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); margin-right: -1.2rem; padding-right: 2rem; }
+    .vs-opp { background: linear-gradient(135deg, #5b2f48, #7a3a45); border-top: 4px solid #e0645c; color: #f2b3ad; text-align: right; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); margin-left: -1.2rem; padding-left: 2rem; align-items: flex-end; }
+    .vs-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) skewX(-10deg); z-index: 2; background: #0b1230; border: 1px solid #2a3470; border-radius: 0.8rem; padding: 0.35rem 1rem; font-weight: 900; font-style: italic; color: #fff; font-size: 1.3rem; }
+    .seg-row { display: flex; align-items: center; gap: 0.9rem; }
+    .seg-label { width: 2.6rem; color: #94a3b8; font-weight: 700; font-size: 0.95rem; }
+    .seg { display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 1.1rem; background: rgba(23, 31, 70, 0.9); border: 1px solid #25306a; }
+    .seg button { padding: 0.55rem 1rem; border-radius: 0.85rem; font-weight: 700; font-size: 0.95rem; color: #aab4d6; background: transparent; border: 1px solid transparent; white-space: nowrap; }
+    .seg button.launch-pill-active { background: #2a3470; color: #fff; border-color: #6b7bd6; box-shadow: none; }
+    .fb-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; color: #cbd5e1; font-size: 1rem; margin-bottom: 0.2rem; }
+    .fb-bar { width: 1.6rem; height: 0.5rem; border-radius: 0.2rem; transform: skewX(-20deg); display: inline-block; }
+    .fb { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.9rem 0.9rem; border-radius: 0.9rem 0.9rem 0.2rem 0.9rem; text-align: left; border: 1px solid #25306a; border-top-width: 3px; background: #151d46; color: #fff; transition: transform .12s; }
+    .fb:active { transform: scale(0.97); }
+    .fb-ico { font-size: 1.5rem; width: 1.8rem; text-align: center; flex: none; }
+    .fb-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .fb-txt b { font-style: italic; font-weight: 800; font-size: 1.1rem; line-height: 1.2; }
+    .fb-txt small { font-size: 0.8rem; opacity: 0.8; }
+    .fb-pts { font-style: italic; font-weight: 900; font-size: 1.35rem; }
+    .fb-spin { border-top-color: #4ec9a0; } .fb-over { border-top-color: #5b9bf5; } .fb-burst { border-top-color: #ec5f9b; } .fb-xtreme { border-top-color: #f0b429; }
+    .fb-spin .fb-ico { color: #4ec9a0; } .fb-over .fb-ico { color: #5b9bf5; } .fb-burst .fb-ico { color: #ec5f9b; } .fb-xtreme .fb-ico { color: #f0b429; }
+    .fb-loss .fb-pts { color: #f0b429; }
+    .fb-win.fb-spin { background: linear-gradient(135deg, #1f5a52, #1c3a45); } .fb-win.fb-over { background: linear-gradient(135deg, #25498f, #20315f); }
+    .fb-win.fb-burst { background: linear-gradient(135deg, #6a2a55, #46264a); } .fb-win.fb-xtreme { background: linear-gradient(135deg, #6a5530, #473b32); }
+    .act-btn { padding: 0.9rem 0.5rem; border-radius: 1.1rem; background: #151d46; border: 1px solid #25306a; color: #fff; font-weight: 800; font-size: 1rem; }
+    .more-cond { border-top: 1px solid #25306a; padding-top: 0.8rem; }
+    .more-cond summary { cursor: pointer; color: #94a3b8; font-weight: 700; font-size: 0.9rem; }
+    #config-sheet.hidden { display: none; }
+    #set-scoreboard.hidden { display: none; }
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); z-index: 60; }
+    .sheet-panel { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; background: #0f172a; border-top: 1px solid #25306a; border-radius: 1.4rem 1.4rem 0 0; padding: 1rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 640px) { .sheet-panel { left: 50%; right: auto; width: 32rem; transform: translateX(-50%); } }
+    #view-record .launch-btn, #view-record .stadium-btn, #view-record .set-mode-btn { box-shadow: none; }
     .tab-active {
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
       color: #ffffff;
@@ -329,129 +366,49 @@
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
     <!-- VIEW 1: RECORD PRACTICE -->
-    <section id="view-record" class="space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Quick Logger -->
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="swords" class="w-5 h-5 text-cyan-400"></i>
-              <span>快速記錄單局結果</span>
-            </h2>
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1.5">
-                <label for="input-match-date" class="text-xs text-slate-400">日期</label>
-                <input id="input-match-date" type="date" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-400" />
-              </div>
+    <section id="view-record" class="space-y-5">
+      <div class="max-w-xl mx-auto space-y-5">
+        <!-- VS 對戰卡：點一下選陀螺配置 -->
+        <button id="vs-card" type="button" class="vs-card" aria-label="點選以更換陀螺配置">
+          <span class="vs-side vs-my">
+            <small>我方</small>
+            <b id="vs-my-blade">–</b>
+            <i id="vs-my-code">–</i>
+            <small id="vs-my-type"></small>
+          </span>
+          <span class="vs-badge">VS</span>
+          <span class="vs-side vs-opp">
+            <small>對手</small>
+            <b id="vs-opp-blade">–</b>
+            <i id="vs-opp-code">–</i>
+            <small id="vs-opp-type"></small>
+          </span>
+        </button>
+        <div class="text-center text-[11px] text-slate-500 -mt-3">點上方卡片可更換我方／對手陀螺配置</div>
 
-            </div>
+        <!-- 條件列 -->
+        <div class="seg-row"><span class="seg-label">射法</span>
+          <div class="seg">
+            <button type="button" data-launch="平射" class="launch-btn">平射</button>
+            <button type="button" data-launch="斜射" class="launch-btn">斜射</button>
+            <button type="button" data-launch="" class="launch-btn launch-pill-active">不記</button>
           </div>
-
-          <!-- Tester Selector (分人紀錄) -->
-          <div class="bg-slate-900/70 rounded-xl p-3.5 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex-1 min-w-[180px]">
-              <label for="select-tester" class="block text-xs font-semibold text-indigo-300 mb-1">測試者（目前紀錄人員）</label>
-              <select id="select-tester" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
-            </div>
-            <button id="open-tester-modal" type="button" class="self-end px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-              <span>新增 / 改名</span>
-            </button>
+        </div>
+        <div class="seg-row"><span class="seg-label">盤面</span>
+          <div class="seg">
+            <button type="button" data-stadium="正版盤" class="stadium-btn">正版盤</button>
+            <button type="button" data-stadium="盜版盤" class="stadium-btn">盜版盤</button>
+            <button type="button" data-stadium="" class="stadium-btn launch-pill-active">不記</button>
           </div>
-
-          <!-- Direct Bey Selectors (常用快選 + 直接選上蓋/固鎖/軸心) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- 我方練習配置 -->
-            <div class="bg-slate-900/75 rounded-xl p-3.5 border border-cyan-500/30 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-cyan-400">我方陀螺（練習配置）</span>
-                <span id="my-assembled-badge" class="text-[11px] font-bold text-cyan-200 bg-cyan-500/15 px-2 py-0.5 rounded-md truncate max-w-[160px]"></span>
-              </div>
-              <div>
-                <label for="select-my-bey" class="block text-[11px] text-slate-400 mb-1">常用配置快選（或直接下方選零件）</label>
-                <select id="select-my-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"></select>
-              </div>
-              <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
-                <div class="space-y-1">
-                  <input id="my-blade-search" type="text" placeholder="關鍵字搜上蓋（如 飛龍、鯊...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-                  <select id="my-blade-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="space-y-1">
-                    <input id="my-ratchet-search" type="text" placeholder="搜固鎖 1-60..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-                    <select id="my-ratchet-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
-                  </div>
-                  <div class="space-y-1">
-                    <input id="my-bit-search" type="text" placeholder="搜軸心 MT/J..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
-                    <select id="my-bit-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex justify-center -my-1">
-              <button id="btn-swap-beys" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800/95 hover:bg-slate-700 text-cyan-300 hover:text-white border border-slate-600/80 shadow-md transition active:scale-95" title="一鍵互換我方與對手陀螺">
-                <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
-                <span>互換我方 ⇄ 對手陀螺</span>
-              </button>
-            </div>
-
-            <!-- 對手對打陀螺 -->
-            <div class="bg-slate-900/75 rounded-xl p-3.5 border border-rose-500/30 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-rose-400">對手陀螺（對打配置）</span>
-                <span id="opp-assembled-badge" class="text-[11px] font-bold text-rose-200 bg-rose-500/15 px-2 py-0.5 rounded-md truncate max-w-[160px]"></span>
-              </div>
-              <div>
-                <label for="select-opp-bey" class="block text-[11px] text-slate-400 mb-1">常用對手快選（或直接下方選零件）</label>
-                <select id="select-opp-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-rose-400"></select>
-              </div>
-              <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
-                <div class="space-y-1">
-                  <input id="opp-blade-search" type="text" placeholder="關鍵字搜上蓋（如 神杖、銀狼...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
-                  <select id="opp-blade-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-rose-400"></select>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="space-y-1">
-                    <input id="opp-ratchet-search" type="text" placeholder="搜固鎖 4-55..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-                    <select id="opp-ratchet-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
-                  </div>
-                  <div class="space-y-1">
-                    <input id="opp-bit-search" type="text" placeholder="搜軸心 LO/B..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
-                    <select id="opp-bit-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
-                  </div>
-                </div>
-              </div>
-            </div>
+        </div>
+        <div class="seg-row"><span class="seg-label">賽制</span>
+          <div class="seg">
+            <button type="button" data-set-target="0" class="set-mode-btn launch-pill-active">自由記錄</button>
+            <button type="button" data-set-target="4" class="set-mode-btn">搶 4 分</button>
+            <button type="button" data-set-target="7" class="set-mode-btn">搶 7 分</button>
           </div>
-
-          <!-- Stadium Toggle (正版盤 vs 盜版盤) -->
-          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">戰鬥盤類型（區分正版盤／盜版盤）</span>
-              <span class="text-[11px] text-slate-400">不同盤面極限齒條與牆壁反彈差異大</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-stadium="正版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">正版盤</button>
-              <button type="button" data-stadium="盜版盤" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
-              <button type="button" data-stadium="" class="stadium-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">不指定</button>
-            </div>
-          </div>
-
-          <!-- Set Match Mode (自由練習 / 搶4分 / 搶7分) -->
-          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-amber-500/25 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
-                <i data-lucide="award" class="w-3.5 h-3.5"></i>
-                <span>賽制模擬（搶分自動結算 Set）</span>
-              </span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-set-target="0" class="set-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300 transition launch-pill-active">自由累計</button>
-                <button type="button" data-set-target="4" class="set-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">搶 4 分</button>
-                <button type="button" data-set-target="7" class="set-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-800 text-slate-300 transition">搶 7 分</button>
-              </div>
-            </div>
-            <div id="set-scoreboard" class="hidden rounded-xl bg-slate-950/75 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-3">
+        </div>
+        <div id="set-scoreboard" class="hidden rounded-xl bg-slate-950/75 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div>
                 <div class="text-[11px] text-slate-400">目前本場進度（目標 <span id="set-target-label" class="text-amber-300 font-bold">4</span> 分）</div>
                 <div class="text-lg sm:text-xl font-extrabold text-white tracking-wide mt-0.5">
@@ -462,103 +419,48 @@
               </div>
               <button id="btn-reset-current-set" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">歸零重計</button>
             </div>
+
+        <!-- 勝負按鈕 -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="space-y-2.5">
+            <div class="fb-title"><span class="fb-bar" style="background:#4f7cf0"></span>我方獲勝</div>
+            <button type="button" data-side="win" data-finish="Spin" data-pts="1" class="finish-btn fb fb-spin fb-win"><span class="fb-ico">↻</span><span class="fb-txt"><b>Spin</b><small>持久</small></span><span class="fb-pts">+1</span></button>
+            <button type="button" data-side="win" data-finish="Over" data-pts="2" class="finish-btn fb fb-over fb-win"><span class="fb-ico">⤴</span><span class="fb-txt"><b>Over</b><small>擊飛</small></span><span class="fb-pts">+2</span></button>
+            <button type="button" data-side="win" data-finish="Burst" data-pts="2" class="finish-btn fb fb-burst fb-win"><span class="fb-ico">✸</span><span class="fb-txt"><b>Burst</b><small>爆裂</small></span><span class="fb-pts">+2</span></button>
+            <button type="button" data-side="win" data-finish="Xtreme" data-pts="3" class="finish-btn fb fb-xtreme fb-win"><span class="fb-ico">⚡</span><span class="fb-txt"><b>Xtreme</b><small>極限</small></span><span class="fb-pts">+3</span></button>
           </div>
-
-          <!-- Optional Note -->
-          <div>
-            <label for="input-note" class="block text-xs font-medium text-slate-400 mb-1">單局備註（選填）</label>
-            <input id="input-note" type="text" placeholder="例如：高轉速場外刮回、X軌道加速進洞..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-          </div>
-
-          <!-- Launch Style Toggle (平射 vs 斜射) -->
-          <div class="bg-slate-900/60 rounded-xl p-3.5 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">發射手法（區分平射／斜射）</span>
-              <span class="text-[11px] text-slate-400">點選後會套用到接下來記錄的對局</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-launch="平射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">平射</button>
-              <button type="button" data-launch="斜射" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">斜射</button>
-              <button type="button" data-launch="" class="launch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">不指定</button>
-            </div>
-          </div>
-
-          <!-- Finish Buttons -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            <!-- Win Panel -->
-            <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">我方獲勝 (+分)</span>
-                <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-side="win" data-finish="Spin" data-pts="1" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-left">
-                  <div class="text-sm font-bold text-white">Spin +1</div>
-                  <div class="text-[11px] text-emerald-200/80">持久勝</div>
-                </button>
-                <button type="button" data-side="win" data-finish="Over" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-left">
-                  <div class="text-sm font-bold text-white">Over +2</div>
-                  <div class="text-[11px] text-emerald-200/80">擊飛出場</div>
-                </button>
-                <button type="button" data-side="win" data-finish="Burst" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-left">
-                  <div class="text-sm font-bold text-white">Burst +2</div>
-                  <div class="text-[11px] text-emerald-200/80">爆裂擊破</div>
-                </button>
-                <button type="button" data-side="win" data-finish="Xtreme" data-pts="3" class="finish-btn py-2.5 px-3 rounded-xl bg-emerald-500/35 hover:bg-emerald-500/50 border border-emerald-400/50 text-left">
-                  <div class="text-sm font-bold text-white">Xtreme +3</div>
-                  <div class="text-[11px] text-emerald-100">極限擊飛</div>
-                </button>
-              </div>
-            </div>
-
-            <!-- Loss Panel -->
-            <div class="rounded-xl bg-rose-950/35 border border-rose-500/30 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-rose-400">對手獲勝 (-分)</span>
-                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-side="loss" data-finish="Spin" data-pts="1" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-left">
-                  <div class="text-sm font-bold text-white">Spin -1</div>
-                  <div class="text-[11px] text-rose-200/80">持久落敗</div>
-                </button>
-                <button type="button" data-side="loss" data-finish="Over" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-left">
-                  <div class="text-sm font-bold text-white">Over -2</div>
-                  <div class="text-[11px] text-rose-200/80">被擊飛</div>
-                </button>
-                <button type="button" data-side="loss" data-finish="Burst" data-pts="2" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-left">
-                  <div class="text-sm font-bold text-white">Burst -2</div>
-                  <div class="text-[11px] text-rose-200/80">被爆裂</div>
-                </button>
-                <button type="button" data-side="loss" data-finish="Xtreme" data-pts="3" class="finish-btn py-2.5 px-3 rounded-xl bg-rose-500/35 hover:bg-rose-500/50 border border-rose-400/50 text-left">
-                  <div class="text-sm font-bold text-white">Xtreme -3</div>
-                  <div class="text-[11px] text-rose-100">被極限擊飛</div>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Draw + Undo + Goto Report -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60">
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-record-draw" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition">
-                平手 (0分)
-              </button>
-              <button id="btn-undo" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
-                <i data-lucide="undo-2" class="w-4 h-4"></i>
-                <span>復原</span>
-              </button>
-            </div>
-            <button id="btn-goto-report" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-md transition flex items-center gap-1.5">
-              <span>查看此對位分析報告</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
+          <div class="space-y-2.5">
+            <div class="fb-title"><span class="fb-bar" style="background:#e0645c"></span>對手獲勝</div>
+            <button type="button" data-side="loss" data-finish="Spin" data-pts="1" class="finish-btn fb fb-spin fb-loss"><span class="fb-ico">↻</span><span class="fb-txt"><b>Spin</b><small>持久</small></span><span class="fb-pts">+1</span></button>
+            <button type="button" data-side="loss" data-finish="Over" data-pts="2" class="finish-btn fb fb-over fb-loss"><span class="fb-ico">⤴</span><span class="fb-txt"><b>Over</b><small>擊飛</small></span><span class="fb-pts">+2</span></button>
+            <button type="button" data-side="loss" data-finish="Burst" data-pts="2" class="finish-btn fb fb-burst fb-loss"><span class="fb-ico">✸</span><span class="fb-txt"><b>Burst</b><small>爆裂</small></span><span class="fb-pts">+2</span></button>
+            <button type="button" data-side="loss" data-finish="Xtreme" data-pts="3" class="finish-btn fb fb-xtreme fb-loss"><span class="fb-ico">⚡</span><span class="fb-txt"><b>Xtreme</b><small>極限</small></span><span class="fb-pts">+3</span></button>
           </div>
         </div>
 
-        <!-- Right: Live Current Matchup Snapshot + Recent Logs -->
-        <div class="lg:col-span-5 space-y-5">
-          <!-- Current Matchup Live Stats -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="btn-record-draw" class="act-btn">平手</button>
+          <button id="btn-undo" type="button" class="act-btn flex items-center justify-center gap-1.5"><i data-lucide="undo-2" class="w-4 h-4"></i><span>復原</span></button>
+        </div>
+        <button id="btn-goto-report" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold text-cyan-200 border border-cyan-500/30 bg-cyan-500/10 flex items-center justify-center gap-1.5"><span>查看此對位分析報告</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+
+        <!-- 其他條件 -->
+        <details id="more-cond" class="more-cond">
+          <summary><span>其他條件：日期 <span id="more-date-label">今天</span>、測試者、備註</span></summary>
+          <div class="space-y-3 pt-3">
+            <div class="flex items-center gap-2"><label for="input-match-date" class="text-xs text-slate-400 w-14">日期</label><input id="input-match-date" type="date" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs text-white focus:outline-none focus:border-cyan-400" /></div>
+            <div class="flex items-end gap-2">
+              <div class="flex-1"><label for="select-tester" class="block text-xs text-slate-400 mb-1">測試者（目前紀錄人員）</label><select id="select-tester" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400"></select></div>
+              <button id="open-tester-modal" type="button" class="self-end px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>新增 / 改名</span>
+            </button>
+            </div>
+            <div><label for="input-note" class="block text-xs text-slate-400 mb-1">單局備註（選填）</label><input id="input-note" type="text" placeholder="例如：高轉速場外刮回、X軌道加速進洞..." class="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" /></div>
+          </div>
+        </details>
+
+        <!-- Current Matchup Live Stats -->
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-slate-200">目前選中對位（Total 累計）</h3>
@@ -631,6 +533,83 @@
             </div>
             <div id="recent-logs" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
           </div>
+      </div>
+
+      <!-- 陀螺配置選擇（點 VS 卡片開啟） -->
+      <div id="config-sheet" class="hidden">
+        <div id="config-backdrop" class="sheet-backdrop"></div>
+        <div class="sheet-panel">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-white">選擇陀螺配置</h3>
+            <button id="btn-config-done" type="button" class="px-4 py-1.5 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white">完成</button>
+          </div>
+          <!-- Direct Bey Selectors (常用快選 + 直接選上蓋/固鎖/軸心) -->
+          <div class="grid grid-cols-1 gap-3">
+            <!-- 我方練習配置 -->
+            <div class="bg-slate-900/75 rounded-xl p-3.5 border border-cyan-500/30 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-cyan-400">我方陀螺（練習配置）</span>
+                <span id="my-assembled-badge" class="text-[11px] font-bold text-cyan-200 bg-cyan-500/15 px-2 py-0.5 rounded-md truncate max-w-[160px]"></span>
+              </div>
+              <div>
+                <label for="select-my-bey" class="block text-[11px] text-slate-400 mb-1">常用配置快選（或直接下方選零件）</label>
+                <select id="select-my-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+              </div>
+              <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+                <div class="space-y-1">
+                  <input id="my-blade-search" type="text" placeholder="關鍵字搜上蓋（如 飛龍、鯊...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                  <select id="my-blade-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="space-y-1">
+                    <input id="my-ratchet-search" type="text" placeholder="搜固鎖 1-60..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <select id="my-ratchet-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+                  </div>
+                  <div class="space-y-1">
+                    <input id="my-bit-search" type="text" placeholder="搜軸心 MT/J..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+                    <select id="my-bit-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-center -my-1">
+              <button id="btn-swap-beys" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800/95 hover:bg-slate-700 text-cyan-300 hover:text-white border border-slate-600/80 shadow-md transition active:scale-95" title="一鍵互換我方與對手陀螺">
+                <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                <span>互換我方 ⇄ 對手陀螺</span>
+              </button>
+            </div>
+
+            <!-- 對手對打陀螺 -->
+            <div class="bg-slate-900/75 rounded-xl p-3.5 border border-rose-500/30 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-rose-400">對手陀螺（對打配置）</span>
+                <span id="opp-assembled-badge" class="text-[11px] font-bold text-rose-200 bg-rose-500/15 px-2 py-0.5 rounded-md truncate max-w-[160px]"></span>
+              </div>
+              <div>
+                <label for="select-opp-bey" class="block text-[11px] text-slate-400 mb-1">常用對手快選（或直接下方選零件）</label>
+                <select id="select-opp-bey" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-rose-400"></select>
+              </div>
+              <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+                <div class="space-y-1">
+                  <input id="opp-blade-search" type="text" placeholder="關鍵字搜上蓋（如 神杖、銀狼...）" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2.5 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                  <select id="opp-blade-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-rose-400"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="space-y-1">
+                    <input id="opp-ratchet-search" type="text" placeholder="搜固鎖 4-55..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <select id="opp-ratchet-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+                  </div>
+                  <div class="space-y-1">
+                    <input id="opp-bit-search" type="text" placeholder="搜軸心 LO/B..." class="w-full rounded-lg bg-slate-950/90 border border-slate-700 px-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+                    <select id="opp-bit-select" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-purple-400"></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          
         </div>
       </div>
     </section>
@@ -1652,6 +1631,7 @@
         const tName = state.selectedTester || DEFAULT_TESTER;
         document.getElementById('my-assembled-badge').textContent = my;
         document.getElementById('opp-assembled-badge').textContent = opp;
+        renderVsCard();
         document.getElementById('live-pair-badge').textContent = `${tName} · ${my} vs ${opp}`;
         const subset = state.records.filter(r => r.myBey === my && r.oppBey === opp && (r.tester || DEFAULT_TESTER) === tName);
         const s = computeStats(subset);
@@ -2764,6 +2744,33 @@
           populateSelects(); renderReportView();
           showToast('已鎖定該對位（要取消請按上方「清除所有篩選」或把我方／對手改回全部）');
         });
+      })();
+
+
+      // ===== 記錄頁：VS 卡片與陀螺配置面板 =====
+      function renderVsCard() {
+        const set = (side, name, bitSelId) => {
+          const p = parseComboParts(name || '');
+          const blade = p.blade && p.blade !== '未標註' ? p.blade : (name || '–');
+          const code = (p.ratchet && p.ratchet !== '未標註' ? p.ratchet : '') + (p.bit && p.bit !== '未標註' ? ' ' + p.bit : '');
+          document.getElementById('vs-' + side + '-blade').textContent = blade;
+          document.getElementById('vs-' + side + '-code').textContent = code || '–';
+          let type = '';
+          try { const o = document.getElementById(bitSelId).selectedOptions[0]; if (o && o.text.includes('·')) type = o.text.split('·').slice(1).join('·').trim(); } catch (e) {}
+          document.getElementById('vs-' + side + '-type').textContent = type;
+        };
+        set('my', state.selectedMy, 'my-bit-select');
+        set('opp', state.selectedOpp, 'opp-bit-select');
+        const lab = document.getElementById('more-date-label');
+        if (lab) lab.textContent = state.selectedDate === getLocalTodayStr() ? '今天' : state.selectedDate;
+      }
+      (function bindConfigSheet() {
+        const sheet = document.getElementById('config-sheet');
+        const open = () => { sheet.classList.remove('hidden'); document.body.style.overflow = 'hidden'; };
+        const close = () => { sheet.classList.add('hidden'); document.body.style.overflow = ''; renderVsCard(); renderLiveSnapshot(); };
+        document.getElementById('vs-card').addEventListener('click', open);
+        document.getElementById('btn-config-done').addEventListener('click', close);
+        document.getElementById('config-backdrop').addEventListener('click', close);
       })();
 
       function renderTesterChartAndTable() {
