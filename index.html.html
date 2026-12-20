@@ -51,7 +51,7 @@
     .seg-row { display: flex; align-items: center; gap: 0.9rem; }
     .seg-label { width: 2.6rem; color: #94a3b8; font-weight: 700; font-size: 0.95rem; }
     .seg { display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 1.1rem; background: rgba(23, 31, 70, 0.9); border: 1px solid #25306a; }
-    .seg button { padding: 0.55rem 1rem; border-radius: 0.85rem; font-weight: 700; font-size: 0.95rem; color: #aab4d6; background: transparent; border: 1px solid transparent; white-space: nowrap; }
+    .seg button { padding: 0.55rem 0.85rem; border-radius: 0.85rem; font-weight: 700; font-size: 0.95rem; color: #aab4d6; background: transparent; border: 1px solid transparent; white-space: nowrap; }
     .seg button.launch-pill-active { background: #2a3470; color: #fff; border-color: #6b7bd6; box-shadow: none; }
     .fb-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; color: #cbd5e1; font-size: 1rem; margin-bottom: 0.2rem; }
     .fb-bar { width: 1.6rem; height: 0.5rem; border-radius: 0.2rem; transform: skewX(-20deg); display: inline-block; }
@@ -75,7 +75,7 @@
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); z-index: 60; }
     .sheet-panel { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; background: #0f172a; border-top: 1px solid #25306a; border-radius: 1.4rem 1.4rem 0 0; padding: 1rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
     @media (min-width: 640px) { .sheet-panel { left: 50%; right: auto; width: 32rem; transform: translateX(-50%); } }
-    #view-record .launch-btn, #view-record .stadium-btn, #view-record .set-mode-btn { box-shadow: none; }
+    #view-record .launch-btn, #view-record .order-btn, #view-record .stadium-btn, #view-record .set-mode-btn { box-shadow: none; }
     .tab-active {
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
       color: #ffffff;
@@ -210,6 +210,16 @@
               <option value="__keep__">— 維持原狀 —</option>
               <option value="平射">平射</option>
               <option value="斜射">斜射</option>
+              <option value="">不指定（清空）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">發射順序</label>
+            <select id="batch-edit-order" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-teal-400">
+              <option value="__keep__">— 維持原狀 —</option>
+              <option value="先射">先射</option>
+              <option value="後射">後射</option>
+              <option value="同時">同時</option>
               <option value="">不指定（清空）</option>
             </select>
           </div>
@@ -392,6 +402,14 @@
             <button type="button" data-launch="平射" class="launch-btn">平射</button>
             <button type="button" data-launch="斜射" class="launch-btn">斜射</button>
             <button type="button" data-launch="" class="launch-btn launch-pill-active">不記</button>
+          </div>
+        </div>
+        <div class="seg-row"><span class="seg-label">順序</span>
+          <div class="seg">
+            <button type="button" data-order="先射" class="order-btn">先射</button>
+            <button type="button" data-order="後射" class="order-btn">後射</button>
+            <button type="button" data-order="同時" class="order-btn">同時</button>
+            <button type="button" data-order="" class="order-btn launch-pill-active">不記</button>
           </div>
         </div>
         <div class="seg-row"><span class="seg-label">盤面</span>
@@ -672,6 +690,16 @@
               <option value="EMPTY">未指定</option>
             </select>
           </div>
+          <div>
+            <label for="filter-order" class="block text-xs font-semibold text-teal-400 mb-1">發射順序（先射 / 後射 / 同時）</label>
+            <select id="filter-order" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-400">
+              <option value="ALL">全部順序</option>
+              <option value="先射">僅看：先射</option>
+              <option value="後射">僅看：後射</option>
+              <option value="同時">僅看：同時</option>
+              <option value="EMPTY">未指定</option>
+            </select>
+          </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
           <div class="text-xs text-slate-400">
@@ -920,6 +948,9 @@
             <canvas id="chart-launch-style"></canvas>
           </div>
         </div>
+
+        <!-- 發射順序對比 -->
+        <div id="order-card" data-rtab="trend" class="glass-card rounded-2xl p-5 space-y-3"></div>
 
         <!-- 圖 6 (原圖 4：怎麼贏、怎麼輸) -->
         <div data-rtab="trend" class="glass-card rounded-2xl p-5 space-y-3">
@@ -1273,6 +1304,7 @@
         selectedMy: '飛龍凌空 1-60 J',
         selectedOpp: '魔導神杖 4-55 LO',
         selectedLaunch: '',
+        selectedOrder: '',
         selectedStadium: '',
         setTarget: 0,
         currentSet: { myPts: 0, oppPts: 0 },
@@ -1281,6 +1313,7 @@
         filterMy: 'ALL',
         filterOpp: 'ALL',
         filterLaunch: 'ALL',
+        filterOrder: 'ALL',
         filterStadium: '正版盤',
         reportPerspective: 'my',
         activeTab: 'record'
@@ -1320,6 +1353,7 @@
             if (parsed.currentSet && typeof parsed.currentSet.myPts === 'number') state.currentSet = parsed.currentSet;
             if (Array.isArray(parsed.records)) {
               state.records = parsed.records;
+              if (migrateLaunchOrder(state.records)) saveState();
               syncTestersFromRecords();
               return;
             }
@@ -1327,6 +1361,14 @@
         } catch (e) {}
         state.records = createDec10Records();
         syncTestersFromRecords();
+      }
+
+      // 舊紀錄（新增「發射順序」前）沒有 launchOrder 欄位 → 一律視為「同時」
+      // 之後選「不記」的紀錄是空字串，不會被改動
+      function migrateLaunchOrder(list) {
+        let changed = false;
+        list.forEach(r => { if (r && r.launchOrder === undefined) { r.launchOrder = '同時'; changed = true; } });
+        return changed;
       }
 
       function saveState() {
@@ -1479,7 +1521,8 @@
           ptsAgainst: r.ptsFor,
           winByFinish: r.lossByFinish ? { ...r.lossByFinish } : null,
           lossByFinish: r.winByFinish ? { ...r.winByFinish } : null,
-          setResult: r.setResult === 'win' ? 'loss' : (r.setResult === 'loss' ? 'win' : r.setResult)
+          setResult: r.setResult === 'win' ? 'loss' : (r.setResult === 'loss' ? 'win' : r.setResult),
+          launchOrder: r.launchOrder === '先射' ? '後射' : (r.launchOrder === '後射' ? '先射' : r.launchOrder)
         };
       }
 
@@ -1514,6 +1557,8 @@
           } else if (state.filterLaunch !== 'ALL' && r.launchStyle !== state.filterLaunch) {
             return false;
           }
+          if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
+          if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
           if (state.filterStadium === 'EMPTY') {
             if (r.stadium) return false;
           } else if (state.filterStadium !== 'ALL' && r.stadium !== state.filterStadium) {
@@ -1569,6 +1614,8 @@
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
+          if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
           if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
           return true;
@@ -1617,6 +1664,7 @@
         fMySel.value = state.filterMy;
         fOppSel.value = state.filterOpp;
         document.getElementById('filter-launch').value = state.filterLaunch;
+        document.getElementById('filter-order').value = state.filterOrder;
         document.querySelectorAll('.stadium-filter-btn').forEach(b => {
           b.classList.toggle('launch-pill-active', b.dataset.filterStadium === state.filterStadium);
         });
@@ -1746,6 +1794,9 @@
           const launchBadge = r.launchStyle
             ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">${escapeHtml(r.launchStyle)}</span>`
             : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 text-[10px]">手法未記</span>`;
+          const orderBadge = r.launchOrder
+            ? `<span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30 text-[10px] font-semibold">${escapeHtml(r.launchOrder)}</span>`
+            : '';
           const stadiumBadge = r.stadium
             ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 text-[10px] font-semibold">${escapeHtml(r.stadium)}</span>`
             : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 text-[10px]">盤面未記</span>`;
@@ -1778,6 +1829,7 @@
                   <span class="text-xs text-slate-300 truncate">${escapeHtml(r.oppBey)}</span>
                   ${testerBadge}
                   ${launchBadge}
+                  ${orderBadge}
                   ${stadiumBadge}
                   ${setBadge}
                 </div>
@@ -1992,6 +2044,8 @@
           if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
+          if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
           if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
           return true;
@@ -2302,6 +2356,8 @@
           if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
+          if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
           if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
           return true;
@@ -2443,6 +2499,7 @@
         renderMatchupTable(filtered);
         renderInsights(filtered, stats);
         renderLeaderboard(filtered);
+        renderOrderCard(filtered);
         renderHeatmap(filtered);
         applyReportTab();
         lucide.createIcons();
@@ -2462,6 +2519,7 @@
         if (state.filterMy !== 'ALL') act.push(`我方：${formatFilterMyLabel(state.filterMy)}`);
         if (state.filterOpp !== 'ALL') act.push(`對手：${formatFilterMyLabel(state.filterOpp)}`);
         if (state.filterLaunch !== 'ALL') act.push(`手法：${state.filterLaunch === 'EMPTY' ? '未記錄' : state.filterLaunch}`);
+        if (state.filterOrder !== 'ALL') act.push(`順序：${state.filterOrder === 'EMPTY' ? '未記錄' : state.filterOrder}`);
         if (state.filterStadium !== 'ALL') act.push(`盤面：${state.filterStadium === 'EMPTY' ? '未記錄' : state.filterStadium}`);
         if ((state.reportPerspective || 'my') === 'opp') act.push('視角：對打陀螺');
         const optHtml = [0, 5, 10, 20, 30].map(v => `<option value="${v}" ${v === minN ? 'selected' : ''}>${v === 0 ? '不限' : v + ' 局'}</option>`).join('');
@@ -2773,6 +2831,60 @@
         document.getElementById('config-backdrop').addEventListener('click', close);
       })();
 
+
+      // ===== 發射順序（先射 / 後射 / 同時）對比 =====
+      const ORDER_TYPES = ['先射', '後射', '同時'];
+      function renderOrderCard(filtered) {
+        const el = document.getElementById('order-card');
+        if (!el) return;
+        const tagged = filtered.filter(r => ORDER_TYPES.includes(r.launchOrder));
+        const head = `<div><h3 class="text-sm sm:text-base font-bold text-white">發射順序對比（先射／後射／同時）</h3>
+          <p class="text-xs text-slate-400 mt-0.5">只計算有記錄順序的對局；依目前篩選條件與視角計算</p></div>`;
+        if (!tagged.length) {
+          el.innerHTML = head + '<div class="text-sm text-slate-500">還沒有記錄發射順序的對局。在記錄頁的「順序」選先射、後射或同時後再記錄，這裡就會出現比較。</div>';
+          return;
+        }
+        const cellOf = (st) => st.decided === 0 ? '<span class="text-slate-600">–</span>'
+          : `<div class="font-bold ${st.decided < 5 ? 'text-slate-500' : 'text-cyan-300'}">${st.winRate.toFixed(0)}%</div><div class="text-[10px] text-slate-400">${st.wins}-${st.losses}</div>`;
+        const overall = ORDER_TYPES.map(o => ({ o, st: computeStats(tagged.filter(r => r.launchOrder === o)) }));
+        const overallRows = overall.map(x => `<tr>
+            <td class="py-1.5 px-2 font-bold text-white">${x.o}</td>
+            <td class="py-1.5 px-2 text-center">${x.st.wins}-${x.st.losses}${x.st.draws ? '-' + x.st.draws : ''}</td>
+            <td class="py-1.5 px-2 text-center font-semibold text-cyan-300">${x.st.decided ? x.st.winRate.toFixed(0) + '%' : '–'}</td>
+            <td class="py-1.5 px-2 text-center text-slate-300 whitespace-nowrap">${x.st.decided ? x.st.lo.toFixed(0) + '–' + x.st.hi.toFixed(0) + '%' : '–'}</td>
+            <td class="py-1.5 px-2 text-center ${x.st.perRound >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${x.st.totalRounds ? fmtNet(x.st) : '–'}</td>
+          </tr>`).join('');
+        const byCombo = {};
+        tagged.forEach(r => { (byCombo[r.myBey] = byCombo[r.myBey] || []).push(r); });
+        const combos = Object.entries(byCombo).map(([name, list]) => {
+          const per = {};
+          ORDER_TYPES.forEach(o => { per[o] = computeStats(list.filter(r => r.launchOrder === o)); });
+          const total = list.reduce((a, r) => a + (Number(r.wins) || 0) + (Number(r.losses) || 0), 0);
+          const ok = ORDER_TYPES.filter(o => per[o].decided >= 5);
+          let best = '';
+          if (ok.length >= 2) {
+            const sorted = ok.slice().sort((a, b) => rankCmp(per[a], per[b]));
+            const a = per[sorted[0]], b = per[sorted[1]];
+            best = a.lo > b.hi ? `<span class="text-emerald-300">${sorted[0]}明顯較好</span>` : '<span class="text-amber-300">差距不明顯</span>';
+          } else best = '<span class="text-slate-500">樣本不足</span>';
+          return { name, per, total, best };
+        }).sort((a, b) => b.total - a.total).slice(0, 12);
+        const comboRows = combos.map(c => `<tr>
+            <td class="py-1.5 px-2 font-bold text-white whitespace-nowrap">${escapeHtml(c.name)}</td>
+            ${ORDER_TYPES.map(o => `<td class="py-1.5 px-2 text-center">${cellOf(c.per[o])}</td>`).join('')}
+            <td class="py-1.5 px-2 text-center text-[11px] whitespace-nowrap">${c.best}</td>
+          </tr>`).join('');
+        el.innerHTML = head + `
+          <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
+            <thead><tr class="text-slate-400 border-b border-slate-700"><th class="py-1 px-2">順序</th><th class="py-1 px-2 text-center">勝-敗</th><th class="py-1 px-2 text-center">勝率</th><th class="py-1 px-2 text-center">95%區間</th><th class="py-1 px-2 text-center">每局淨分</th></tr></thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-200">${overallRows}</tbody></table></div>
+          <div class="text-xs font-bold text-slate-300 pt-2">各配置在不同順序下的勝率</div>
+          <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
+            <thead><tr class="text-slate-400 border-b border-slate-700"><th class="py-1 px-2">配置</th>${ORDER_TYPES.map(o => `<th class="py-1 px-2 text-center">${o}</th>`).join('')}<th class="py-1 px-2 text-center">判斷</th></tr></thead>
+            <tbody class="divide-y divide-slate-800/80">${comboRows}</tbody></table></div>
+          <p class="text-[11px] text-slate-500">灰色＝不到 5 局；「判斷」需要至少兩種順序各 5 局以上，且 95% 區間不重疊才算明顯。</p>`;
+      }
+
       function renderTesterChartAndTable() {
         const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
           if (state.filterDate !== 'ALL' && r.date !== state.filterDate) return false;
@@ -2780,6 +2892,8 @@
           if (!matchesFilterMy(r.oppBey, state.filterOpp)) return false;
           if (state.filterLaunch === 'EMPTY' && r.launchStyle) return false;
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
+          if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
+          if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
           if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
           return true;
@@ -2930,6 +3044,10 @@
         if (!oldMy && !oldOpp) return;
         state.selectedMy = oldOpp;
         state.selectedOpp = oldMy;
+        if (state.selectedOrder === '先射' || state.selectedOrder === '後射') {
+          state.selectedOrder = state.selectedOrder === '先射' ? '後射' : '先射';
+          document.querySelectorAll('.order-btn').forEach(b => b.classList.toggle('launch-pill-active', b.dataset.order === state.selectedOrder));
+        }
         [state.selectedMy, state.selectedOpp].forEach(name => {
           if (name && !state.combos.some(c => c.name === name)) {
             state.combos.push({ name, type: 'both' });
@@ -2955,6 +3073,14 @@
         btn.addEventListener('click', () => {
           state.selectedLaunch = btn.dataset.launch;
           document.querySelectorAll('.launch-btn').forEach(b => b.classList.remove('launch-pill-active'));
+          btn.classList.add('launch-pill-active');
+        });
+      });
+
+      document.querySelectorAll('.order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedOrder = btn.dataset.order;
+          document.querySelectorAll('.order-btn').forEach(b => b.classList.remove('launch-pill-active'));
           btn.classList.add('launch-pill-active');
         });
       });
@@ -3175,6 +3301,7 @@
           ptsAgainst: side === 'loss' ? pts : 0,
           finish: finish || '',
           launchStyle: state.selectedLaunch,
+          launchOrder: state.selectedOrder,
           stadium: state.selectedStadium,
           setTarget: state.setTarget || 0,
           setResult,
@@ -3360,6 +3487,7 @@
         initBatchCustomSide('opp');
 
         document.getElementById('batch-edit-launch').value = '__keep__';
+        document.getElementById('batch-edit-order').value = '__keep__';
         document.getElementById('batch-edit-stadium').value = '__keep__';
         batchNoteMode.value = '__keep__';
         batchNoteInput.value = '';
@@ -3388,6 +3516,7 @@
           return;
         }
         const newLaunch = document.getElementById('batch-edit-launch').value;
+        const newOrder = document.getElementById('batch-edit-order').value;
         const newStadium = document.getElementById('batch-edit-stadium').value;
         const noteMode = batchNoteMode.value;
         const newNote = batchNoteInput.value.trim();
@@ -3398,6 +3527,7 @@
           newMy !== '__keep__' ||
           newOpp !== '__keep__' ||
           newLaunch !== '__keep__' ||
+          newOrder !== '__keep__' ||
           newStadium !== '__keep__' ||
           noteMode !== '__keep__'
         );
@@ -3413,6 +3543,7 @@
           if (newMy !== '__keep__') r.myBey = newMy;
           if (newOpp !== '__keep__') r.oppBey = newOpp;
           if (newLaunch !== '__keep__') r.launchStyle = newLaunch;
+          if (newOrder !== '__keep__') r.launchOrder = newOrder;
           if (newStadium !== '__keep__') r.stadium = newStadium;
           if (noteMode === 'set') r.note = newNote;
           else if (noteMode === 'clear') r.note = '';
@@ -3484,6 +3615,7 @@
       document.getElementById('filter-my-bey').addEventListener('change', (e) => { state.filterMy = e.target.value; populateSelects(); renderReportView(); });
       document.getElementById('filter-opp-bey').addEventListener('change', (e) => { state.filterOpp = e.target.value; renderReportView(); });
       document.getElementById('filter-launch').addEventListener('change', (e) => { state.filterLaunch = e.target.value; populateSelects(); renderReportView(); });
+      document.getElementById('filter-order').addEventListener('change', (e) => { state.filterOrder = e.target.value; populateSelects(); renderReportView(); });
       document.querySelectorAll('.stadium-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.filterStadium = btn.dataset.filterStadium;
@@ -3498,6 +3630,7 @@
         state.filterMy = 'ALL';
         state.filterOpp = 'ALL';
         state.filterLaunch = 'ALL';
+        state.filterOrder = 'ALL';
         state.filterStadium = 'ALL';
         populateSelects();
         renderReportView();
@@ -3687,6 +3820,7 @@
               if (Array.isArray(data.combos)) state.combos = data.combos;
               if (Array.isArray(data.testers)) state.testers = data.testers;
               state.records = data.records;
+              migrateLaunchOrder(state.records);
               syncTestersFromRecords();
               saveState();
               renderAll();
