@@ -1629,12 +1629,14 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
       }
 
       // ===== 上方提示條：日期修正、備份提醒 =====
-      const BACKUP_KEY = 'beyblade_x_backup', DATEFIX_KEY = 'beyblade_x_datefix';
+      const BACKUP_KEY = 'beyblade_x_backup';
       function dayOf(ts) { const d = new Date(Number(ts)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
       function clockOf(ts) { const d = new Date(Number(ts)); return Number(ts) ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''; }
-      // 舊版把日期寫死成 12/11，隔天之後打的也標成 12/11
-      function misdated() {
-        return state.records.filter(r => !r.isSummary && r.date === '2026-12-11' && Number(r.ts) && dayOf(r.ts) > '2026-12-11' && dayOf(r.ts) < '2026-12-20');
+      // 舊版把日期寫死成 12/11，隔天之後打的也標成 12/11：照記錄當下的時間直接改對，回傳改了幾局
+      function fixDates() {
+        const bad = state.records.filter(r => !r.isSummary && r.date === '2026-12-11' && Number(r.ts) && dayOf(r.ts) > '2026-12-11' && dayOf(r.ts) < '2026-12-20');
+        bad.forEach(r => { r.date = dayOf(r.ts); });
+        return bad.length;
       }
       // 舊版會幫新使用者塞 17 筆範例；改過測試者名字的是真的紀錄，不算
       const DEMO_KEY = 'beyblade_x_demo';
@@ -1649,12 +1651,6 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         const demo = store.get(DEMO_KEY) === 'keep' ? [] : demoRows();
         if (demo.length) {
           el.innerHTML = `<div class="nt"><span>有 <b>${demo.length} 筆內建的 12/10 範例資料</b>${demo.length < state.records.length ? '混在你的紀錄裡，會影響分析。' : '，不是你打的。'}</span><button type="button" data-nt="nodemo" class="nt-go">刪掉範例</button><button type="button" data-nt="keepdemo">留著</button></div>`;
-          return;
-        }
-        const bad = store.get(DATEFIX_KEY) === 'no' ? [] : misdated();
-        if (bad.length) {
-          const days = Array.from(new Set(bad.map(r => dayOf(r.ts)))).sort().map(shortDate).join('、');
-          el.innerHTML = `<div class="nt"><span>有 <b>${bad.length} 局</b>標成 12/11，其實是 <b>${days}</b> 打的。</span><button type="button" data-nt="fixdate" class="nt-go">改成 ${days}</button><button type="button" data-nt="nofix">不用改</button></div>`;
           return;
         }
         const b = store.get(BACKUP_KEY), n = unsavedRounds(), last = lastSingle();
@@ -3494,6 +3490,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           }
         }
 
+        syncTodayIfNewDay();                     // 跨過半夜還在打：從這一局開始算新的一天
         state.records.push({
           id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           date: state.selectedDate || TODAY_STR,
@@ -3808,20 +3805,13 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         const b = e.target.closest('[data-nt]');
         if (!b) return;
         const act = b.dataset.nt;
-        if (act === 'fixdate') {
-          const bad = misdated();
-          bad.forEach(r => { r.date = dayOf(r.ts); });
-          saveState();
-          renderAll();
-          showToast(`已改好 ${bad.length} 局的日期`);
-        } else if (act === 'nodemo') {
+        if (act === 'nodemo') {
           const demo = new Set(demoRows().map(r => r.id));
           state.records = state.records.filter(r => !demo.has(r.id));
           saveState();
           renderAll();
           showToast(`已刪掉 ${demo.size} 筆範例`);
         } else if (act === 'keepdemo') store.set(DEMO_KEY, 'keep');
-        else if (act === 'nofix') store.set(DATEFIX_KEY, 'no');
         else if (act === 'backup') document.getElementById('btn-export-json').click();
         else if (act === 'later') store.set(BACKUP_KEY, { ...(store.get(BACKUP_KEY) || { t: Date.now() }), later: Date.now() + 864e5 });
         renderNotice();
@@ -4060,11 +4050,12 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         fixStadiumFilter();
         restoreSetup(true);
         store.set(BACKUP_KEY, { t: Date.now() });
+        const redated = fixDates(), also = redated ? `，${redated} 局的日期照實際時間改好了` : '';
         const seedNote = document.getElementById('seed-note');
         if (seedNote) seedNote.remove();
         saveState();
         renderAll();
-        showToast(keep ? `合併好了，新增 ${add.length} 筆，共 ${state.records.length} 筆` : `成功匯入 ${recs.length} 筆紀錄`);
+        showToast(keep ? `合併好了，新增 ${add.length} 筆，共 ${state.records.length} 筆${also}` : `成功匯入 ${recs.length} 筆紀錄${also}`);
       }
 
       // Export & Import JSON
@@ -4334,11 +4325,14 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
 
       loadState();
       fixStadiumFilter();
+      const redated = fixDates();
+      if (redated) saveState();
       const resumed = restoreSetup(false);
       if (state.fromSeed) showSeedNote();
       if (!store.get(BACKUP_KEY)) store.set(BACKUP_KEY, { t: Date.now() });      // 第一次用這版：從現在開始算還沒備份的局數
       renderAll();
       (function onOpen() {
+        if (redated) showToast(`${redated} 局的日期照實際時間改好了`);
         const last = lastSingle(), set = [state.selectedLaunch, state.selectedOrder, state.selectedStadium].filter(Boolean);
         if (resumed && last && set.length && Date.now() - (Number(last.ts) || 0) > 2 * 36e5) showToast(`沿用上次的設定：${set.join('・')}`);
         const standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
