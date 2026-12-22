@@ -12,9 +12,8 @@
   <link id="pwa-icon-link" rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230ea5e9'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='9' fill='white'/%3E%3C/svg%3E" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
   <link id="pwa-manifest" rel="manifest" href="" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -40,22 +39,51 @@
     .lb-row:active { background: rgba(30, 41, 59, 0.9); }
     .hm-cell { min-width: 3.4rem; text-align: center; line-height: 1.15; border-radius: 0.5rem; padding: 0.35rem 0.25rem; cursor: pointer; }
     /* ===== 記錄頁新版面 ===== */
-    .vs-card { display: flex; width: 100%; position: relative; border-radius: 1.6rem; overflow: hidden; border: 0; padding: 0; text-align: left; min-height: 9.5rem; background: #0b1230; }
-    .vs-side { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; padding: 1.1rem 1.2rem; min-width: 0; }
+    .vs-card { display: flex; width: 100%; position: relative; border-radius: 1.6rem; overflow: hidden; border: 0; padding: 0; text-align: left; min-height: 7.6rem; background: #0b1230; }
+    .vs-side { flex: 1; display: flex; flex-direction: column; gap: 0.05rem; padding: 0.8rem 1.1rem 1.1rem; min-width: 0; }
     .vs-side small { font-size: 0.78rem; font-weight: 700; opacity: 0.85; }
     .vs-side b { font-size: 1.15rem; font-weight: 800; color: #fff; line-height: 1.35; word-break: break-all; }
-    .vs-side i { font-size: 1.75rem; font-weight: 900; color: #fff; line-height: 1.2; font-style: italic; word-break: break-all; }
+    .vs-side i { font-size: 1.65rem; font-weight: 900; color: #fff; line-height: 1.2; font-style: italic; word-break: break-all; }
     .vs-my { background: linear-gradient(135deg, #2b4fa8, #1b2a63); border-top: 4px solid #4f7cf0; color: #aebdf5; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); margin-right: -1.2rem; padding-right: 2rem; }
     .vs-opp { background: linear-gradient(135deg, #5b2f48, #7a3a45); border-top: 4px solid #e0645c; color: #f2b3ad; text-align: right; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); margin-left: -1.2rem; padding-left: 2rem; align-items: flex-end; }
     .vs-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) skewX(-10deg); z-index: 2; background: #0b1230; border: 1px solid #2a3470; border-radius: 0.8rem; padding: 0.35rem 1rem; font-weight: 900; font-style: italic; color: #fff; font-size: 1.3rem; }
+    .vs-tip { position: absolute; left: 50%; bottom: 0.45rem; transform: translateX(-50%); z-index: 2; font-size: 0.68rem; color: rgba(255,255,255,0.62); white-space: nowrap; }
+    @media (max-width: 350px) { .vs-tip { display: none; } .vs-side i { font-size: 1.3rem; } .vs-badge { font-size: 1rem; padding: 0.3rem 0.7rem; } }
+    /* 測試建議卡 */
+    .sg { border-radius: 1.1rem; background: rgba(23, 31, 70, 0.9); border: 1px solid #25306a; padding: 0.7rem 0.85rem; }
+    .sg-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; font-size: 0.8rem; color: #94a3b8; }
+    .sg-top > * { white-space: nowrap; }
+    .sg-top b { color: #fff; font-size: 0.98rem; font-weight: 800; }
+    .sg-top em { margin-left: auto; font-style: normal; font-size: 0.72rem; color: #64748b; white-space: nowrap; }
+    .sg-sub { display: flex; align-items: center; font-size: 0.8rem; font-weight: 700; color: #94a3b8; margin-top: 0.5rem; padding-top: 0.3rem; border-top: 1px solid rgba(107, 123, 214, 0.22); }
+    .sg-row { display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left; padding: 0.42rem 0; background: transparent; border: 0; color: #fff; }
+    .sg-row + .sg-row { border-top: 1px solid rgba(107, 123, 214, 0.14); }
+    .sg-main { flex: 1; min-width: 0; }
+    .sg-main > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sg-name { font-size: 0.98rem; font-weight: 800; line-height: 1.45; }
+    .sg-kind { display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 0.02rem 0.4rem; border-radius: 0.4rem; margin-right: 0.4rem; vertical-align: 0.1em; background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+    .sg-kind.sg-new { background: rgba(34, 211, 238, 0.16); color: #67e8f9; }
+    .sg-main > .sg-foe { font-size: 0.8rem; color: #aab4d6; line-height: 1.5; white-space: normal; }
+    .sg-go { flex: none; text-align: center; }
+    .sg-go b { display: block; padding: 0.3rem 0.8rem; border-radius: 0.75rem; background: #2a3470; border: 1px solid #6b7bd6; font-size: 0.86rem; font-weight: 800; }
+    .sg-go small { display: block; font-size: 0.68rem; color: #94a3b8; margin-top: 0.1rem; }
+    .sg-row:active .sg-go b { background: #6b7bd6; }
+    .sg-more { margin-left: auto; padding: 0.4rem 0 0.4rem 1rem; background: transparent; border: 0; color: #9fb0ff; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+    .sg-note { font-size: 0.78rem; line-height: 1.6; color: #aab4d6; padding-top: 0.45rem; }
+    .sg-note b { color: #fff; }
+    .sg-live { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.86rem; color: #cbd5e1; }
+    .sg-live b { color: #fff; font-size: 1.02rem; font-weight: 800; }
+    .sg-live .sg-more { margin-top: -0.4rem; margin-bottom: -0.4rem; }
+    .sg-bar { height: 0.4rem; border-radius: 1rem; background: rgba(148, 163, 184, 0.18); overflow: hidden; margin-top: 0.45rem; }
+    .sg-bar i { display: block; height: 100%; border-radius: 1rem; background: #6b7bd6; }
     .seg-row { display: flex; align-items: center; gap: 0.9rem; }
     .seg-label { width: 2.6rem; color: #94a3b8; font-weight: 700; font-size: 0.95rem; }
-    .seg { display: flex; gap: 0.15rem; padding: 0.25rem; border-radius: 1.1rem; background: rgba(23, 31, 70, 0.9); border: 1px solid #25306a; }
-    .seg button { padding: 0.55rem 0.85rem; border-radius: 0.85rem; font-weight: 700; font-size: 0.95rem; color: #aab4d6; background: transparent; border: 1px solid transparent; white-space: nowrap; }
+    .seg { display: flex; gap: 0.15rem; padding: 0.18rem; border-radius: 1.1rem; background: rgba(23, 31, 70, 0.9); border: 1px solid #25306a; }
+    .seg button { padding: 0.36rem 0.85rem; border-radius: 0.85rem; font-weight: 700; font-size: 0.95rem; color: #aab4d6; background: transparent; border: 1px solid transparent; white-space: nowrap; }
     .seg button.launch-pill-active { background: #2a3470; color: #fff; border-color: #6b7bd6; box-shadow: none; }
     .fb-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; color: #cbd5e1; font-size: 1rem; margin-bottom: 0.2rem; }
     .fb-bar { width: 1.6rem; height: 0.5rem; border-radius: 0.2rem; transform: skewX(-20deg); display: inline-block; }
-    .fb { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.9rem 0.9rem; border-radius: 0.9rem 0.9rem 0.2rem 0.9rem; text-align: left; border: 1px solid #25306a; border-top-width: 3px; background: #151d46; color: #fff; transition: transform .12s; }
+    .fb { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.55rem 0.85rem; border-radius: 0.9rem 0.9rem 0.2rem 0.9rem; text-align: left; border: 1px solid #25306a; border-top-width: 3px; background: #151d46; color: #fff; transition: transform .12s; }
     .fb:active { transform: scale(0.97); }
     .fb-ico { font-size: 1.5rem; width: 1.8rem; text-align: center; flex: none; }
     .fb-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
@@ -67,7 +95,7 @@
     .fb-loss .fb-pts { color: #f0b429; }
     .fb-win.fb-spin { background: linear-gradient(135deg, #1f5a52, #1c3a45); } .fb-win.fb-over { background: linear-gradient(135deg, #25498f, #20315f); }
     .fb-win.fb-burst { background: linear-gradient(135deg, #6a2a55, #46264a); } .fb-win.fb-xtreme { background: linear-gradient(135deg, #6a5530, #473b32); }
-    .act-btn { padding: 0.9rem 0.5rem; border-radius: 1.1rem; background: #151d46; border: 1px solid #25306a; color: #fff; font-weight: 800; font-size: 1rem; }
+    .act-btn { padding: 0.7rem 0.5rem; border-radius: 1.1rem; background: #151d46; border: 1px solid #25306a; color: #fff; font-weight: 800; font-size: 1rem; }
     .more-cond { border-top: 1px solid #25306a; padding-top: 0.8rem; }
     .more-cond summary { cursor: pointer; color: #94a3b8; font-weight: 700; font-size: 0.9rem; }
     #config-sheet.hidden { display: none; }
@@ -114,6 +142,8 @@
       animation: beySpinFast 0.45s linear infinite;
     }
   </style>
+  <!-- Tailwind 3.4.17 編譯好的樣式（直接內嵌，不用再連外部網站） -->
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-0{bottom:0}.bottom-1{bottom:.25rem}.left-0{left:0}.right-4{right:1rem}.top-0{top:0}.top-1{top:.25rem}.top-4{top:1rem}.z-50{z-index:50}.z-\[70\]{z-index:70}.col-span-2{grid-column:span 2/span 2}.-my-1{margin-top:-.25rem;margin-bottom:-.25rem}.mx-1\.5{margin-left:.375rem;margin-right:.375rem}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:.25rem;margin-bottom:.25rem}.my-1\.5{margin-top:.375rem;margin-bottom:.375rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2{height:.5rem}.h-24{height:6rem}.h-28{height:7rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-72{height:18rem}.h-auto{height:auto}.max-h-80{max-height:20rem}.max-h-\[65vh\]{max-height:65vh}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-52{width:13rem}.w-6{width:1.5rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-full{min-width:100%}.max-w-6xl{max-width:72rem}.max-w-\[160px\]{max-width:160px}.max-w-\[180px\]{max-width:180px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-y-1{row-gap:.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-800\/80>:not([hidden])~:not([hidden]){border-color:rgba(30,41,59,.8)}.self-end{align-self:flex-end}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-2{border-left-width:2px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-amber-400\/40{border-color:rgba(251,191,36,.4)}.border-amber-400\/50{border-color:rgba(251,191,36,.5)}.border-amber-400\/70{border-color:rgba(251,191,36,.7)}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-500\/40{border-color:rgba(245,158,11,.4)}.border-cyan-400\/50{border-color:rgba(34,211,238,.5)}.border-cyan-500\/30{border-color:rgba(6,182,212,.3)}.border-cyan-500\/40{border-color:rgba(6,182,212,.4)}.border-cyan-500\/50{border-color:rgba(6,182,212,.5)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/50{border-color:rgba(52,211,153,.5)}.border-emerald-400\/60{border-color:rgba(52,211,153,.6)}.border-emerald-400\/85{border-color:rgba(52,211,153,.85)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-indigo-500\/30{border-color:rgba(99,102,241,.3)}.border-indigo-500\/40{border-color:rgba(99,102,241,.4)}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-400\/30{border-color:rgba(251,113,133,.3)}.border-rose-400\/50{border-color:rgba(251,113,133,.5)}.border-rose-400\/60{border-color:rgba(251,113,133,.6)}.border-rose-500\/20{border-color:rgba(244,63,94,.2)}.border-rose-500\/30{border-color:rgba(244,63,94,.3)}.border-rose-500\/85{border-color:rgba(244,63,94,.85)}.border-sky-500\/20{border-color:rgba(14,165,233,.2)}.border-sky-500\/30{border-color:rgba(14,165,233,.3)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-slate-600\/80{border-color:rgba(71,85,105,.8)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-700\/70{border-color:rgba(51,65,85,.7)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-slate-800\/80{border-color:rgba(30,41,59,.8)}.border-slate-800\/90{border-color:rgba(30,41,59,.9)}.border-teal-500\/30{border-color:rgba(20,184,166,.3)}.border-violet-500\/30{border-color:rgba(139,92,246,.3)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}.bg-amber-500\/25{background-color:rgba(245,158,11,.25)}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.bg-cyan-500\/10{background-color:rgba(6,182,212,.1)}.bg-cyan-500\/15{background-color:rgba(6,182,212,.15)}.bg-cyan-500\/20{background-color:rgba(6,182,212,.2)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-500\/25{background-color:rgba(16,185,129,.25)}.bg-emerald-600\/95{background-color:rgba(5,150,105,.95)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-indigo-500\/20{background-color:rgba(99,102,241,.2)}.bg-rose-500\/15{background-color:rgba(244,63,94,.15)}.bg-rose-500\/20{background-color:rgba(244,63,94,.2)}.bg-rose-500\/25{background-color:rgba(244,63,94,.25)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-600\/85{background-color:rgba(225,29,72,.85)}.bg-rose-600\/95{background-color:rgba(225,29,72,.95)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-500\/20{background-color:rgba(14,165,233,.2)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-sky-600\/85{background-color:rgba(2,132,199,.85)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-800\/80{background-color:rgba(30,41,59,.8)}.bg-slate-800\/90{background-color:rgba(30,41,59,.9)}.bg-slate-800\/95{background-color:rgba(30,41,59,.95)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}.bg-slate-900\/75{background-color:rgba(15,23,42,.75)}.bg-slate-900\/80{background-color:rgba(15,23,42,.8)}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/40{background-color:rgba(2,6,23,.4)}.bg-slate-950\/50{background-color:rgba(2,6,23,.5)}.bg-slate-950\/75{background-color:rgba(2,6,23,.75)}.bg-slate-950\/85{background-color:rgba(2,6,23,.85)}.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}.bg-teal-500\/20{background-color:rgba(20,184,166,.2)}.bg-violet-500\/20{background-color:rgba(139,92,246,.2)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgba(245,158,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgba(34,211,238,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgba(6,182,212,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-rose-500{--tw-gradient-to:#f43f5e var(--tw-gradient-to-position)}.object-contain{-o-object-fit:contain;object-fit:contain}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:.25rem}.pb-2{padding-bottom:.5rem}.pb-3{padding-bottom:.75rem}.pl-1{padding-left:.25rem}.pl-3{padding-left:.75rem}.pr-1{padding-right:.25rem}.pr-2{padding-right:.5rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.align-bottom{vertical-align:bottom}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-teal-300{--tw-text-opacity:1;color:rgb(94 234 212/var(--tw-text-opacity,1))}.text-teal-400{--tw-text-opacity:1;color:rgb(45 212 191/var(--tw-text-opacity,1))}.text-violet-300{--tw-text-opacity:1;color:rgb(196 181 253/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::-moz-placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139/var(--tw-placeholder-opacity,1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139/var(--tw-placeholder-opacity,1))}.accent-rose-500{accent-color:#f43f5e}.opacity-50{opacity:.5}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-\[0_0_50px_rgba\(245\2c 158\2c 11\2c 0\.45\)\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_50px_rgba\(245\2c 158\2c 11\2c 0\.45\)\]{--tw-shadow:0 0 50px rgba(245,158,11,.45);--tw-shadow-colored:0 0 50px var(--tw-shadow-color)}.shadow-\[0_0_60px_rgba\(16\2c 185\2c 129\2c 0\.55\)\]{--tw-shadow:0 0 60px rgba(16,185,129,.55);--tw-shadow-colored:0 0 60px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_60px_rgba\(244\2c 63\2c 94\2c 0\.55\)\]{--tw-shadow:0 0 60px rgba(244,63,94,.55);--tw-shadow-colored:0 0 60px var(--tw-shadow-color)}.shadow-\[0_0_60px_rgba\(244\2c 63\2c 94\2c 0\.55\)\],.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-cyan-500\/20{--tw-shadow-color:rgba(6,182,212,.2);--tw-shadow:var(--tw-shadow-colored)}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.drop-shadow-\[0_0_18px_rgba\(245\2c 158\2c 11\2c 0\.45\)\]{--tw-drop-shadow:drop-shadow(0 0 18px rgba(245,158,11,.45))}.drop-shadow-\[0_0_18px_rgba\(245\2c 158\2c 11\2c 0\.45\)\],.drop-shadow-\[0_0_20px_rgba\(251\2c 191\2c 36\2c 0\.4\)\]{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_20px_rgba\(251\2c 191\2c 36\2c 0\.4\)\]{--tw-drop-shadow:drop-shadow(0 0 20px rgba(251,191,36,.4))}.drop-shadow-\[0_0_20px_rgba\(52\2c 211\2c 153\2c 0\.4\)\]{--tw-drop-shadow:drop-shadow(0 0 20px rgba(52,211,153,.4))}.drop-shadow-\[0_0_20px_rgba\(52\2c 211\2c 153\2c 0\.4\)\],.drop-shadow-\[0_0_20px_rgba\(56\2c 189\2c 248\2c 0\.45\)\]{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_0_20px_rgba\(56\2c 189\2c 248\2c 0\.45\)\]{--tw-drop-shadow:drop-shadow(0 0 20px rgba(56,189,248,.45))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.selection\:bg-cyan-500\/30 ::-moz-selection{background-color:rgba(6,182,212,.3)}.selection\:bg-cyan-500\/30 ::selection{background-color:rgba(6,182,212,.3)}.selection\:bg-cyan-500\/30::-moz-selection{background-color:rgba(6,182,212,.3)}.selection\:bg-cyan-500\/30::selection{background-color:rgba(6,182,212,.3)}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.hover\:bg-cyan-500\/30:hover{background-color:rgba(6,182,212,.3)}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-indigo-400:hover{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.hover\:bg-indigo-500\/30:hover{background-color:rgba(99,102,241,.3)}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-slate-800\/60:hover{background-color:rgba(30,41,59,.6)}.hover\:from-amber-400:hover{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgba(251,191,36,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.hover\:to-rose-400:hover{--tw-gradient-to:#fb7185 var(--tw-gradient-to-position)}.hover\:text-amber-200:hover{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.hover\:text-cyan-200:hover{--tw-text-opacity:1;color:rgb(165 243 252/var(--tw-text-opacity,1))}.hover\:text-cyan-300:hover{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.hover\:text-rose-400:hover{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.focus\:border-indigo-400:focus{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.focus\:border-purple-400:focus{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.focus\:border-rose-400:focus{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.focus\:border-sky-400:focus{--tw-border-opacity:1;border-color:rgb(56 189 248/var(--tw-border-opacity,1))}.focus\:border-teal-400:focus{--tw-border-opacity:1;border-color:rgb(45 212 191/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:h-72{height:18rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-cyan-500/30">
   <!-- Toast Container -->
@@ -377,7 +407,7 @@
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
     <!-- VIEW 1: RECORD PRACTICE -->
     <section id="view-record" class="space-y-5">
-      <div class="max-w-xl mx-auto space-y-5">
+      <div class="max-w-xl mx-auto space-y-3.5">
         <!-- VS 對戰卡：點一下選陀螺配置 -->
         <button id="vs-card" type="button" class="vs-card" aria-label="點選以更換陀螺配置">
           <span class="vs-side vs-my">
@@ -393,10 +423,14 @@
             <i id="vs-opp-code">–</i>
             <small id="vs-opp-type"></small>
           </span>
+          <span class="vs-tip">點卡片可更換</span>
         </button>
-        <div class="text-center text-[11px] text-slate-500 -mt-3">點上方卡片可更換我方／對手陀螺配置</div>
+
+        <!-- 測試建議：目前最強、下次該測哪一組 -->
+        <div id="suggest-card" class="sg"></div>
 
         <!-- 條件列 -->
+        <div class="space-y-2">
         <div class="seg-row"><span class="seg-label">射法</span>
           <div class="seg">
             <button type="button" data-launch="平射" class="launch-btn">平射</button>
@@ -426,6 +460,7 @@
             <button type="button" data-set-target="7" class="set-mode-btn">搶 7 分</button>
           </div>
         </div>
+        </div>
         <div id="set-scoreboard" class="hidden rounded-xl bg-slate-950/75 border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div>
                 <div class="text-[11px] text-slate-400">目前本場進度（目標 <span id="set-target-label" class="text-amber-300 font-bold">4</span> 分）</div>
@@ -440,14 +475,14 @@
 
         <!-- 勝負按鈕 -->
         <div class="grid grid-cols-2 gap-3 pt-1">
-          <div class="space-y-2.5">
+          <div class="space-y-2">
             <div class="fb-title"><span class="fb-bar" style="background:#4f7cf0"></span>我方獲勝</div>
             <button type="button" data-side="win" data-finish="Spin" data-pts="1" class="finish-btn fb fb-spin fb-win"><span class="fb-ico">↻</span><span class="fb-txt"><b>Spin</b><small>持久</small></span><span class="fb-pts">+1</span></button>
             <button type="button" data-side="win" data-finish="Over" data-pts="2" class="finish-btn fb fb-over fb-win"><span class="fb-ico">⤴</span><span class="fb-txt"><b>Over</b><small>擊飛</small></span><span class="fb-pts">+2</span></button>
             <button type="button" data-side="win" data-finish="Burst" data-pts="2" class="finish-btn fb fb-burst fb-win"><span class="fb-ico">✸</span><span class="fb-txt"><b>Burst</b><small>爆裂</small></span><span class="fb-pts">+2</span></button>
             <button type="button" data-side="win" data-finish="Xtreme" data-pts="3" class="finish-btn fb fb-xtreme fb-win"><span class="fb-ico">⚡</span><span class="fb-txt"><b>Xtreme</b><small>極限</small></span><span class="fb-pts">+3</span></button>
           </div>
-          <div class="space-y-2.5">
+          <div class="space-y-2">
             <div class="fb-title"><span class="fb-bar" style="background:#e0645c"></span>對手獲勝</div>
             <button type="button" data-side="loss" data-finish="Spin" data-pts="1" class="finish-btn fb fb-spin fb-loss"><span class="fb-ico">↻</span><span class="fb-txt"><b>Spin</b><small>持久</small></span><span class="fb-pts">+1</span></button>
             <button type="button" data-side="loss" data-finish="Over" data-pts="2" class="finish-btn fb fb-over fb-loss"><span class="fb-ico">⤴</span><span class="fb-txt"><b>Over</b><small>擊飛</small></span><span class="fb-pts">+2</span></button>
@@ -634,37 +669,24 @@
 
     <!-- VIEW 2: ANALYSIS REPORT & CHARTS -->
     <section id="view-report" class="hidden space-y-6">
-      <!-- Top-level Stadium Switcher (正版盤 vs 盜版盤) -->
-      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-violet-500/30">
-        <div class="flex items-center gap-2">
-          <i data-lucide="layers" class="w-4 h-4 text-violet-400"></i>
-          <span class="text-xs sm:text-sm font-bold text-white">戰鬥盤切換（最上層區分）</span>
-        </div>
+      <!-- 盤面切換＋篩選：其他篩選預設收起，讓分析內容先出現 -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 space-y-2.5">
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" data-filter-stadium="ALL" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">全部盤面</button>
           <button type="button" data-filter-stadium="正版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">正版盤</button>
           <button type="button" data-filter-stadium="盜版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
+          <button id="btn-toggle-filters" type="button" class="ml-auto px-1 py-1.5 text-xs font-bold text-cyan-300 whitespace-nowrap">篩選／匯出 ▾</button>
         </div>
-      </div>
-
-      <!-- Report Perspective Switcher (我方 vs 對打陀螺) -->
-      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-cyan-500/30">
-        <div class="flex items-center gap-2">
-          <i data-lucide="repeat" class="w-4 h-4 text-cyan-400"></i>
-          <div>
-            <span class="text-xs sm:text-sm font-bold text-white">分析主體視角</span>
-            <span class="hidden sm:inline text-[11px] text-slate-400 ml-1.5">可把「對打陀螺」切換成我方視角來分析</span>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div id="filter-banner" class="space-y-2"></div>
+        <div id="filter-more" class="hidden space-y-4 pt-3 border-t border-slate-800">
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-cyan-400">分析主體視角</div>
+            <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" data-perspective="my" class="perspective-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition launch-pill-active">我方紀錄視角</button>
           <button type="button" data-perspective="opp" class="perspective-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">對打陀螺視角（當作我方）</button>
         </div>
-      </div>
-
-      <!-- Filter Bar: Tester + Date + My Bey + Opp Bey + Launch Style -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label for="filter-tester" class="block text-xs font-semibold text-indigo-300 mb-1">測試者（單人 / 全部使用者）</label>
             <select id="filter-tester" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400"></select>
@@ -701,6 +723,11 @@
             </select>
           </div>
         </div>
+        <label class="text-xs text-slate-400 flex items-center gap-1.5">最少局數門檻（局數太少的配置不列入排名）
+          <select id="select-minn" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white">
+            <option value="0">不限</option><option value="5">5 局</option><option value="10">10 局</option><option value="20">20 局</option><option value="30">30 局</option>
+          </select>
+        </label>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
           <div class="text-xs text-slate-400">
             目前顯示：<span id="scope-summary-pill" class="font-bold text-cyan-300">Total 全部日期</span>
@@ -717,10 +744,8 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
-
-      <!-- 篩選提示條 + 最少局數門檻 -->
-      <div id="filter-banner" class="glass-card rounded-2xl p-3 sm:p-4 space-y-2 border-amber-500/30"></div>
 
       <!-- 報告分頁籤 -->
       <div id="report-tabs" class="flex gap-1.5 overflow-x-auto pb-1">
@@ -1360,11 +1385,26 @@
           }
         } catch (e) {}
         state.records = createDec10Records();
+        state.fromSeed = true;
         syncTestersFromRecords();
       }
 
       // 舊紀錄（新增「發射順序」前）沒有 launchOrder 欄位 → 一律視為「同時」
       // 之後選「不記」的紀錄是空字串，不會被改動
+      // 報告預設看正版盤；如果沒有正版盤的紀錄，就改看有紀錄的盤面，避免整頁空白
+      function fixStadiumFilter() {
+        const has = st => state.records.some(r => r.stadium === st);
+        if (state.filterStadium !== 'ALL' && !has(state.filterStadium)) state.filterStadium = ['正版盤', '盜版盤'].find(has) || 'ALL';
+      }
+      function showSeedNote() {
+        const main = document.querySelector('main');
+        if (!main || document.getElementById('seed-note')) return;
+        const n = document.createElement('div');
+        n.id = 'seed-note';
+        n.className = 'max-w-xl mx-auto rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200 leading-relaxed';
+        n.innerHTML = '<b>這裡沒有你的紀錄</b>，現在顯示的是內建的 12/10 資料。<br>從聊天點開檔案只是預覽，請改從你平常的網址打開。換新手機的話，用紀錄清單的「匯入」載入備份。';
+        main.insertBefore(n, main.firstChild);
+      }
       function migrateLaunchOrder(list) {
         let changed = false;
         list.forEach(r => { if (r && r.launchOrder === undefined) { r.launchOrder = '同時'; changed = true; } });
@@ -1703,6 +1743,7 @@
             cumEl.innerHTML = `<span class="font-bold text-white">「${escapeHtml(my)}」累計</span>${stad ? '（' + escapeHtml(stad) + '）' : ''}（對所有對手）：<strong class="text-emerald-300">${c.wins}勝 ${c.losses}敗</strong>，勝率 ${c.winRate.toFixed(0)}%，保守估計 ${c.lo.toFixed(0)}%，共 ${c.decided} 局${need}`;
           }
         }
+        renderSuggestCard();
       }
 
       const selectedLogIds = new Set();
@@ -1979,7 +2020,7 @@
           const hiddenN = allCombos.length - comboList.length;
           comboNote.textContent = (!passing.length && allCombos.length)
             ? `目前沒有配置達到 ${minN} 局，先顯示局數最多的前 12 組（僅供參考）`
-            : (hiddenN > 0 ? `已排除 ${hiddenN} 組局數不足 ${minN} 局的配置（避免「2 戰 2 勝＝100%」誤導）；可在上方調整門檻` : (comboList.length > 7 ? '配置較多，可左右滑動' : ''));
+            : (hiddenN > 0 ? `已排除 ${hiddenN} 組局數不足 ${minN} 局的配置（避免「2 戰 2 勝＝100%」誤導）；可在上方「篩選／匯出」調整門檻` : (comboList.length > 7 ? '配置較多，可左右滑動' : ''));
         }
 
         if (charts.comboRank) charts.comboRank.destroy();
@@ -2520,28 +2561,17 @@
         if (state.filterOpp !== 'ALL') act.push(`對手：${formatFilterMyLabel(state.filterOpp)}`);
         if (state.filterLaunch !== 'ALL') act.push(`手法：${state.filterLaunch === 'EMPTY' ? '未記錄' : state.filterLaunch}`);
         if (state.filterOrder !== 'ALL') act.push(`順序：${state.filterOrder === 'EMPTY' ? '未記錄' : state.filterOrder}`);
-        if (state.filterStadium !== 'ALL') act.push(`盤面：${state.filterStadium === 'EMPTY' ? '未記錄' : state.filterStadium}`);
         if ((state.reportPerspective || 'my') === 'opp') act.push('視角：對打陀螺');
-        const optHtml = [0, 5, 10, 20, 30].map(v => `<option value="${v}" ${v === minN ? 'selected' : ''}>${v === 0 ? '不限' : v + ' 局'}</option>`).join('');
-        const stadBtn = state.filterStadium !== 'ALL'
-          ? `<button type="button" data-banner-act="all-stadium" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 transition">顯示全部盤面</button>` : '';
-        const clearBtn = act.length
-          ? `<button type="button" data-banner-act="clear" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">清除所有篩選</button>` : '';
-        const noChart = window.__noChart ? `<div class="text-xs text-rose-300">⚠ 圖表程式庫未載入（可能離線或網路擋住），圖表暫不顯示；表格與記錄功能不受影響。</div>` : '';
+        const board = state.filterStadium === 'ALL' ? '全部盤面' : (state.filterStadium === 'EMPTY' ? '未記錄盤面' : state.filterStadium);
+        const btn = (a, t) => `<button type="button" data-banner-act="${a}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40">${t}</button>`;
+        const empty = stats.totalRounds === 0 && total > 0;
         el.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs sm:text-sm text-slate-200">
-              ${act.length ? `<span class="font-bold text-amber-300">已套用篩選</span>：${act.map(escapeHtml).join('・')}` : '<span class="font-bold text-emerald-300">未套用任何篩選</span>'}
-              <span class="text-slate-400">｜顯示 ${stats.totalRounds} 局／全部 ${total} 局${hidden > 0 ? `（<strong class="text-amber-300">隱藏 ${hidden} 局</strong>）` : ''}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${stadBtn}${clearBtn}
-              <label class="text-xs text-slate-400 flex items-center gap-1.5">最少局數門檻
-                <select id="select-minn" class="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white">${optHtml}</select>
-              </label>
-            </div>
-          </div>
-          ${noChart}`;
+          <div class="text-xs text-slate-300">${escapeHtml(board)}・<strong class="text-white">${stats.totalRounds} 局</strong>${hidden > 0 && !empty ? `<span class="text-slate-500">（另有 ${hidden} 局沒顯示）</span>` : ''}${act.length ? `<br><span class="text-amber-300">已篩選</span> ${act.map(escapeHtml).join('・')}` : ''}</div>
+          ${empty ? `<div class="text-sm font-bold text-amber-300">這個條件下沒有紀錄，所以下面是空的。你一共有 ${total} 局，按下面的按鈕就會出現。</div>` : ''}
+          ${empty || act.length ? `<div class="flex flex-wrap gap-2">${empty ? btn('clear', '顯示全部紀錄') : btn('clear', '清除篩選')}</div>` : ''}
+          ${window.__noChart ? '<div class="text-xs text-rose-300">⚠ 圖表程式庫沒有載入（可能是離線或預覽），圖表暫時不顯示；排行榜、表格和記錄都正常。</div>' : ''}`;
+        const mn = document.getElementById('select-minn');
+        if (mn) mn.value = String([0, 5, 10, 20, 30].includes(minN) ? minN : 10);
       }
 
       function renderConclusionCard(filtered) {
@@ -2572,10 +2602,7 @@
         best.list.forEach(r => { oppCnt[r.oppBey] = (oppCnt[r.oppBey] || 0) + (Number(r.wins) || 0) + (Number(r.losses) || 0) + (Number(r.draws) || 0); });
         const solid = Object.values(oppCnt).filter(v => v >= 5).length;
         lines.push(`<div class="text-sm text-slate-300">對手覆蓋：已對 ${Object.keys(oppCnt).length} 種對手出賽，其中 ${solid} 種達 5 局以上。</div>`);
-        const totalOpp = {};
-        filtered.forEach(r => { totalOpp[r.oppBey] = (totalOpp[r.oppBey] || 0) + (Number(r.wins) || 0) + (Number(r.losses) || 0) + (Number(r.draws) || 0); });
-        const todo = Object.entries(totalOpp).filter(([o]) => (oppCnt[o] || 0) < 5).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([o]) => `${escapeHtml(o)}（目前 ${oppCnt[o] || 0} 局）`);
-        if (todo.length) lines.push(`<div class="text-sm text-sky-300">建議下一步：用「${escapeHtml(best.name)}」多打 ${todo.join('、')}，確認它不是只贏特定對手。</div>`);
+        lines.push('<div class="text-sm text-sky-300">下次要測哪一組，看「記錄對戰」頁的建議。</div>');
         if (note) lines.push(`<div class="text-xs text-slate-400">${escapeHtml(note)}</div>`);
         el.innerHTML = `<div class="flex items-center gap-2 mb-2"><i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i><span class="text-xs font-bold text-emerald-300">自動結論（依目前篩選條件，以勝率下限排序）</span></div><div class="space-y-1.5">${lines.join('')}</div>`;
       }
@@ -2647,16 +2674,19 @@
         el.addEventListener('click', (e) => {
           const b = e.target.closest('[data-banner-act]');
           if (!b) return;
-          if (b.dataset.bannerAct === 'all-stadium') { state.filterStadium = 'ALL'; populateSelects(); renderReportView(); }
-          else if (b.dataset.bannerAct === 'clear') { document.getElementById('btn-reset-filter').click(); }
-        });
-        el.addEventListener('change', (e) => {
-          if (e.target && e.target.id === 'select-minn') {
-            minN = Number(e.target.value) || 0;
-            try { localStorage.setItem('beyblade_x_minn', String(minN)); } catch (err) {}
-            renderReportView();
+          if (b.dataset.bannerAct === 'clear') {
+            const keep = state.filterStadium;                 // 清除其他篩選，但留在目前的盤面（除非這個盤面沒有紀錄）
+            document.getElementById('btn-reset-filter').click();
+            if (state.records.some(r => r.stadium === keep)) { state.filterStadium = keep; populateSelects(); renderReportView(); }
           }
         });
+        document.getElementById('select-minn').addEventListener('change', (e) => {
+          minN = Number(e.target.value) || 0;
+          try { localStorage.setItem('beyblade_x_minn', String(minN)); } catch (err) {}
+          renderReportView();
+        });
+        const tg = document.getElementById('btn-toggle-filters'), more = document.getElementById('filter-more');
+        tg.addEventListener('click', () => { tg.textContent = more.classList.toggle('hidden') ? '篩選／匯出 ▾' : '收起 ▴'; });
       })();
 
 
@@ -2800,7 +2830,8 @@
           if (!c) return;
           state.filterMy = c.dataset.hmMy; state.filterOpp = c.dataset.hmOpp;
           populateSelects(); renderReportView();
-          showToast('已鎖定該對位（要取消請按上方「清除所有篩選」或把我方／對手改回全部）');
+          showToast('已鎖定該對位，要取消請按上方的「清除篩選」');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       })();
 
@@ -2808,9 +2839,9 @@
       // ===== 記錄頁：VS 卡片與陀螺配置面板 =====
       function renderVsCard() {
         const set = (side, name, bitSelId) => {
-          const p = parseComboParts(name || '');
-          const blade = p.blade && p.blade !== '未標註' ? p.blade : (name || '–');
-          const code = (p.ratchet && p.ratchet !== '未標註' ? p.ratchet : '') + (p.bit && p.bit !== '未標註' ? ' ' + p.bit : '');
+          const p = splitComboToThreeParts(name || '');
+          const blade = p.blade || name || '–';
+          const code = [p.ratchet, p.bit].filter(Boolean).join(' ');
           document.getElementById('vs-' + side + '-blade').textContent = blade;
           document.getElementById('vs-' + side + '-code').textContent = code || '–';
           let type = '';
@@ -2884,6 +2915,393 @@
             <tbody class="divide-y divide-slate-800/80">${comboRows}</tbody></table></div>
           <p class="text-[11px] text-slate-500">灰色＝不到 5 局；「判斷」需要至少兩種順序各 5 局以上，且 95% 區間不重疊才算明顯。</p>`;
       }
+
+
+      // ===== 測試建議（記錄頁）：目前最強、下次該測哪一組 =====
+      const SG_STAGES = [10, 20, 30];   // 每組對戰先打滿 10 局，都滿了再加到 20、30
+      const SG_SLOTS = [['blade', '那組只換上蓋'], ['ratchet', '那組只換固鎖'], ['bit', '那組只換軸心']];
+      let sgOpen = false;
+      let sgApplied = null;             // 按過「套用」、正在測的組合
+      let sgCache = { sig: '', res: null };
+
+      function sgParts(name) {
+        const p = splitComboToThreeParts(name);
+        return p.blade && p.ratchet && p.bit ? p : null;
+      }
+      function sgPhi(z) {               // 常態分布累積機率
+        const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), x = Math.abs(z) / Math.SQRT2;
+        const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return z >= 0 ? (1 + e) / 2 : (1 - e) / 2;
+      }
+
+      // 建議依「目前選的盤面」計算；沒選盤面時，用最近一次有記盤面的
+      function sgScope() {
+        const tester = state.selectedTester || DEFAULT_TESTER;
+        let stadium = state.selectedStadium || '';
+        if (!stadium) {
+          let last = null;
+          state.records.forEach(r => {
+            if (r.stadium && (r.tester || DEFAULT_TESTER) === tester && (!last || (Number(r.ts) || 0) >= (Number(last.ts) || 0))) last = r;
+          });
+          if (last) stadium = last.stadium;
+        }
+        return { tester, stadium };
+      }
+
+      function sgCollect(tester) {
+        const recs = state.records.filter(r => r.myBey && r.oppBey && (r.tester || DEFAULT_TESTER) === tester);
+        const newest = recs.reduce((m, r) => Math.max(m, Number(r.ts) || 0), 0);
+        const cells = new Map();
+        recs.forEach(r => {
+          const st = r.stadium || '';
+          const key = JSON.stringify([r.myBey, r.oppBey, st]);
+          let c = cells.get(key);
+          if (!c) cells.set(key, c = { my: r.myBey, opp: r.oppBey, st, w: 0, l: 0, d: 0, pf: 0, pa: 0, heat: 0, ord: {} });
+          const w = Number(r.wins) || 0, l = Number(r.losses) || 0, d = Number(r.draws) || 0;
+          c.w += w; c.l += l; c.d += d;
+          if (r.launchOrder === '先射' || r.launchOrder === '後射') {
+            const o = c.ord[r.launchOrder] = c.ord[r.launchOrder] || { w: 0, l: 0, d: 0, pf: 0, pa: 0 };
+            o.w += w; o.l += l; o.d += d;
+          }
+          c.pf += Number(r.ptsFor) || 0; c.pa += Number(r.ptsAgainst) || 0;
+          c.heat += (w + l + d) * Math.pow(0.5, (newest - (Number(r.ts) || 0)) / 2592e6);   // 近期常遇到的對手優先（30 天減半）
+        });
+        return Array.from(cells.values());
+      }
+
+      function sgStat(cs) {
+        const s = { w: 0, l: 0, d: 0, pf: 0, pa: 0 };
+        cs.forEach(c => { s.w += c.w; s.l += c.l; s.d += c.d; s.pf += c.pf; s.pa += c.pa; });
+        s.decided = s.w + s.l;
+        s.n = s.decided + s.d;
+        const ci = wilsonCI(s.w, s.decided);
+        s.lo = ci.lo;
+        s.hi = s.decided ? ci.hi : 100;
+        s.perRound = s.n ? (s.pf - s.pa) / s.n : 0;
+        return s;
+      }
+
+      // 零件推估：把上蓋、固鎖、軸心、對手、盤面的影響分開估計（ridge logistic）。
+      // 只用來決定「沒測過的配置先測哪個」，不會當成勝率顯示。
+      function sgFitModel(cells) {
+        const lam = { '1': 0.01, S: 1, O: 1, B: 2, R: 2, T: 2, C: 4 };
+        const feats = (my, opp, st) => {
+          const f = ['1', 'S:' + st, 'O:' + opp, 'C:' + my];
+          const p = sgParts(my);
+          if (p) f.push('B:' + p.blade, 'R:' + p.ratchet, 'T:' + p.bit.toUpperCase());
+          return f;
+        };
+        const idx = new Map();
+        const rows = cells.filter(c => c.w + c.l > 0).map(c => ({
+          i: feats(c.my, c.opp, c.st).map(f => { if (!idx.has(f)) idx.set(f, idx.size); return idx.get(f); }),
+          w: c.w, n: c.w + c.l
+        }));
+        const P = idx.size;
+        const L = new Float64Array(P);
+        idx.forEach((i, f) => { L[i] = lam[f[0]]; });
+        const beta = new Float64Array(P);
+        const factor = () => {          // 梯度與 Hessian 的 Cholesky 分解
+          const g = new Float64Array(P);
+          const H = Array.from({ length: P }, () => new Float64Array(P));
+          rows.forEach(r => {
+            let e = 0;
+            r.i.forEach(j => { e += beta[j]; });
+            const p = 1 / (1 + Math.exp(-e)), v = r.n * p * (1 - p);
+            r.i.forEach(j => { g[j] += r.w - r.n * p; r.i.forEach(k => { H[j][k] += v; }); });
+          });
+          for (let j = 0; j < P; j++) { g[j] -= L[j] * beta[j]; H[j][j] += L[j]; }
+          for (let j = 0; j < P; j++) {
+            for (let k = 0; k < j; k++) {
+              let x = H[j][k];
+              for (let m = 0; m < k; m++) x -= H[j][m] * H[k][m];
+              H[j][k] = x / H[k][k];
+            }
+            let d = H[j][j];
+            for (let m = 0; m < j; m++) d -= H[j][m] * H[j][m];
+            H[j][j] = Math.sqrt(Math.max(d, 1e-12));
+          }
+          return { g, C: H };
+        };
+        const solve = (C, b) => {
+          const x = Float64Array.from(b);
+          for (let j = 0; j < P; j++) { for (let m = 0; m < j; m++) x[j] -= C[j][m] * x[m]; x[j] /= C[j][j]; }
+          for (let j = P - 1; j >= 0; j--) { for (let m = j + 1; m < P; m++) x[j] -= C[m][j] * x[m]; x[j] /= C[j][j]; }
+          return x;
+        };
+        for (let it = 0; it < 30; it++) {
+          const { g, C } = factor();
+          const step = solve(C, g);
+          const big = step.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+          const k = big > 3 ? 3 / big : 1;
+          for (let j = 0; j < P; j++) beta[j] += step[j] * k;
+          if (big < 1e-6) break;
+        }
+        const chol = factor().C;
+        // a 比 b 強的機率
+        return (a, b) => {
+          const d = new Map();
+          feats(a, '', '').forEach(f => d.set(f, (d.get(f) || 0) + 1));
+          feats(b, '', '').forEach(f => d.set(f, (d.get(f) || 0) - 1));
+          const x = new Float64Array(P);
+          let mean = 0, varr = 0;
+          d.forEach((c, f) => {
+            if (!c) return;
+            if (idx.has(f)) { x[idx.get(f)] = c; mean += beta[idx.get(f)] * c; } else varr += c * c / lam[f[0]];
+          });
+          solve(chol, x).forEach((v, j) => { varr += v * x[j]; });
+          return sgPhi(mean / Math.sqrt(Math.max(varr, 1e-9)));
+        };
+      }
+
+      // a 比 b 強的把握：只用兩邊都打過的對手比較，避免對手不同造成的不公平
+      function sgConfidence(aCells, bCells) {
+        const by = cs => {
+          const m = new Map();
+          cs.forEach(c => { const x = m.get(c.opp) || [0, 0]; x[0] += c.w; x[1] += c.l; m.set(c.opp, x); });
+          return m;
+        };
+        const A = by(aCells), B = by(bCells);
+        let diff = 0, varr = 0, tot = 0, shared = 0;
+        A.forEach((x, o) => {
+          const y = B.get(o), n1 = x[0] + x[1], n2 = y ? y[0] + y[1] : 0;
+          if (!n1 || !n2) return;
+          const p1 = (x[0] + 1) / (n1 + 2), p2 = (y[0] + 1) / (n2 + 2), wt = n1 * n2 / (n1 + n2);
+          diff += wt * (p1 - p2);
+          varr += wt * wt * (p1 * (1 - p1) / (n1 + 3) + p2 * (1 - p2) / (n2 + 3));
+          tot += wt; shared++;
+        });
+        return tot ? { p: sgPhi(diff / Math.sqrt(varr)), shared } : null;
+      }
+
+      function sgBuild(tester, stadium) {
+        const all = sgCollect(tester);
+        const mine = state.combos.filter(c => c.type === 'mine').map(c => c.name);
+        const sig = JSON.stringify([tester, stadium, minN, mine, all]);
+        if (sgCache.sig === sig) return sgCache.res;
+
+        const on = stadium ? all.filter(c => c.st === stadium) : all;
+        const res = { stadium, best: null, second: null, conf: null, weak: null, list: [], drop: [], stat: () => sgStat([]) };
+        sgCache = { sig, res };
+        const cellsOf = (my, opp) => on.filter(c => c.my === my && (opp === undefined || c.opp === opp));
+        res.stat = (my, opp, order) => sgStat(order ? cellsOf(my, opp).map(c => c.ord[order]).filter(Boolean) : cellsOf(my, opp));
+        const cfg = Array.from(new Set(on.map(c => c.my))).map(name => ({ name, s: sgStat(cellsOf(name)) })).filter(c => c.s.n > 0);
+        if (!cfg.length) return res;
+
+        // 目前最強：和報告頁同一套規則（勝率下限最高）
+        cfg.sort((a, b) => rankCmp(a.s, b.s));
+        let pool = cfg.filter(c => c.s.decided >= minN);
+        if (!pool.length) pool = cfg.filter(c => c.s.decided >= 5);
+        if (!pool.length) pool = cfg;
+        const best = res.best = pool[0];
+        res.second = pool[1] || null;
+        if (res.second) res.conf = sgConfidence(cellsOf(best.name), cellsOf(res.second.name));
+        const beaten = c => c.s.decided > 0 && c.s.hi < best.s.lo;   // 連最樂觀的估計都比不上最強
+        res.beaten = my => { const s = res.stat(my); return my !== best.name && beaten({ s }); };
+        res.drop = cfg.filter(c => c !== best && c.s.decided >= 10 && beaten(c)).map(c => c.name);
+
+        // 固定對手：這個盤面最常遇到的前 6 種（各至少 10 局）
+        const foes = Array.from(new Set(on.map(c => c.opp))).map(name => {
+          const cs = on.filter(c => c.opp === name);
+          return { name, n: sgStat(cs).n, heat: cs.reduce((a, c) => a + c.heat, 0) };
+        }).sort((a, b) => b.heat - a.heat);
+        let core = foes.filter(o => o.n >= 10).slice(0, 6);
+        if (!core.length) core = foes.slice(0, 2);
+
+        // 零件只有一個的話，不能同時裝在兩邊：除非以前真的這樣打過，否則不建議
+        const mirrored = {};
+        all.forEach(c => {
+          const p = sgParts(c.my), q = sgParts(c.opp);
+          if (p && q) ['blade', 'ratchet', 'bit'].forEach(k => { if (p[k].toUpperCase() === q[k].toUpperCase()) mirrored[k] = true; });
+        });
+        const clash = (my, opp) => {
+          if (my === opp) return true;
+          const p = sgParts(my), q = sgParts(opp);
+          return !!(p && q) && ['blade', 'ratchet', 'bit'].some(k => !mirrored[k] && p[k].toUpperCase() === q[k].toUpperCase());
+        };
+        const make = (my, opp, target, kind, why, order) => ({ my, opp, target, kind, why, order: order || '' });
+
+        // 最難打的對手：最強那組對它勝率最低（至少 10 局）。挑戰者要拿來打它，才看得出有沒有比較強
+        const rate = s => (s.w + 1) / (s.decided + 2);
+        const faced = foes.map(o => ({ o: o.name, s: res.stat(best.name, o.name) })).filter(x => x.s.decided >= 10).sort((a, b) => rate(a.s) - rate(b.s));
+        if (faced.length > 1) res.weak = faced[0];
+
+        const top = best.s.decided >= 10 ? '最強' : '領先';
+        // A. 最強那組：補還沒打夠的固定對手（局數最少的先補）
+        const checks = [];
+        for (const T of SG_STAGES) {
+          core.filter(o => !clash(best.name, o.name))
+            .map(o => ({ o: o.name, s: res.stat(best.name, o.name) }))
+            .filter(x => x.s.n < T)
+            .sort((a, b) => a.s.n - b.s.n)
+            .forEach(x => checks.push(make(best.name, x.o, T, T === 10 ? '補對手' : '補局數',
+              x.s.n >= 10 ? `已打 ${x.s.n} 局，多打更準` : (x.s.n ? `${top}那組只打過 ${x.s.n} 局` : `${top}那組還沒打過它`))));
+          if (checks.length) break;
+        }
+
+        // B. 挑戰者：還有機會贏過最強的配置，加上「只換一個零件」的新配置
+        const cand = new Map();
+        cfg.forEach(c => { if (c !== best && !beaten(c)) cand.set(c.name, { tested: true, s: c.s }); });
+        const bp = sgParts(best.name);
+        const seen = new Set(cfg.map(c => c.name));
+        const own = Array.from(new Set(all.map(c => c.my)));
+        const addNew = (name, why, slot) => { if (!seen.has(name)) { seen.add(name); cand.set(name, { why, slot }); } };
+        if (bp) {
+          SG_SLOTS.forEach(([k, why]) => {
+            const parts = new Map();
+            own.forEach(n => { const p = sgParts(n); if (p && !parts.has(p[k].toUpperCase())) parts.set(p[k].toUpperCase(), p[k]); });
+            parts.forEach(v => {
+              if (v.toUpperCase() === bp[k].toUpperCase()) return;
+              const t = { ...bp, [k]: v };
+              addNew(`${t.blade} ${t.ratchet} ${t.bit}`, top + why, k);
+            });
+          });
+        }
+        own.concat(mine).forEach(n => { if (sgParts(n)) addNew(n, '清單裡有，這個盤面沒測過', 'list'); });
+        const better = sgFitModel(all);
+        const ranked = Array.from(cand, ([name, v]) => ({ name, ...v, p: better(name, best.name) })).sort((a, b) => b.p - a.p);
+        const usedSlot = {};
+        const first = ranked.filter(c => !c.tested && c.slot !== 'list' && !usedSlot[c.slot] && (usedSlot[c.slot] = true));   // 三種換法（上蓋／固鎖／軸心）各先出一個最有機會的
+        const rest = ranked.filter(c => !first.includes(c));
+        const rivals = [];
+        first.concat(rest).forEach(c => {
+          let ok = core.filter(o => !clash(c.name, o.name));
+          if (!ok.length) ok = foes.filter(o => !clash(c.name, o.name)).slice(0, 1);
+          for (const T of SG_STAGES) {
+            const open = ok.map(o => ({ o: o.name, n: res.stat(c.name, o.name).n, b: res.stat(best.name, o.name) })).filter(x => x.n < T);
+            if (!open.length) continue;
+            const known = open.filter(x => x.b.decided >= 5).sort((a, b) => rate(a.b) - rate(b.b));
+            const foe = known[0] || open[0];
+            const other = all.filter(x => x.my === c.name && x.st !== stadium && x.st);
+            const os = sgStat(other);
+            const why = c.tested
+              ? (c.s.decided >= 10 ? '和最強還分不出高下' : `目前 ${c.s.w}勝${c.s.l}敗，還不夠判斷`)
+              : (os.decided ? `${other[0].st}打過 ${os.w}勝${os.l}敗` : c.why);
+            rivals.push(make(c.name, foe.o, T, c.tested ? (c.s.decided >= 10 ? '分高下' : '測一半') : '新配置', why));
+            break;
+          }
+        });
+
+        // C. 比順序：同一個對手，先射和後射其中一邊已經打夠、另一邊還不夠
+        const orders = [];
+        foes.filter(o => !clash(best.name, o.name)).forEach(o => {
+          const a = res.stat(best.name, o.name, '先射'), b = res.stat(best.name, o.name, '後射');
+          const more = a.n >= b.n ? a : b, less = a.n >= b.n ? b : a;
+          const T = more.n >= 20 && less.n >= 10 ? 20 : 10;
+          if (more.n < 10 || less.n >= T) return;
+          const nm = less === b ? ['先射', '後射'] : ['後射', '先射'];
+          orders.push({ n: more.n, x: make(best.name, o.name, T, '比順序', `補${nm[1]}，${nm[0]}${more.w}勝${more.l}敗`, nm[1]) });
+        });
+        orders.sort((a, b) => b.n - a.n);
+
+        // 交錯排列：補最強 → 挑戰者 → 比順序 → 補最強 → 挑戰者…
+        const out = [checks[0], rivals[0], orders[0] && orders[0].x, checks[1], rivals[1], rivals[2], rivals[3], rivals[4]].filter(Boolean);
+        res.list = out.slice(0, 6);
+        return res;
+      }
+
+      // 目前選的組合是不是正在測的建議組合
+      function sgActive(res) {
+        if (!res.stadium || state.selectedStadium === res.stadium) {
+          const same = x => x && x.my === state.selectedMy && x.opp === state.selectedOpp && (!x.order || x.order === state.selectedOrder);
+          const hit = res.list.find(x => x.order && same(x)) || res.list.find(same) || (same(sgApplied) && sgApplied.stadium === res.stadium ? sgApplied : null);
+          if (hit) {
+            const s = res.stat(hit.my, hit.opp, hit.order);
+            if (s.n < hit.target) return { ...hit, s };
+          }
+        }
+        return null;
+      }
+
+      function renderSuggestCard() {
+        const el = document.getElementById('suggest-card');
+        if (!el) return;
+        const { tester, stadium } = sgScope();
+        const res = sgBuild(tester, stadium);
+        if (!res.best) {
+          el.innerHTML = '<div class="sg-note" style="padding-top:0">💡 先記錄幾局，這裡就會建議下次該測哪一組。</div>';
+          return;
+        }
+        const row = (x, i) => {
+          const s = res.stat(x.my, x.opp, x.order);
+          return `<button type="button" class="sg-row" data-sg-apply="${i}">
+              <span class="sg-main">
+                <span class="sg-name"><span class="sg-kind ${x.kind === '新配置' ? 'sg-new' : ''}">${x.kind}</span>${escapeHtml(x.my)}</span>
+                <span class="sg-foe">對 ${escapeHtml(x.opp)}・${escapeHtml(x.why)}</span>
+              </span>
+              <span class="sg-go"><b>套用</b><small>再 ${x.target - s.n} 局</small></span>
+            </button>`;
+        };
+        const act = sgActive(res);
+        const rows = res.list.map((x, i) => ({ x, i })).filter(r => !(act && r.x.my === act.my && r.x.opp === act.opp && r.x.order === act.order));
+        const moreBtn = `<button type="button" class="sg-more" data-sg-more>${sgOpen ? '收起 ▴' : '更多建議 ▾'}</button>`;
+
+        // 展開後的補充說明
+        let extra = '';
+        if (sgOpen) {
+          const bits = [];
+          if (res.second && res.conf) {
+            const pct = Math.round(res.conf.p * 100);
+            bits.push(res.conf.p >= 0.9
+              ? `<b>${escapeHtml(res.best.name)}</b> 比第 2 名 ${escapeHtml(res.second.name)} 強的把握：<b>${pct >= 99 ? '99% 以上' : pct + '%'}</b>（只算都打過的對手）`
+              : `最強和第 2 名 <b>${escapeHtml(res.second.name)}</b> 還分不出高下（把握 ${pct}%，只算都打過的對手）`);
+          }
+          if (res.drop.length) {
+            const g = new Map();
+            res.drop.slice(0, 8).forEach(n => { const p = sgParts(n); const k = p ? p.blade : n; g.set(k, (g.get(k) || []).concat(p ? `${p.ratchet} ${p.bit}` : [])); });
+            const names = Array.from(g, ([b, l]) => `${b} ${l.join('、')}`.trim()).join('；');
+            bits.push(`找最強時可以先不測（已明顯比不上）：<b>${escapeHtml(names)}</b>`);
+          }
+          if (res.list.some(x => x.kind === '新配置')) bits.push('「新配置」是用你打過的零件推估的，還沒有實測。');
+          extra = bits.map(b => `<div class="sg-note">${b}</div>`).join('');
+        }
+
+        if (act) {
+          const s = act.s;
+          const giveUp = act.my !== res.best.name && s.n >= 5 && res.beaten(act.my);
+          el.innerHTML = `
+            <div class="sg-live"><span>測試中</span><b>${s.n}／${act.target} 局</b><span>${s.n ? `${s.w}勝${s.l}敗${s.d ? s.d + '平' : ''}` : escapeHtml(act.why)}</span>${moreBtn}</div>
+            <div class="sg-bar"><i style="width:${Math.round(s.n / act.target * 100)}%"></i></div>
+            ${giveUp ? '<div class="sg-note" style="color:#fbbf24">看來比不上目前最強，可以不用打滿，換下一組。</div>' : ''}
+            ${sgOpen || giveUp ? `<div class="sg-sub" style="padding-top:0.6rem">其他可以測的</div>${(sgOpen ? rows : rows.slice(0, 2)).map(r => row(r.x, r.i)).join('')}${extra}` : ''}`;
+          return;
+        }
+        const b = res.best.s;
+        el.innerHTML = `
+          <div class="sg-top"><span>${b.decided >= 10 ? '目前最強' : '暫時領先'}</span><b>${escapeHtml(res.best.name)}</b><span>${b.w}勝${b.l}敗${b.decided >= 10 ? `・${Math.round(b.w / b.decided * 100)}%` : ''}</span></div>
+          ${res.weak ? `<div class="sg-top"><span>最難打</span><span style="color:#fca5a5">${escapeHtml(res.weak.o)}</span><span>${res.weak.s.w}勝${res.weak.s.l}敗・${Math.round(res.weak.s.w / res.weak.s.decided * 100)}%</span></div>` : ''}
+          <div class="sg-sub"><span>下次建議測<small style="font-weight:400;color:#64748b">　${escapeHtml(res.stadium || '全部盤面')}</small></span>${rows.length > 2 || res.drop.length || res.conf ? moreBtn : ''}</div>
+          ${rows.length ? (sgOpen ? rows : rows.slice(0, 2)).map(r => row(r.x, r.i)).join('') : '<div class="sg-note">固定對手都測夠了，可以試試新零件或新對手。</div>'}
+          ${extra}`;
+      }
+
+      (function bindSuggestCard() {
+        document.getElementById('suggest-card').addEventListener('click', (e) => {
+          if (e.target.closest('[data-sg-more]')) { sgOpen = !sgOpen; renderSuggestCard(); return; }
+          const btn = e.target.closest('[data-sg-apply]');
+          if (!btn) return;
+          const { tester, stadium } = sgScope();
+          const x = sgBuild(tester, stadium).list[Number(btn.dataset.sgApply)];
+          if (!x) return;
+          state.selectedMy = x.my;
+          state.selectedOpp = x.opp;
+          sgApplied = { ...x, stadium };
+          sgOpen = false;
+          if (stadium && state.selectedStadium !== stadium) {
+            state.selectedStadium = stadium;
+            document.querySelectorAll('.stadium-btn').forEach(b => b.classList.toggle('launch-pill-active', b.dataset.stadium === stadium));
+          }
+          if (x.order && state.selectedOrder !== x.order) {
+            state.selectedOrder = x.order;
+            document.querySelectorAll('.order-btn').forEach(b => b.classList.toggle('launch-pill-active', b.dataset.order === x.order));
+          }
+          populateSelects();
+          renderLiveSnapshot();
+          showToast(`已套用：${x.my} 對 ${x.opp}（${[stadium, x.order].filter(Boolean).join('・')}）`.replace('（）', ''));
+          const standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+          const y = document.getElementById('vs-card').getBoundingClientRect().top + window.scrollY - (standalone ? 64 : 10);
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        });
+      })();
 
       function renderTesterChartAndTable() {
         const scopeRecords = state.records.map(normalizeRecordForPerspective).filter(r => {
@@ -3001,6 +3419,7 @@
       }
 
       function switchTab(tab) {
+        if (state.activeTab !== tab) window.scrollTo(0, 0);
         state.activeTab = tab;
         const recBtn = document.getElementById('tab-record');
         const repBtn = document.getElementById('tab-report');
@@ -3082,6 +3501,7 @@
           state.selectedOrder = btn.dataset.order;
           document.querySelectorAll('.order-btn').forEach(b => b.classList.remove('launch-pill-active'));
           btn.classList.add('launch-pill-active');
+          renderSuggestCard();
         });
       });
 
@@ -3090,6 +3510,7 @@
           state.selectedStadium = btn.dataset.stadium;
           document.querySelectorAll('.stadium-btn').forEach(b => b.classList.remove('launch-pill-active'));
           btn.classList.add('launch-pill-active');
+          renderLiveSnapshot();
         });
       });
 
@@ -3263,6 +3684,8 @@
       }
 
       function addSingleRound(side, finish, pts) {
+        const sgNow = sgScope();
+        const sgWas = sgActive(sgBuild(sgNow.tester, sgNow.stadium));   // 記錄前正在測的建議組合
         ensureComboRegistered(state.selectedMy);
         ensureComboRegistered(state.selectedOpp);
         const noteInput = document.getElementById('input-note');
@@ -3312,6 +3735,14 @@
         noteInput.value = '';
         saveState();
         renderAll();
+        if (sgWas) {
+          const sc = sgScope();
+          const now = sgBuild(sc.tester, sc.stadium).stat(sgWas.my, sgWas.opp, sgWas.order);
+          if (now.n >= sgWas.target) {
+            sgApplied = null;
+            setTimeout(() => showToast(`✅ 這組測滿 ${sgWas.target} 局（${now.w}勝${now.l}敗），可以換下一組建議`), 900);
+          }
+        }
         showResultFlash(side, finish, pts, setResult, setScore, state.setTarget);
         try {
           const stadNow = state.selectedStadium;
@@ -3594,7 +4025,11 @@
         state.filterDate = 'ALL';
         state.filterMy = state.selectedMy;
         state.filterOpp = state.selectedOpp;
+        if (state.selectedStadium) state.filterStadium = state.selectedStadium;
+        fixStadiumFilter();
         populateSelects();
+        if (state.filterMy !== state.selectedMy) showToast('這組在這個盤面還沒有紀錄，先顯示全部配置');
+        else if (state.filterOpp !== state.selectedOpp) showToast('這兩顆還沒對打過，先顯示它對所有對手的結果');
         switchTab('report');
       });
 
@@ -3632,6 +4067,7 @@
         state.filterLaunch = 'ALL';
         state.filterOrder = 'ALL';
         state.filterStadium = 'ALL';
+        state.reportPerspective = 'my';
         populateSelects();
         renderReportView();
       });
@@ -3822,6 +4258,9 @@
               state.records = data.records;
               migrateLaunchOrder(state.records);
               syncTestersFromRecords();
+              fixStadiumFilter();
+              const seedNote = document.getElementById('seed-note');
+              if (seedNote) seedNote.remove();
               saveState();
               renderAll();
               showToast(`成功匯入 ${data.records.length} 筆紀錄`);
@@ -4205,11 +4644,13 @@
       }, { passive: true });
 
       loadState();
+      fixStadiumFilter();
+      if (state.fromSeed) showSeedNote();
       renderAll();
       lucide.createIcons();
 
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+        window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} });
       }
     })();
   </script>
