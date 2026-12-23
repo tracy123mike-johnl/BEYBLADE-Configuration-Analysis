@@ -333,6 +333,8 @@
     .mt-me { margin-top: 0.15rem; border-top: 1px dashed rgba(140, 160, 220, 0.28); } .mt .mt-me em { font: 700 0.78rem/1 'Inter', 'Noto Sans TC', sans-serif; color: #a9c2ff; }
     .mt-top { margin-top: 0.2rem; font-size: 0.86rem; line-height: 1.65; color: #e1e8fd; } .mt-src { margin-top: 0.8rem; font-size: 0.72rem; line-height: 1.6; color: var(--sub); }
     .vic.lose .vic-bg { background: radial-gradient(circle at 50% 62%, #5c1420, #0a0610 70%); } .vic.lose .vic-t small { background: #ff5a52; color: #fff; } .vic.lose .vic-t b { font-size: 3.5rem; color: #ffe3e0; text-shadow: 0 0.18rem 0 #8d1b22, 0 0 1.6rem rgba(255, 90, 82, 0.75); } .vic.lose .vic-w i { color: #ff9b94; }
+    /* 練習／交流 */
+    .kd-f { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid rgba(140, 160, 220, 0.16); font-size: 0.86rem; line-height: 1.7; color: #e1e8fd; } .kd-f b { color: var(--gold); } .gp-h em.bad { color: #ff9b94; }
   </style>
   <!-- 圖示：Lucide 0.460.0（ISC License） -->
   <!-- Tailwind 3.4.17 編譯好的樣式（直接內嵌，不用再連外部網站） -->
@@ -463,6 +465,14 @@
               <option value="後射">後射</option>
               <option value="同時">同時</option>
               <option value="">不指定（清空）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">練習／交流</label>
+            <select id="batch-edit-kind" class="w-full bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400">
+              <option value="__keep__">— 維持原狀 —</option>
+              <option value="練習">練習</option>
+              <option value="交流">交流</option>
             </select>
           </div>
           <div>
@@ -657,6 +667,12 @@
 
         <!-- 條件列 -->
         <div class="space-y-2">
+        <div class="seg-row"><span class="seg-label">類型</span>
+          <div class="seg">
+            <button type="button" data-kind="練習" class="kind-btn launch-pill-active">練習</button>
+            <button type="button" data-kind="交流" class="kind-btn">交流</button>
+          </div>
+        </div>
         <div class="seg-row"><span class="seg-label">射法</span>
           <div class="seg">
             <button type="button" data-launch="平射" class="launch-btn">平射</button>
@@ -903,6 +919,7 @@
           <button type="button" data-filter-stadium="盜版盤" class="stadium-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white transition">盜版盤</button>
           <button id="btn-toggle-filters" type="button" class="ml-auto px-1 py-1.5 text-xs font-bold text-cyan-300 whitespace-nowrap">篩選／匯出 ▾</button>
         </div>
+        <div id="kind-filter" class="seg seg-full hidden"><button type="button" data-filter-kind="ALL">全部</button><button type="button" data-filter-kind="練習">只看練習</button><button type="button" data-filter-kind="交流">只看交流</button></div>
         <div id="filter-banner" class="space-y-2"></div>
         <div id="filter-more" class="hidden space-y-4 pt-3 border-t border-slate-800">
           <div class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
@@ -973,6 +990,7 @@
       <div id="report-body" class="space-y-5">
         <!-- 總覽 -->
         <div id="conclusion-card" data-rtab="overview" class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/30"></div>
+        <div id="kind-card" data-rtab="overview" class="glass-card rounded-2xl p-4 sm:p-5"></div>
         <div id="leaderboard-card" data-rtab="overview" class="glass-card rounded-2xl p-4 sm:p-5"></div>
         <div id="combo-bars" data-rtab="overview" class="glass-card rounded-2xl p-4 sm:p-5"></div>
         <details data-rtab="overview" class="glass-card rounded-2xl p-3 sm:p-4 text-sm text-slate-300">
@@ -1226,6 +1244,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         selectedLaunch: '',
         selectedOrder: '',
         selectedStadium: '正版盤',
+        selectedKind: '練習',
         setTarget: 0,
         currentSet: { myPts: 0, oppPts: 0 },
         filterTester: 'ALL',
@@ -1235,6 +1254,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         filterLaunch: 'ALL',
         filterOrder: 'ALL',
         filterStadium: '正版盤',
+        filterKind: 'ALL',
         reportPerspective: 'my',
         activeTab: 'record'
       };
@@ -1277,6 +1297,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
       // 舊紀錄（新增「發射順序」前）沒有 launchOrder 欄位 → 一律視為「同時」
       // 之後選「不記」的紀錄是空字串，不會被改動
       // 報告預設看正版盤；如果沒有正版盤的紀錄，就改看有紀錄的盤面，避免整頁空白
+      const kindOf = r => r.kind === '交流' ? '交流' : '練習';        // 以前的紀錄沒有這一欄，都算練習
       function fixStadiumFilter() {
         const has = st => state.records.some(r => r.stadium === st);
         if (state.filterStadium !== 'ALL' && !has(state.filterStadium)) state.filterStadium = ['正版盤', '盜版盤'].find(has) || 'ALL';
@@ -1488,6 +1509,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           }
           if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
           if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
+          if (skip !== 'kind' && state.filterKind !== 'ALL' && kindOf(r) !== state.filterKind) return false;
           if (skip === 'stadium') return true;
           if (state.filterStadium === 'EMPTY') {
             if (r.stadium) return false;
@@ -1509,6 +1531,10 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         ['my', 'opp'].forEach(side => { syncSidePartPickers(side, side === 'my' ? state.selectedMy : state.selectedOpp); renderQuick(side); });
       }
       function populateFilterSelects() {
+        const met = state.records.some(r => kindOf(r) === '交流');
+        if (!met) state.filterKind = 'ALL';                       // 還沒有交流紀錄就不多放一排按鈕
+        document.getElementById('kind-filter').classList.toggle('hidden', !met);
+        document.querySelectorAll('[data-filter-kind]').forEach(b => b.classList.toggle('launch-pill-active', b.dataset.filterKind === state.filterKind));
         const fTesterSel = document.getElementById('filter-tester');
         const fDateSel = document.getElementById('filter-date');
         const fMySel = document.getElementById('filter-my-bey');
@@ -1534,6 +1560,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           if (state.filterLaunch !== 'ALL' && state.filterLaunch !== 'EMPTY' && r.launchStyle !== state.filterLaunch) return false;
           if (state.filterOrder === 'EMPTY' && r.launchOrder) return false;
           if (state.filterOrder !== 'ALL' && state.filterOrder !== 'EMPTY' && r.launchOrder !== state.filterOrder) return false;
+          if (state.filterKind !== 'ALL' && kindOf(r) !== state.filterKind) return false;
           if (state.filterStadium === 'EMPTY' && r.stadium) return false;
           if (state.filterStadium !== 'ALL' && state.filterStadium !== 'EMPTY' && r.stadium !== state.filterStadium) return false;
           return true;
@@ -1655,10 +1682,10 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         return last;
       }
       function saveSetup() {
-        store.set(SETUP_KEY, { my: state.selectedMy, opp: state.selectedOpp, launch: state.selectedLaunch, order: state.selectedOrder, stadium: state.selectedStadium });
+        store.set(SETUP_KEY, { my: state.selectedMy, opp: state.selectedOpp, launch: state.selectedLaunch, order: state.selectedOrder, stadium: state.selectedStadium, kind: state.selectedKind });
       }
       function syncCondButtons() {
-        [['launch', 'selectedLaunch'], ['order', 'selectedOrder'], ['stadium', 'selectedStadium']].forEach(([k, f]) => {
+        [['launch', 'selectedLaunch'], ['order', 'selectedOrder'], ['stadium', 'selectedStadium'], ['kind', 'selectedKind']].forEach(([k, f]) => {
           document.querySelectorAll(`.${k}-btn`).forEach(b => b.classList.toggle('launch-pill-active', b.dataset[k] === state[f]));
         });
       }
@@ -1667,11 +1694,12 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         let u = fromRecords ? null : store.get(SETUP_KEY);
         if (!u || typeof u !== 'object') {
           const r = lastSingle();
-          u = r ? { my: r.myBey, opp: r.oppBey, launch: r.launchStyle, order: r.launchOrder, stadium: r.stadium } : null;
+          u = r ? { my: r.myBey, opp: r.oppBey, launch: r.launchStyle, order: r.launchOrder, stadium: r.stadium, kind: r.kind } : null;
         }
         if (u) {
           if (u.my) state.selectedMy = String(u.my);
           if (u.opp) state.selectedOpp = String(u.opp);
+          state.selectedKind = kindOf(u);
           state.selectedLaunch = ['平射', '斜射'].includes(u.launch) ? u.launch : '';
           state.selectedOrder = ['先射', '後射', '同時'].includes(u.order) ? u.order : '';
           state.selectedStadium = ['正版盤', '盜版盤', ''].includes(u.stadium) ? u.stadium : '正版盤';
@@ -1863,7 +1891,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           if (fStad !== 'ALL' && fStad !== 'EMPTY' && r.stadium !== fStad) return false;
           if (fLnch === 'EMPTY' && r.launchStyle) return false;
           if (fLnch !== 'ALL' && fLnch !== 'EMPTY' && r.launchStyle !== fLnch) return false;
-          return !fQ || `${r.myBey} ${r.oppBey} ${r.tester || ''} ${r.note || ''}`.toLowerCase().includes(fQ);
+          return !fQ || `${r.myBey} ${r.oppBey} ${r.tester || ''} ${kindOf(r)} ${r.note || ''}`.toLowerCase().includes(fQ);
         }).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.ts - a.ts));
 
         logsShownIds = list.map(r => r.id);
@@ -1881,6 +1909,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         container.innerHTML = list.slice(0, logsLimit).map(r => {
           const id = escapeHtml(r.id);
           const tags = [
+            kindOf(r) === '交流' ? tag('bg-amber-500/25 text-amber-200 border-amber-400/40', '交流') : '',
             r.launchStyle ? tag('bg-sky-500/20 text-sky-300 border-sky-500/30', r.launchStyle) : tag('bg-slate-800 text-slate-500 border-slate-800', '射法未記'),
             r.launchOrder ? tag('bg-teal-500/20 text-teal-300 border-teal-500/30', r.launchOrder) : '',
             r.stadium ? tag('bg-violet-500/20 text-violet-300 border-violet-500/30', r.stadium) : tag('bg-slate-800 text-slate-500 border-slate-800', '盤面未記'),
@@ -1974,6 +2003,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           state.filterOpp === 'ALL' ? '全部對手' : `對 ${formatFilterMyLabel(state.filterOpp)}`,
           { ALL: '全部射法', EMPTY: '未記錄射法' }[state.filterLaunch] || state.filterLaunch,
           state.filterOrder === 'ALL' ? '' : (state.filterOrder === 'EMPTY' ? '未記錄順序' : state.filterOrder),
+          state.filterKind === 'ALL' ? '' : state.filterKind,
           board
         ].filter(Boolean).join('・');
       }
@@ -1989,6 +2019,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         const d = reportDeck(filtered);
         renderConclusionCard(filtered, d);
         renderComboBars(filtered, d);
+        renderKindCard();
         renderLeaderboard(filtered);
         renderMetaCard(filtered);
         renderOnePartCompare(filtered, 'bit', ['blade', 'ratchet'], 'compare-bit', '軸心');
@@ -2014,6 +2045,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         const hidden = Math.max(0, total - stats.totalRounds);
         const act = [];
         if (state.filterTester !== 'ALL') act.push(`測試者：${state.filterTester}`);
+        if (state.filterKind !== 'ALL') act.push(`類型：${state.filterKind}`);
         if (state.filterDate !== 'ALL') act.push(`日期：${state.filterDate}`);
         if (state.filterMy !== 'ALL') act.push(`我方：${formatFilterMyLabel(state.filterMy)}`);
         if (state.filterOpp !== 'ALL') act.push(`對手：${formatFilterMyLabel(state.filterOpp)}`);
@@ -2211,6 +2243,36 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         const rows = (show.length ? show : per.slice(0, 1)).map(x => `<div class="gp"><div class="gp-h"><span>${escapeHtml(x.m)}</span></div>${[[a, x.f.a], [b, x.f.b]].sort((p, q) => hiRate(p[1], q[1])).map(([t, v]) => barRow(t, v, { w: 2.2 })).join('')}</div>`).join('');
         const same = field === 'launchOrder' && filtered.some(r => r.launchOrder === '同時') ? '<p class="text-xs text-slate-500 mt-2">「同時」大多是舊紀錄補上的，不拿來比。</p>' : '';
         el.innerHTML = head + msg + (rows ? `<details class="mo"><summary>看每組配置</summary><p class="text-xs text-slate-400">同一組配置、同一個對手才拿來比。</p>${rows}${same}</details>` : same);
+      }
+
+      // 練習和交流差多少：同一組配置自己比自己。交流的對手每次都不同，所以不要求對手一樣
+      function renderKindCard() {
+        const el = document.getElementById('kind-card');
+        if (!el) return;
+        const recs = getFilteredRecords('kind'), P = recs.filter(r => kindOf(r) === '練習'), M = recs.filter(r => kindOf(r) === '交流');
+        const p = computeStats(P), m = computeStats(M), head = cardHead('練習和交流差多少');
+        const say = (cls, t, s) => `<div class="vd"><b class="${cls}">${t}</b><span>${s}</span></div>`;
+        if (!m.totalRounds) { el.innerHTML = head + say('na', '還沒有交流紀錄', '跟別人打的時候，在記錄頁把「類型」切到「交流」，這裡就會比較。'); return; }
+        const key = r => JSON.stringify([r.myBey, r.stadium || '']);
+        const judge = f => !f.ok || Math.min(f.a.decided, f.b.decided) < 10 ? ['na', '局數還少'] : Math.abs(f.diff) <= f.err ? ['mid', '差不多'] : f.diff > 0 ? ['bad', '交流明顯變弱'] : ['ok', '交流明顯變強'];
+        const all = fairDiff(P, M, key), [cls, t] = judge(all), gap = Math.abs(all.diff);
+        const least = Math.min(all.a.decided, all.b.decided);
+        const msg = !p.decided ? say('na', '還不能比', '這個範圍沒有練習紀錄。')
+          : !all.ok ? say('na', '還不能比', '交流用的配置，練習時還沒打過。')
+          : cls === 'na' ? say('na', '局數太少，先不下結論', `同一組配置只有 ${least} 局能比，兩邊都 10 局以上再看。`)
+          : say(cls === 'bad' ? 'mid' : cls, t, `同樣的配置，交流勝率${gap < 1 ? '相差不到 1%' : `${all.diff > 0 ? '低' : '高'} ${gap.toFixed(0)}%`}，誤差 ±${all.err.toFixed(0)}%`);
+        const names = Array.from(new Set(M.map(r => r.myBey))).map(n => {
+          const a = P.filter(r => r.myBey === n), b = M.filter(r => r.myBey === n);
+          return { n, a: computeStats(a), b: computeStats(b), f: fairDiff(a, b, key) };
+        }).filter(x => x.b.decided).sort((x, y) => y.b.decided - x.b.decided);
+        const rows = names.slice(0, 6).map(x => {
+          const [c, v] = x.a.decided ? judge(x.f) : ['na', '練習沒打過'];
+          return `<div class="gp"><div class="gp-h"><span>${escapeHtml(x.n)}</span><em class="${c}">${v}</em></div>${x.a.decided ? barRow('練習', x.a, { w: 2.7, dim: x.a.decided < 10 }) : ''}${barRow('交流', x.b, { w: 2.7, dim: x.b.decided < 10 })}</div>`;
+        }).join('');
+        const top = (s, f) => { const o = s[f], n = FINISH_TYPES.reduce((a, k) => a + o[k], 0), k = FINISH_TYPES.slice().sort((a, b) => o[b] - o[a])[0]; return n >= 5 ? { k, t: `${FIN_ZH[k]} ${Math.round(o[k] / n * 100)}%` } : null; };
+        const fin = [['最常贏在', 'winByFinish'], ['最常輸在', 'lossByFinish']].map(([w, f]) => { const a = top(p, f), b = top(m, f); return a && b ? `<p>${w}：練習 ${a.t}，交流 ${b.t}${a.k === b.k ? '' : ' <b>不一樣</b>'}</p>` : ''; }).join('');
+        el.innerHTML = head + msg + `<div class="gp"><div class="gp-h"><span>全部加起來</span></div>${p.decided ? barRow('練習', p, { w: 2.7 }) : ''}${m.decided ? barRow('交流', m, { w: 2.7, dim: m.decided < 10 }) : ''}</div>` + rows +
+          (fin ? `<div class="kd-f">${fin}</div>` : '') + '<p class="text-xs text-slate-500 mt-2">交流的對手跟練習不同，差距裡也包含對手強弱。</p>';
       }
 
       // 怎麼贏、怎麼輸：左邊我方贏、右邊對手贏
@@ -3563,6 +3625,19 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         });
       });
 
+      document.querySelectorAll('.kind-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.selectedKind = btn.dataset.kind;
+        syncCondButtons();
+        saveSetup();
+      }));
+      document.getElementById('kind-filter').addEventListener('click', e => {
+        const b = e.target.closest('[data-filter-kind]');
+        if (!b) return;
+        state.filterKind = b.dataset.filterKind;
+        populateSelects();
+        renderReportView();
+      });
+
       document.querySelectorAll('.order-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedOrder = btn.dataset.order;
@@ -3697,6 +3772,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           launchStyle: state.selectedLaunch,
           launchOrder: state.selectedOrder,
           stadium: state.selectedStadium,
+          kind: state.selectedKind,
           setTarget: state.setTarget || 0,
           setResult,
           setScore,
@@ -3875,6 +3951,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         document.getElementById('batch-edit-launch').value = '__keep__';
         document.getElementById('batch-edit-order').value = '__keep__';
         document.getElementById('batch-edit-stadium').value = '__keep__';
+        document.getElementById('batch-edit-kind').value = '__keep__';
         batchNoteMode.value = '__keep__';
         batchNoteInput.value = '';
         batchNoteInput.classList.add('hidden');
@@ -3904,6 +3981,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         const newLaunch = document.getElementById('batch-edit-launch').value;
         const newOrder = document.getElementById('batch-edit-order').value;
         const newStadium = document.getElementById('batch-edit-stadium').value;
+        const newKind = document.getElementById('batch-edit-kind').value;
         const noteMode = batchNoteMode.value;
         const newNote = batchNoteInput.value.trim();
 
@@ -3915,6 +3993,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           newLaunch !== '__keep__' ||
           newOrder !== '__keep__' ||
           newStadium !== '__keep__' ||
+          newKind !== '__keep__' ||
           noteMode !== '__keep__'
         );
         if (!hasChange) {
@@ -3931,6 +4010,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
           if (newLaunch !== '__keep__') r.launchStyle = newLaunch;
           if (newOrder !== '__keep__') r.launchOrder = newOrder;
           if (newStadium !== '__keep__') r.stadium = newStadium;
+          if (newKind !== '__keep__') r.kind = newKind;
           if (noteMode === 'set') r.note = newNote;
           else if (noteMode === 'clear') r.note = '';
         });
@@ -4012,6 +4092,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         state.filterDate = 'ALL';
         state.filterMy = state.selectedMy;
         state.filterOpp = state.selectedOpp;
+        state.filterKind = 'ALL';
         if (state.selectedStadium) state.filterStadium = state.selectedStadium;
         fixStadiumFilter();
         populateSelects();
@@ -4054,6 +4135,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
         state.filterLaunch = 'ALL';
         state.filterOrder = 'ALL';
         state.filterStadium = 'ALL';
+        state.filterKind = 'ALL';
         state.reportPerspective = 'my';
         populateSelects();
         renderReportView();
@@ -4529,7 +4611,7 @@ body::before,.vs-my,.vs-opp,.a-bg{background-image:url(data:image/webp;base64,Uk
       renderAll();
       (function onOpen() {
         if (redated) showToast(`${redated} 局的日期照實際時間改好了`);
-        const last = lastSingle(), set = [state.selectedLaunch, state.selectedOrder, state.selectedStadium].filter(Boolean);
+        const last = lastSingle(), set = [state.selectedKind, state.selectedLaunch, state.selectedOrder, state.selectedStadium].filter(Boolean);
         if (resumed && last && set.length && Date.now() - (Number(last.ts) || 0) > 2 * 36e5) showToast(`沿用上次的設定：${set.join('・')}`);
         const standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
         if (standalone) document.getElementById('btn-pwa-guide').classList.add('hidden');
